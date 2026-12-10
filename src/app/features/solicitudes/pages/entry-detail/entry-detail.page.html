@@ -1,0 +1,157 @@
+@let tray = ctx.tray;
+@let review = ctx.review;
+@if (tray.detail.isLoading() && !tray.detail.value()) {
+  <app-skeleton variant="panel" [rows]="3" text="Cargando solicitud…" />
+} @else if (tray.detail.error()) {
+  <app-entry-tray-error [state]="tray" />
+} @else if (tray.detail.value(); as request) {
+  <!-- Cabecera: número y estado a la izquierda; acciones a la derecha (en todas las pestañas). -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-col gap-2 leading-[1.45]">
+      <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">
+        <a
+          class="hover:underline"
+          [routerLink]="paths.requestInbox"
+          [queryParams]="tray.backParams()"
+          >Solicitudes</a
+        >
+        · {{ tenants.current()?.nombre }}
+      </p>
+      <h1 class="text-[28px] font-semibold text-brand-deep">{{ request.numero || '—' }}</h1>
+      <div class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+        <span>{{ request.tipo || '—' }}</span>
+        <span aria-hidden="true">·</span>
+        @let status = statusView(review.estado());
+        <app-badge [color]="status.color">{{ status.label }}</app-badge>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        appButton
+        variant="plain"
+        size="action"
+        [routerLink]="paths.requestInbox"
+        [queryParams]="tray.backParams()"
+      >
+        Volver a la bandeja
+      </a>
+      @if (ctx.submit.canSubmit()) {
+        <app-entry-submit [review]="review" [ready]="ctx.submit.ready()" />
+      }
+      @if (ctx.decision.canDecide()) {
+        <!-- Revisor: un solo "Enviar" (entry-trays/send con su bandeja), igual que el solicitante. -->
+        <app-entry-submit
+          label="Enviar"
+          [review]="review"
+          [ready]="ctx.decision.ready()"
+          [confirmTexts]="modals.sendReview"
+          [blockedTexts]="modals.reviewPending"
+        />
+      }
+    </div>
+  </div>
+
+  <!-- Datos generales + proveedor / pedido / motivo: dos tarjetas en una fila (una sola si no hay proveedor). -->
+  @let hasParties = !!(request.proveedor || request.pedido || request.motivo);
+  <div class="grid gap-6" [class.lg:grid-cols-2]="hasParties">
+    <section
+      class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:px-6"
+      aria-labelledby="general-title"
+    >
+      <h2 id="general-title" class="text-[15px] font-semibold text-ink">Datos generales</h2>
+      <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-ink-muted">Sociedad</dt>
+          <dd class="text-ink">{{ request.sociedad ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-ink-muted">Sede</dt>
+          <dd class="text-ink">{{ request.sede ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-ink-muted">Vigencia</dt>
+          <dd class="text-ink">{{ date(request.inicio) }} – {{ date(request.fin) }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-ink-muted">Responsable</dt>
+          <dd class="text-ink">{{ request.responsable ?? '—' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (hasParties) {
+      <section
+        class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:px-6"
+        aria-labelledby="parties-title"
+      >
+        <h2 id="parties-title" class="text-[15px] font-semibold text-ink">
+          {{
+            request.pedido
+              ? 'Proveedor y pedido'
+              : request.proveedor
+                ? 'Proveedor y motivo'
+                : 'Motivo'
+          }}
+        </h2>
+        <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+          @if (request.proveedor; as provider) {
+            <div>
+              <dt class="text-xs text-ink-muted">Proveedor</dt>
+              <dd class="text-ink">{{ provider.nombre || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Documento</dt>
+              <dd class="text-ink">
+                {{
+                  provider.numeroDocumento
+                    ? provider.tipoDocumento + ' ' + provider.numeroDocumento
+                    : '—'
+                }}
+              </dd>
+            </div>
+          }
+          @if (request.pedido; as order) {
+            <div>
+              <dt class="text-xs text-ink-muted">Pedido</dt>
+              <dd class="text-ink">{{ order.numero || '—' }} · {{ order.descripcion || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Monto</dt>
+              <dd class="text-ink">{{ format.amount(order.monto, order.moneda) }}</dd>
+            </div>
+            @if (order.contrato) {
+              <div>
+                <dt class="text-xs text-ink-muted">Contrato</dt>
+                <dd class="text-ink">{{ order.contrato }}</dd>
+              </div>
+            }
+          }
+          @if (request.motivo; as motive) {
+            <div>
+              <dt class="text-xs text-ink-muted">Motivo</dt>
+              <dd class="text-ink">{{ motive.descripcion || '—' }}</dd>
+            </div>
+            @if (motive.detalle) {
+              <div>
+                <dt class="text-xs text-ink-muted">Detalle del motivo</dt>
+                <dd class="text-ink">{{ motive.detalle }}</dd>
+              </div>
+            }
+          }
+        </dl>
+      </section>
+    }
+  </div>
+
+  <!-- Secciones: cada pestaña tiene su ruta (/requisitos, /personas, /etapas, /historial) y se muestra aquí abajo. -->
+  <div class="flex flex-col gap-4">
+    <app-tabs
+      wide
+      label="Secciones de la solicitud"
+      [items]="tabs()"
+      [value]="section()"
+      (valueChange)="go($event)"
+    />
+    <router-outlet />
+  </div>
+}

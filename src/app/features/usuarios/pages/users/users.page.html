@@ -1,0 +1,176 @@
+@if (company()) {
+  <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">{{ company() }}</p>
+}
+<app-page-title
+  title="Usuarios"
+  [description]="'Administra los usuarios de ' + (company() || 'la empresa') + '.'"
+/>
+
+<div>
+  <button appButton type="button" size="action" (click)="openCreate()">Nuevo usuario</button>
+</div>
+
+<section
+  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+  aria-label="Usuarios de la empresa"
+  [attr.aria-busy]="users.isLoading()"
+>
+  @if (users.error()) {
+    <app-empty-state align="start" tone="error" title="No pudimos cargar los usuarios">
+      <button appButton type="button" size="action" (click)="users.reload()">Reintentar</button>
+    </app-empty-state>
+  } @else if (users.isLoading() && !users.value()) {
+    <app-skeleton [rows]="3" />
+  } @else if (items().length === 0) {
+    <app-empty-state align="start" title="No hay usuarios para mostrar">
+      <button appButton type="button" size="action" (click)="openCreate()">
+        Crear primer usuario
+      </button>
+    </app-empty-state>
+  } @else {
+    <!-- Móvil y tablet: una tarjeta por usuario (la tabla completa no entra) -->
+    <ul class="grid gap-4 sm:grid-cols-2 xl:hidden">
+      @for (user of items(); track user.id ?? user.email) {
+        <li class="flex flex-col gap-3 rounded-[10px] border border-divider p-4 leading-[1.45]">
+          <div class="flex min-w-0 flex-col">
+            <p class="text-[15px] font-semibold text-ink">{{ user.nombre }}</p>
+            <p class="truncate text-[13px] text-ink">{{ user.email }}</p>
+          </div>
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+            <div class="col-span-2">
+              <dt class="text-xs text-ink-muted">Documento</dt>
+              <dd class="text-ink">{{ documents(user) }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Creado</dt>
+              <dd class="text-ink">{{ dateTime(user.creadoEn) }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Última modificación</dt>
+              <dd class="text-ink">{{ dateTime(user.actualizadoEn) }}</dd>
+            </div>
+          </dl>
+          <div class="grid grid-cols-3 gap-3">
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [disabled]="!user.id"
+              [attr.title]="user.id ? null : noIdHint"
+              (click)="openEdit(user)"
+            >
+              Editar
+            </button>
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [disabled]="!user.id"
+              [attr.title]="user.id ? null : noIdHint"
+              (click)="rolesOf.set(user)"
+            >
+              Roles
+            </button>
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [disabled]="!user.id"
+              [attr.title]="user.id ? null : noIdHint"
+              (click)="deleting.set(user)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="hidden overflow-x-auto xl:block">
+      <table class="w-full min-w-[880px] border-separate border-spacing-0 text-left">
+        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+          <tr>
+            <th class="rounded-l-md bg-table-head p-3 font-semibold">Nombre</th>
+            <th class="bg-table-head p-3 font-semibold">Correo</th>
+            <th class="bg-table-head p-3 font-semibold">Documento</th>
+            <th class="bg-table-head p-3 font-semibold">Creado</th>
+            <th class="bg-table-head p-3 font-semibold">Última modificación</th>
+            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="text-[13px] text-ink">
+          @for (user of items(); track user.id ?? user.email) {
+            <tr>
+              <td class="border-b border-divider px-3 py-4 font-medium">{{ user.nombre }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ user.email }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ documents(user) }}</td>
+              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+                {{ dateTime(user.creadoEn) }}
+              </td>
+              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+                {{ dateTime(user.actualizadoEn) }}
+              </td>
+              <td class="border-b border-divider px-3 py-3">
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="!user.id"
+                    [attr.title]="user.id ? null : noIdHint"
+                    (click)="openEdit(user)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="!user.id"
+                    [attr.title]="user.id ? null : noIdHint"
+                    (click)="rolesOf.set(user)"
+                  >
+                    Roles
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="!user.id"
+                    [attr.title]="user.id ? null : noIdHint"
+                    (click)="deleting.set(user)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<app-user-form-modal [(open)]="formOpen" [user]="editing()" (saved)="onSaved()" />
+
+<app-user-roles-modal
+  [open]="!!rolesOf()"
+  (openChange)="!$event && rolesOf.set(null)"
+  [user]="rolesOf()"
+/>
+
+<app-modal
+  size="sm"
+  [texts]="deleteTexts()"
+  [open]="!!deleting()"
+  (openChange)="!$event && !removing() && deleting.set(null)"
+  [busy]="removing()"
+  (primary)="remove()"
+/>

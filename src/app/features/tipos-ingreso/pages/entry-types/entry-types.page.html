@@ -1,0 +1,77 @@
+@if (company()) {
+  <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">{{ company() }}</p>
+}
+<app-page-title
+  title="Solicitudes de ingreso"
+  description="Configura qué pide cada tipo de ingreso al crear la solicitud y qué documentos se deben cargar."
+/>
+
+<p class="rounded-md bg-surface-soft px-4 py-3 text-[13px] leading-[1.45] text-ink-muted">
+  Los cambios se guardan solo en este navegador hasta que el sistema permita guardarlos para toda la
+  empresa.
+</p>
+
+<section
+  class="flex flex-col gap-4"
+  aria-label="Tipos de ingreso"
+  [attr.aria-busy]="catalog.resource.isLoading()"
+>
+  @if (catalog.resource.error()) {
+    <div class="panel p-5 sm:p-6">
+      <app-empty-state align="start" tone="error" title="No pudimos cargar los tipos de ingreso">
+        <button appButton type="button" size="action" (click)="catalog.resource.reload()">
+          Reintentar
+        </button>
+      </app-empty-state>
+    </div>
+  } @else if (catalog.resource.isLoading() && !catalog.resource.value()) {
+    <div class="panel p-5 sm:p-6"><app-skeleton [rows]="4" /></div>
+  } @else {
+    <ul class="grid gap-4 lg:grid-cols-2">
+      @for (type of catalog.types(); track type.value) {
+        <li class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 flex-col">
+              <h2 class="text-base font-semibold text-ink">{{ type.label }}</h2>
+              <p class="text-[13px] text-ink-muted">{{ type.description || '—' }}</p>
+            </div>
+            <a appButton variant="plain" size="sm" [routerLink]="editLink(type)">Editar</a>
+          </div>
+
+          <dl class="grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <dt class="text-xs text-ink-muted">Secciones al crear</dt>
+              <dd class="mt-1 flex flex-wrap gap-2">
+                @for (section of sections; track section.value) {
+                  @let rule = type.sections[section.value];
+                  @if (rule) {
+                    <app-badge [color]="rule === 'required' ? 'primary' : 'gray'">
+                      {{ section.label }} · {{ rule === 'required' ? 'obligatoria' : 'opcional' }}
+                    </app-badge>
+                  }
+                }
+                @if (!type.sections.provider && !type.sections.order && !type.sections.motive) {
+                  <span class="text-ink-muted">Ninguna</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Completa la solicitud</dt>
+              <dd class="text-ink">{{ profileLabel(type.completedBy) }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Documentos requeridos</dt>
+              <dd class="text-ink">{{ count(type.requirements.length, 'documento', 'documentos') }}</dd>
+            </div>
+            @if (type.sections.motive) {
+              <div>
+                <dt class="text-xs text-ink-muted">Motivos</dt>
+                <dd class="text-ink">{{ count(type.motives?.length ?? 0, 'motivo', 'motivos') }}</dd>
+              </div>
+            }
+          </dl>
+        </li>
+      }
+    </ul>
+  }
+</section>

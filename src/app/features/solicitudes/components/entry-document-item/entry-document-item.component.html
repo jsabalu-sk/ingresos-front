@@ -1,0 +1,24 @@
+<div class="flex min-w-0 flex-col gap-0.5 leading-[1.45]">
+  <span class="text-sm font-semibold text-ink">{{ title() }}</span>
+  <span class="truncate text-xs text-ink-muted">
+    {{ document().categoria }}
+    @if (document().archivo) {
+      · {{ document().archivo }}
+    }
+  </span>
+</div>
+<div class="flex items-center gap-3">
+  <app-badge [color]="status().color">{{ status().label }}</app-badge>
+  @if (document().storageKey) {
+    <button
+      appButton
+      type="button"
+      variant="plain"
+      size="sm"
+      [loading]="files.opening() === document().storageKey"
+      (click)="files.open(document().storageKey)"
+    >
+      Ver archivo
+    </button>
+  }
+</div>

@@ -1,0 +1,17 @@
+@for (toast of toastService.toasts(); track toast.id) {
+  <div
+    role="alert"
+    class="pointer-events-auto flex items-start gap-3 rounded-lg border-l-4 p-3 text-sm shadow-md"
+    [class]="styles[toast.type]"
+  >
+    <span class="flex-1">{{ toast.message }}</span>
+    <button
+      type="button"
+      class="opacity-60 hover:opacity-100"
+      aria-label="Cerrar"
+      (click)="toastService.dismiss(toast.id)"
+    >
+      ✕
+    </button>
+  </div>
+}

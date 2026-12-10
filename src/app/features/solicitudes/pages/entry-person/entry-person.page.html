@@ -1,0 +1,149 @@
+@if (tray.detail.value(); as request) {
+  <div class="flex flex-col gap-1 leading-[1.45]">
+    <h2 class="text-[19px] font-semibold text-ink">{{ heading() }}</h2>
+    <p class="text-sm text-ink-muted">{{ description() }}</p>
+  </div>
+
+  <section
+    class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+    aria-label="Requisitos por persona"
+    [attr.aria-busy]="peopleState.resource.isLoading()"
+  >
+    @if (peopleState.resource.error()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar a la persona">
+        <button appButton type="button" size="action" (click)="peopleState.resource.reload()">
+          Reintentar
+        </button>
+      </app-empty-state>
+    } @else if (!peopleState.resource.value()) {
+      <app-skeleton [rows]="2" />
+    } @else if (!person()) {
+      <app-empty-state
+        align="start"
+        title="No encontramos a la persona"
+        message="Puede que se haya quitado de la solicitud."
+      />
+    } @else if (rows().length === 0) {
+      <app-empty-state
+        align="start"
+        title="Sin requisitos"
+        [message]="
+          tray.isApprover()
+            ? 'Esta persona no tiene requisitos a tu cargo.'
+            : 'El tipo de ingreso no pide requisitos para esta persona.'
+        "
+      />
+    } @else {
+      <ul class="flex flex-col gap-5">
+        @for (row of rows(); track row.requirement.id) {
+          <li class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="flex min-w-0 flex-col gap-1 sm:w-[42%]">
+              <span class="text-[17px] font-semibold text-ink">{{ row.label }}</span>
+              <span class="text-xs text-ink-muted">
+                Obligatorio
+                @if (!row.file) {
+                  · No requiere archivo
+                } @else if (row.requirement.archivo) {
+                  · {{ row.requirement.archivo }}
+                }
+              </span>
+              @if (row.observed && row.requirement.comentario) {
+                <span class="text-xs text-red-700">{{ row.requirement.comentario }}</span>
+              }
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <app-badge class="min-w-28 justify-center" [color]="row.status.color">{{
+                row.status.label
+              }}</app-badge>
+              @if (canEdit() && row.file) {
+                <button
+                  appButton
+                  type="button"
+                  size="action"
+                  [variant]="row.requirement.valor && !row.observed ? 'plain' : 'primary'"
+                  (click)="openUpload(row.requirement)"
+                >
+                  {{ row.requirement.valor ? 'Reemplazar' : 'Cargar' }}
+                </button>
+              }
+              @if (row.requirement.valor; as storageKey) {
+                <button
+                  appButton
+                  type="button"
+                  variant="plain"
+                  size="action"
+                  [loading]="files.opening() === storageKey"
+                  (click)="files.open(storageKey)"
+                >
+                  Ver archivo
+                </button>
+              }
+              @if (canReview() && row.reviewable && row.mine) {
+                @if (row.approved || row.observed) {
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="action"
+                    [loading]="evaluating() === row.requirement.id"
+                    [disabled]="!!evaluating()"
+                    (click)="revert(row.requirement)"
+                  >
+                    Revertir
+                  </button>
+                } @else {
+                  <button
+                    appButton
+                    type="button"
+                    size="action"
+                    [loading]="evaluating() === row.requirement.id"
+                    [disabled]="!!evaluating()"
+                    (click)="approve(row.requirement)"
+                  >
+                    Aprobar
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="action"
+                    [disabled]="!!evaluating()"
+                    (click)="openObserve(row.requirement)"
+                  >
+                    Observar
+                  </button>
+                }
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div>
+    <a
+      appButton
+      variant="plain"
+      size="action"
+      [routerLink]="['/solicitudes', request.trayId, 'personas']"
+    >
+      Volver a personas
+    </a>
+  </div>
+
+  <app-upload-document-modal
+    [(open)]="uploadOpen"
+    [subject]="uploadSubject()"
+    [replacing]="!!uploading()?.valor"
+    [save]="saveFile"
+    (saved)="onSaved()"
+  />
+  <app-review-comment-modal
+    [texts]="modals.observePersonRequirement"
+    [subject]="observing() ? heading() : ''"
+    [busy]="!!evaluating()"
+    [(open)]="observeOpen"
+    (confirmed)="observe($event)"
+  />
+}

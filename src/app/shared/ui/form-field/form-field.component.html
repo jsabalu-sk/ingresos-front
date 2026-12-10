@@ -1,0 +1,14 @@
+@if (label()) {
+  <label class="form-label" [attr.for]="for()">
+    {{ label() }}
+    @if (required()) {
+      <span class="text-red-500">*</span>
+    }
+  </label>
+}
+<ng-content />
+@if (error()) {
+  <p class="form-error" role="alert">{{ error() }}</p>
+} @else if (hint()) {
+  <p class="form-hint">{{ hint() }}</p>
+}

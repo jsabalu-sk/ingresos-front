@@ -1,0 +1,10 @@
+# Variables a definir en Netlify (Site configuration > Environment variables):
+#   API_TARGET        URL del backend, p. ej. https://tu-backend.up.railway.app
+#   GOOGLE_CLIENT_ID  Client ID de Google (OAuth)
+#   REFRESH_IN_COOKIE opcional, true/false
+[build]
+  command = "npm run build"
+  publish = "dist/ingresos-multi-front/browser"
+
+[build.environment]
+  NODE_VERSION = "24"

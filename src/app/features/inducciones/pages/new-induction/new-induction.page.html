@@ -1,0 +1,43 @@
+<app-page-title
+  title="Registra nueva inducción"
+  description="Completa los datos de la persona y selecciona el tipo de inducción."
+>
+  <a appButton variant="plain" size="action" [routerLink]="paths.inductions">← Volver</a>
+</app-page-title>
+
+<form
+  class="panel flex flex-col gap-6 p-5 sm:p-7"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  novalidate
+>
+  <div class="flex flex-col gap-1 leading-[1.45]">
+    <h2 class="text-lg font-semibold text-ink">Datos de la persona</h2>
+    <p class="text-xs text-ink-muted">Todos los campos de esta sección son obligatorios.</p>
+  </div>
+
+  <app-person-fields
+    idPrefix="induccion"
+    [group]="form.controls.persona"
+    [submitted]="submitted()"
+  />
+
+  <div class="border-t border-divider pt-6">
+    <app-form-field class="w-full max-w-116" label="Tipo de inducción" for="tipo">
+      <select id="tipo" class="field-control" formControlName="tipo">
+        @for (type of inductionTypes; track type) {
+          <option [value]="type">{{ typeLabels[type] }}</option>
+        }
+      </select>
+    </app-form-field>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="flex justify-end gap-3 pt-2">
+    <a appButton variant="plain" size="action" [routerLink]="paths.inductions">Cancelar</a>
+    <button appButton type="submit" size="action" [loading]="saving()">Crear inducción</button>
+  </div>
+</form>

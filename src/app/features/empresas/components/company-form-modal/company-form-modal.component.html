@@ -1,0 +1,48 @@
+<app-modal
+  size="sm"
+  primaryForm="company-form"
+  [texts]="texts"
+  [open]="open()"
+  [busy]="saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    id="company-form"
+    [formGroup]="form"
+    (submit)="$event.preventDefault(); save()"
+  >
+    <app-form-field label="Nombre" for="companyNombre" required [error]="fieldError('nombre')">
+      <input
+        id="companyNombre"
+        class="field-control"
+        [class.is-invalid]="fieldError('nombre')"
+        formControlName="nombre"
+        autocomplete="off"
+        placeholder="Ingresar nombre"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Descripción"
+      for="companyDescripcion"
+      required
+      hint="Por ejemplo, la razón social."
+      [error]="fieldError('descripcion')"
+    >
+      <input
+        id="companyDescripcion"
+        class="field-control"
+        [class.is-invalid]="fieldError('descripcion')"
+        formControlName="descripcion"
+        autocomplete="off"
+        placeholder="Ingresar descripción"
+      />
+    </app-form-field>
+
+    @if (errorText()) {
+      <p class="form-error" role="alert">{{ errorText() }}</p>
+    }
+  </form>
+</app-modal>

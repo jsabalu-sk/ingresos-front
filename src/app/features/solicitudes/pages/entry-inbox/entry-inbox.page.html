@@ -1,0 +1,187 @@
+<div class="flex flex-col gap-2">
+  <app-breadcrumb [items]="breadcrumb" />
+  <app-page-title
+    title="Bandeja de solicitudes"
+    description="Consulta y gestiona los ingresos según tu perfil."
+  >
+    @if (canCreate()) {
+      <a appButton size="action" [routerLink]="paths.requestNew">Nueva solicitud</a>
+    }
+  </app-page-title>
+</div>
+
+<!-- Perfil de bandeja (solo los del usuario según /auth/me): selector en móvil, pestañas desde sm -->
+<label class="panel flex flex-col gap-2 p-5 sm:hidden">
+  <span class="form-label">Perfil</span>
+  <select
+    class="field-control"
+    [value]="query().profile"
+    (change)="selectProfileValue($any($event.target).value)"
+  >
+    @for (profile of profiles(); track profile.value) {
+      <option [value]="profile.value">{{ profile.label }}</option>
+    }
+  </select>
+</label>
+
+<app-tabs
+  class="hidden! sm:flex!"
+  label="Perfil de bandeja"
+  [items]="profiles()"
+  [value]="query().profile"
+  (valueChange)="selectProfileValue($event)"
+/>
+
+<!-- Filtros -->
+<form
+  class="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:p-6"
+  [formGroup]="filters"
+  (ngSubmit)="applyFilters()"
+>
+  <label class="flex flex-1 flex-col gap-2">
+    <span class="form-label">Nº de pedido</span>
+    <input
+      class="field-control"
+      formControlName="pedido"
+      placeholder="Ej. OC-2026-0148"
+      autocomplete="off"
+    />
+  </label>
+  <label class="flex flex-1 flex-col gap-2">
+    <span class="form-label">Documento del proveedor</span>
+    <input
+      class="field-control"
+      formControlName="documento"
+      placeholder="Ej. 20512345678"
+      inputmode="numeric"
+      autocomplete="off"
+      (input)="onlyDigits($event)"
+    />
+  </label>
+  <div class="flex gap-3">
+    <button appButton type="submit" size="action">Filtrar</button>
+    <button appButton type="button" variant="plain" size="action" (click)="clearFilters()">
+      Limpiar
+    </button>
+  </div>
+</form>
+
+<!-- Tabla -->
+<section
+  class="panel flex flex-col gap-4 p-5 sm:p-7"
+  aria-label="Solicitudes"
+  [attr.aria-busy]="trays.isLoading()"
+>
+  @if (trays.error()) {
+    <app-empty-state
+      align="start"
+      tone="error"
+      title="No pudimos cargar las solicitudes"
+      message="Inténtalo nuevamente. Tus filtros se conservarán."
+    >
+      <button appButton type="button" size="action" (click)="trays.reload()">Reintentar</button>
+    </app-empty-state>
+  } @else if (trays.isLoading()) {
+    <app-skeleton [rows]="5" text="Cargando solicitudes…" />
+  } @else if (rows().length === 0) {
+    @if (hasFilters()) {
+      <app-empty-state
+        align="start"
+        title="No encontramos solicitudes"
+        message="Prueba con otro pedido o documento del proveedor."
+      >
+        <button appButton type="button" size="action" (click)="clearFilters()">
+          Limpiar filtros
+        </button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state
+        align="start"
+        title="No hay solicitudes para este perfil"
+        message="Cuando tengas solicitudes asignadas aparecerán aquí."
+      >
+        @if (isResponsible() && canCreate()) {
+          <a appButton size="action" [routerLink]="paths.requestNew">Nueva solicitud</a>
+        }
+      </app-empty-state>
+    }
+  } @else {
+    <!-- Móvil: una tarjeta por solicitud -->
+    <ul class="flex flex-col gap-4 sm:hidden">
+      @for (tray of rows(); track tray.id) {
+        @let status = statusView(tray.estado);
+        <li
+          class="flex flex-col items-start gap-3 rounded-[10px] border border-divider p-5 leading-[1.45]"
+        >
+          <p class="text-[15px] font-semibold text-ink">{{ tray.numero }}</p>
+          <div class="flex flex-col text-[13px] text-ink">
+            <span>{{ tray.tipo || '—' }} · {{ tray.sede ?? '—' }}</span>
+            <span>{{ tray.proveedor ?? '—' }}</span>
+            <span>Responsable: {{ tray.responsable ?? '—' }}</span>
+            <span class="text-ink-muted">{{ date(tray.inicio) }} – {{ date(tray.fin) }}</span>
+          </div>
+          <app-badge [color]="status.color">{{ status.label }}</app-badge>
+          <a appButton variant="plain" size="action" [routerLink]="['/solicitudes', tray.id]"
+            >Ver detalle</a
+          >
+        </li>
+      }
+    </ul>
+
+    <div class="hidden overflow-x-auto sm:block">
+      <table class="w-full min-w-[980px] border-separate border-spacing-0 text-left leading-[1.45]">
+        <thead class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">
+          <tr>
+            <th class="rounded-l-md bg-table-head p-3 font-semibold">Nº solicitud</th>
+            <th class="bg-table-head p-3 font-semibold">Tipo</th>
+            <th class="bg-table-head p-3 font-semibold">Sede</th>
+            <th class="bg-table-head p-3 font-semibold">Proveedor</th>
+            <th class="bg-table-head p-3 font-semibold">Responsable</th>
+            <th class="bg-table-head p-3 font-semibold">Vigencia</th>
+            <th class="bg-table-head p-3 font-semibold">Estado</th>
+            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acción</th>
+          </tr>
+        </thead>
+        <tbody class="text-[13px] text-ink">
+          @for (tray of rows(); track tray.id) {
+            <tr>
+              <td class="border-b border-divider px-3 py-4 font-semibold whitespace-nowrap">
+                {{ tray.numero }}
+              </td>
+              <td class="border-b border-divider px-3 py-4">{{ tray.tipo || '—' }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ tray.sede ?? '—' }}</td>
+              <td class="border-b border-divider px-3 py-4 max-w-48">
+                {{ tray.proveedor ?? '—' }}
+              </td>
+              <td class="border-b border-divider px-3 py-4">{{ tray.responsable ?? '—' }}</td>
+              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+                <span class="block">{{ date(tray.inicio) }}</span>
+                <span class="block text-ink-muted">{{ date(tray.fin) }}</span>
+              </td>
+              <td class="border-b border-divider px-3 py-4">
+                @let status = statusView(tray.estado);
+                <app-badge [color]="status.color">{{ status.label }}</app-badge>
+              </td>
+              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+                <a class="font-semibold text-primary" [routerLink]="['/solicitudes', tray.id]"
+                  >Ver detalle</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginator
+      class="px-0! pb-0!"
+      itemLabel="solicitudes"
+      [page]="query().page"
+      [pageSize]="query().limit"
+      [total]="total()"
+      [pageSizeOptions]="pageSizes"
+      (pageChange)="changePage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</section>

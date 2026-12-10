@@ -1,0 +1,74 @@
+<div [class]="layoutClass().outer" [formGroup]="group()">
+  <app-form-field
+    label="Tipo de documento"
+    [for]="id('tipoDocumento')"
+    [error]="error('tipoDocumento')"
+  >
+    <select [id]="id('tipoDocumento')" class="field-control" formControlName="tipoDocumento">
+      @for (type of documentTypes; track type.value) {
+        <option [value]="type.value">{{ type.label }}</option>
+      }
+    </select>
+  </app-form-field>
+
+  <app-form-field
+    label="Número de documento"
+    [for]="id('numeroDocumento')"
+    [hint]="rule()?.hint"
+    [error]="error('numeroDocumento')"
+  >
+    <input
+      [id]="id('numeroDocumento')"
+      class="field-control"
+      [class.is-invalid]="error('numeroDocumento')"
+      formControlName="numeroDocumento"
+      placeholder="Ingresar número de documento"
+      [attr.inputmode]="rule()?.numeric ? 'numeric' : 'text'"
+      [attr.maxlength]="rule()?.maxLength ?? null"
+      autocomplete="off"
+    />
+  </app-form-field>
+
+  <div [class]="layoutClass().names">
+    <app-form-field label="Nombres" [for]="id('nombre')" [error]="error('nombre')">
+      <input
+        [id]="id('nombre')"
+        class="field-control"
+        [class.is-invalid]="error('nombre')"
+        formControlName="nombre"
+        placeholder="Ingresar nombres"
+        autocomplete="off"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Apellido paterno"
+      [for]="id('apellidoPaterno')"
+      [error]="error('apellidoPaterno')"
+    >
+      <input
+        [id]="id('apellidoPaterno')"
+        class="field-control"
+        [class.is-invalid]="error('apellidoPaterno')"
+        formControlName="apellidoPaterno"
+        placeholder="Ingresar apellido paterno"
+        autocomplete="off"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Apellido materno"
+      [for]="id('apellidoMaterno')"
+      [error]="error('apellidoMaterno')"
+    >
+      <input
+        [id]="id('apellidoMaterno')"
+        class="field-control"
+        [class.is-invalid]="error('apellidoMaterno')"
+        formControlName="apellidoMaterno"
+        placeholder="Ingresar apellido materno"
+        autocomplete="off"
+      />
+    </app-form-field>
+  </div>
+</div>

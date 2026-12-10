@@ -1,0 +1,61 @@
+<app-modal
+  size="sm"
+  primaryForm="location-form"
+  [texts]="texts()"
+  [open]="open()"
+  [busy]="saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    id="location-form"
+    [formGroup]="form"
+    (submit)="$event.preventDefault(); save()"
+  >
+    <p class="text-sm text-ink-muted">Empresa actual: {{ company() }}</p>
+
+    @if (kind() === 'location') {
+      <app-form-field
+        label="Sociedad"
+        for="locSociedad"
+        required
+        [error]="fieldError('organizationId')"
+      >
+        <select
+          id="locSociedad"
+          class="field-control"
+          [class.is-invalid]="fieldError('organizationId')"
+          formControlName="organizationId"
+        >
+          <option value="" disabled>Seleccionar sociedad</option>
+          @for (org of organizations(); track org.id) {
+            <option [value]="org.id">{{ org.nombre }}</option>
+          }
+        </select>
+      </app-form-field>
+    }
+
+    <app-form-field
+      [label]="kind() === 'organization' ? 'Nombre de sociedad' : 'Nombre de sede'"
+      for="locNombre"
+      required
+      [error]="fieldError('nombre')"
+    >
+      <input
+        id="locNombre"
+        class="field-control"
+        [class.is-invalid]="fieldError('nombre')"
+        formControlName="nombre"
+        autocomplete="off"
+        [placeholder]="
+          kind() === 'organization' ? 'Ingresar nombre de sociedad' : 'Ingresar nombre de sede'
+        "
+      />
+    </app-form-field>
+
+    @if (errorText()) {
+      <p class="form-error" role="alert">{{ errorText() }}</p>
+    }
+  </form>
+</app-modal>

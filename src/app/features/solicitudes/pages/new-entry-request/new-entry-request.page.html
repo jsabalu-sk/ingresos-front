@@ -1,0 +1,382 @@
+<div class="flex flex-col gap-2">
+  <app-breadcrumb [items]="breadcrumb" />
+  <app-page-title
+    title="Nueva solicitud"
+    description="Registra los datos generales. Los requisitos y las personas se completan después de crearla."
+  />
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <fieldset class="flex flex-col gap-6" [disabled]="saving()">
+    <!-- Tipo de ingreso -->
+    <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="tipo-title">
+      <h2 id="tipo-title" class="text-[17px] font-semibold text-ink">
+        Tipo de ingreso <span class="text-red-500">*</span>
+      </h2>
+      <div
+        class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        role="radiogroup"
+        aria-labelledby="tipo-title"
+      >
+        @for (type of entryTypes(); track type.value) {
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-[10px] border border-divider bg-white p-4 transition-colors hover:border-option-border has-checked:border-primary has-checked:bg-surface-soft has-focus-visible:ring-2 has-focus-visible:ring-primary/30"
+          >
+            <input
+              type="radio"
+              class="mt-1 accent-primary"
+              formControlName="tipo"
+              [value]="type.value"
+            />
+            <span class="flex flex-col gap-0.5 leading-[1.45]">
+              <span class="text-sm font-semibold text-ink">{{ type.label }}</span>
+              <span class="text-xs text-ink-muted">{{ type.description }}</span>
+            </span>
+          </label>
+        }
+      </div>
+    </section>
+
+    <!-- Ubicación y vigencia -->
+    <section
+      class="panel flex flex-col gap-5 p-5 sm:p-7"
+      formGroupName="ubicacion"
+      aria-labelledby="ubicacion-title"
+    >
+      <div class="flex flex-col gap-1 leading-[1.45]">
+        <h2 id="ubicacion-title" class="text-[17px] font-semibold text-ink">
+          Ubicación y vigencia
+        </h2>
+        <p class="text-xs text-ink-muted">
+          La sede depende de la sociedad. La fecha de fin debe ser posterior al inicio.
+        </p>
+      </div>
+
+      @if (catalogError()) {
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+        >
+          {{ catalogError() }}
+          <button appButton type="button" variant="plain" size="sm" (click)="retryCatalogs()">
+            Reintentar
+          </button>
+        </div>
+      }
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <app-form-field
+          label="Sociedad"
+          for="sociedad"
+          required
+          [error]="fieldError('ubicacion.sociedad')"
+        >
+          <select
+            id="sociedad"
+            class="field-control"
+            [class.is-invalid]="fieldError('ubicacion.sociedad')"
+            formControlName="sociedad"
+          >
+            <option value="" disabled>{{ loadingCatalogs() ? 'Cargando…' : 'Seleccionar' }}</option>
+            @for (org of organizations(); track org.id) {
+              <option [value]="org.id">{{ org.nombre }}</option>
+            }
+          </select>
+        </app-form-field>
+
+        <app-form-field label="Sede" for="sede" required [error]="fieldError('ubicacion.sede')">
+          <select
+            id="sede"
+            class="field-control"
+            [class.is-invalid]="fieldError('ubicacion.sede')"
+            formControlName="sede"
+          >
+            <option value="" disabled>
+              {{
+                loadingCatalogs()
+                  ? 'Cargando…'
+                  : form.controls.ubicacion.controls.sede.disabled
+                    ? 'Primero elige la sociedad'
+                    : 'Seleccionar'
+              }}
+            </option>
+            @for (loc of locations(); track loc.id) {
+              <option [value]="loc.id">{{ loc.nombre }}</option>
+            }
+          </select>
+        </app-form-field>
+
+        <app-form-field
+          label="Fecha de inicio"
+          for="inicio"
+          required
+          [error]="fieldError('ubicacion.inicio')"
+        >
+          <input
+            id="inicio"
+            type="date"
+            class="field-control"
+            [class.is-invalid]="fieldError('ubicacion.inicio')"
+            formControlName="inicio"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Fecha de fin"
+          for="fin"
+          required
+          [error]="fieldError('ubicacion.fin')"
+        >
+          <input
+            id="fin"
+            type="date"
+            class="field-control"
+            [min]="form.controls.ubicacion.controls.inicio.value"
+            [class.is-invalid]="fieldError('ubicacion.fin')"
+            formControlName="fin"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Responsable del ingreso"
+          for="responsable"
+          required
+          [error]="fieldError('ubicacion.responsable')"
+        >
+          <select
+            id="responsable"
+            class="field-control"
+            [class.is-invalid]="fieldError('ubicacion.responsable')"
+            formControlName="responsable"
+          >
+            <option value="" disabled>{{ loadingCatalogs() ? 'Cargando…' : 'Seleccionar' }}</option>
+            @for (person of responsibles(); track person.id) {
+              <option [value]="person.id">{{ person.nombre }} · {{ person.email }}</option>
+            }
+          </select>
+        </app-form-field>
+      </div>
+
+      @if (submitted() && form.controls.ubicacion.invalid) {
+        <p class="text-sm font-medium text-red-600" role="alert">
+          Revisa los campos obligatorios. La fecha de fin no puede ser anterior al inicio.
+        </p>
+      }
+    </section>
+
+    <!-- Proveedor -->
+    @if (rule('provider'); as providerRule) {
+      <section
+        class="panel flex flex-col gap-5 p-5 sm:p-7"
+        formGroupName="provider"
+        aria-labelledby="provider-title"
+      >
+        <div class="flex flex-col gap-1 leading-[1.45]">
+          <h2 id="provider-title" class="text-[17px] font-semibold text-ink">Proveedor</h2>
+          <p class="text-xs text-ink-muted">
+            {{ providerRule === 'required' ? 'Obligatorio' : 'Opcional' }}
+          </p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <app-form-field label="Tipo de documento" for="provTipo">
+            <select id="provTipo" class="field-control" formControlName="tipoDocumento">
+              @for (doc of documentTypes; track doc.value) {
+                <option [value]="doc.value">{{ doc.label }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field
+            label="Número de documento"
+            for="provNumero"
+            [error]="fieldError('provider.numeroDocumento')"
+          >
+            <input
+              id="provNumero"
+              class="field-control"
+              [class.is-invalid]="fieldError('provider.numeroDocumento')"
+              formControlName="numeroDocumento"
+              autocomplete="off"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Nombre o razón social"
+            for="provNombre"
+            [error]="fieldError('provider.nombre')"
+          >
+            <input
+              id="provNombre"
+              class="field-control"
+              [class.is-invalid]="fieldError('provider.nombre')"
+              formControlName="nombre"
+              autocomplete="off"
+            />
+          </app-form-field>
+        </div>
+      </section>
+    }
+
+    <!-- Pedido u orden -->
+    @if (rule('order'); as orderRule) {
+      <section
+        class="panel flex flex-col gap-5 p-5 sm:p-7"
+        formGroupName="order"
+        aria-labelledby="order-title"
+      >
+        <div class="flex flex-col gap-1 leading-[1.45]">
+          <h2 id="order-title" class="text-[17px] font-semibold text-ink">Pedido u orden</h2>
+          <p class="text-xs text-ink-muted">
+            {{ orderRule === 'required' ? 'Obligatorio' : 'Opcional' }}
+          </p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <app-form-field
+            label="Número de pedido"
+            for="ordNumero"
+            [error]="fieldError('order.numero')"
+          >
+            <input
+              id="ordNumero"
+              class="field-control"
+              [class.is-invalid]="fieldError('order.numero')"
+              formControlName="numero"
+              autocomplete="off"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Descripción del pedido"
+            for="ordDescripcion"
+            [error]="fieldError('order.descripcion')"
+          >
+            <input
+              id="ordDescripcion"
+              class="field-control"
+              [class.is-invalid]="fieldError('order.descripcion')"
+              formControlName="descripcion"
+              autocomplete="off"
+            />
+          </app-form-field>
+          <app-form-field label="Moneda" for="ordMoneda">
+            <select id="ordMoneda" class="field-control" formControlName="moneda">
+              @for (currency of currencies; track currency) {
+                <option [value]="currency">{{ currency }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field label="Monto" for="ordMonto" [error]="fieldError('order.monto')">
+            <input
+              id="ordMonto"
+              type="number"
+              min="0"
+              step="0.01"
+              class="field-control"
+              [class.is-invalid]="fieldError('order.monto')"
+              formControlName="monto"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Número de contrato"
+            for="ordContrato"
+            [error]="fieldError('order.contrato')"
+          >
+            <input
+              id="ordContrato"
+              class="field-control"
+              [class.is-invalid]="fieldError('order.contrato')"
+              formControlName="contrato"
+              autocomplete="off"
+            />
+          </app-form-field>
+        </div>
+      </section>
+    }
+
+    <!-- Motivo -->
+    @if (rule('motive'); as motiveRule) {
+      <section
+        class="panel flex flex-col gap-5 p-5 sm:p-7"
+        formGroupName="motive"
+        aria-labelledby="motive-title"
+      >
+        <div class="flex flex-col gap-1 leading-[1.45]">
+          <h2 id="motive-title" class="text-[17px] font-semibold text-ink">Motivo</h2>
+          <p class="text-xs text-ink-muted">
+            {{ motiveRule === 'required' ? 'Obligatorio' : 'Opcional' }}
+          </p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <app-form-field
+            label="Motivo"
+            for="motDescripcion"
+            [error]="fieldError('motive.descripcion')"
+          >
+            <select
+              id="motDescripcion"
+              class="field-control"
+              [class.is-invalid]="fieldError('motive.descripcion')"
+              formControlName="descripcion"
+            >
+              <option value="" disabled>Seleccionar</option>
+              @for (m of motives(); track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+            </select>
+          </app-form-field>
+          @if (showMotiveDetail()) {
+            <app-form-field
+              label="Detalle del motivo"
+              for="motDetalle"
+              required
+              [error]="fieldError('motive.detalle')"
+            >
+              <input
+                id="motDetalle"
+                class="field-control"
+                [class.is-invalid]="fieldError('motive.detalle')"
+                formControlName="detalle"
+                autocomplete="off"
+              />
+            </app-form-field>
+          }
+        </div>
+      </section>
+    }
+
+    @if (serverError()) {
+      <p class="form-error" role="alert">{{ serverError() }}</p>
+    }
+
+    <div class="flex flex-wrap gap-3">
+      <button appButton type="button" variant="plain" size="action" (click)="cancel()">
+        Cancelar
+      </button>
+      <button appButton type="submit" size="action" [loading]="saving()">
+        {{ saving() ? 'Guardando…' : 'Crear solicitud' }}
+      </button>
+    </div>
+  </fieldset>
+</form>
+
+<!-- P-04 · Solicitud creada -->
+@if (created(); as result) {
+  <app-modal
+    size="sm"
+    [texts]="modals.entryCreated"
+    [open]="true"
+    [hidePrimary]="!result.trayId"
+    (openChange)="$event || created.set(null)"
+    (primary)="goTo('/solicitudes/' + result.trayId)"
+    (secondary)="goTo(paths.requestInbox)"
+  >
+    <div class="flex flex-col items-center gap-4 py-2 text-center leading-[1.45]">
+      <span class="flex size-16 items-center justify-center rounded-2xl bg-confirm"
+        ><app-icon name="check-large"
+      /></span>
+      <div class="flex flex-col gap-1">
+        <p class="text-xs text-ink-muted">N° de solicitud</p>
+        <p class="text-lg font-semibold text-ink">{{ result.numero || '—' }}</p>
+      </div>
+    </div>
+  </app-modal>
+}
+
+<app-modal size="sm" [texts]="modals.discardChanges" [(open)]="confirmCancel" (primary)="leave()" />

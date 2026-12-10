@@ -1,0 +1,107 @@
+<app-modal
+  size="sm"
+  primaryForm="user-form"
+  [texts]="texts()"
+  [open]="open()"
+  [busy]="saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    id="user-form"
+    [formGroup]="form"
+    (submit)="$event.preventDefault(); save()"
+  >
+    @if (!editing()) {
+      <app-form-field label="Empresa" for="userEmpresa" required [error]="fieldError('empresa')">
+        <select
+          id="userEmpresa"
+          class="field-control"
+          [class.is-invalid]="fieldError('empresa')"
+          formControlName="empresa"
+        >
+          <option value="" disabled>{{ companyOptions() ? 'Seleccionar' : 'Cargando…' }}</option>
+          @for (item of companyOptions() ?? []; track item.id) {
+            <option [value]="item.id">{{ item.nombre }}</option>
+          }
+        </select>
+      </app-form-field>
+    }
+
+    <app-form-field label="Nombre" for="userNombre" required [error]="fieldError('nombre')">
+      <input
+        id="userNombre"
+        class="field-control"
+        [class.is-invalid]="fieldError('nombre')"
+        formControlName="nombre"
+        autocomplete="off"
+        placeholder="Ingresar nombre"
+      />
+    </app-form-field>
+
+    <app-form-field label="Correo" for="userEmail" required [error]="fieldError('email')">
+      <input
+        id="userEmail"
+        type="email"
+        class="field-control"
+        [class.is-invalid]="fieldError('email')"
+        formControlName="email"
+        autocomplete="off"
+        placeholder="Ingresar correo"
+      />
+    </app-form-field>
+
+    @if (!editing()) {
+      <app-form-field
+        label="Contraseña"
+        for="userPassword"
+        required
+        hint="Mínimo 8 caracteres."
+        [error]="fieldError('password')"
+      >
+        <input
+          id="userPassword"
+          type="password"
+          class="field-control"
+          [class.is-invalid]="fieldError('password')"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="Ingresar contraseña"
+        />
+      </app-form-field>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <app-form-field label="Tipo de documento" for="userTipoDocumento">
+          <select id="userTipoDocumento" class="field-control" formControlName="tipoDocumento">
+            @for (type of documentTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field
+          label="Número de documento"
+          for="userNumeroDocumento"
+          [hint]="rule()?.hint"
+          [error]="fieldError('numeroDocumento')"
+        >
+          <input
+            id="userNumeroDocumento"
+            class="field-control"
+            [class.is-invalid]="fieldError('numeroDocumento')"
+            formControlName="numeroDocumento"
+            autocomplete="off"
+            placeholder="Ingresar número"
+            [attr.maxlength]="rule()?.maxLength"
+            [attr.inputmode]="rule()?.numeric ? 'numeric' : null"
+          />
+        </app-form-field>
+      </div>
+      <p class="text-xs text-ink-muted">La contraseña no se muestra ni se solicita al editar.</p>
+    }
+
+    @if (errorText()) {
+      <p class="form-error" role="alert">{{ errorText() }}</p>
+    }
+  </form>
+</app-modal>

@@ -1,0 +1,7 @@
+<div>
+  <h1>{{ title() }}</h1>
+  @if (subtitle()) {
+    <p class="mt-1 text-sm text-slate-500">{{ subtitle() }}</p>
+  }
+</div>
+<div class="flex items-center gap-2"><ng-content /></div>

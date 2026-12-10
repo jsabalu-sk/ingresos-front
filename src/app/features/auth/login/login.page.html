@@ -1,0 +1,94 @@
+<app-steps [steps]="steps" />
+
+<div class="flex flex-1 items-center justify-center">
+  <form
+    class="flex w-full max-w-110 flex-col gap-6"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <app-form-heading
+      eyebrow="Acceso a tu cuenta"
+      title="Inicia sesión"
+      description="Ingresa tus credenciales para crear y consultar tus solicitudes de ingreso."
+    />
+
+    <div class="flex items-center gap-3 rounded-lg bg-surface-soft px-4 py-3.5">
+      <app-icon name="building" />
+      <div class="flex min-w-0 flex-1 flex-col leading-[1.45]">
+        <span class="text-[10px] text-ink-muted">Empresa seleccionada</span>
+        <span class="truncate text-[13px] font-semibold text-ink">{{ company()?.nombre }}</span>
+      </div>
+      <a
+        [routerLink]="paths.searchTenant"
+        class="w-15 shrink-0 text-right text-[13px] leading-[1.45] font-semibold text-link"
+      >
+        Cambiar
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-4.5">
+      <app-form-field label="Correo electrónico" for="email" [error]="fieldError('email')">
+        <app-input-group icon="user" [invalid]="!!fieldError('email')">
+          <input
+            id="email"
+            class="field-input"
+            type="email"
+            formControlName="email"
+            placeholder="nombre@empresa.com"
+            autocomplete="username"
+            inputmode="email"
+          />
+        </app-input-group>
+      </app-form-field>
+
+      <app-form-field label="Contraseña" for="password" [error]="fieldError('password')">
+        <app-input-group icon="lock" [invalid]="!!fieldError('password')">
+          <input
+            id="password"
+            class="field-input"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            input-end
+            type="button"
+            class="inline-flex shrink-0 rounded"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="togglePassword()"
+          >
+            <app-icon name="eye" />
+          </button>
+        </app-input-group>
+      </app-form-field>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="w-full max-w-90 self-center">
+      <button appButton type="submit" size="lg" block [loading]="loading()">
+        <span class="flex-1 text-center">Iniciar sesión</span>
+        <app-icon name="arrow-right-inverse" />
+      </button>
+    </div>
+
+    <app-google-sign-in
+      divider="above"
+      theme="filled_blue"
+      shape="pill"
+      [maxWidth]="320"
+      (credential)="loginWithGoogle($event)"
+    />
+
+    <a
+      [routerLink]="paths.recoverAccount"
+      class="self-center text-[13px] leading-[1.45] font-semibold text-link"
+    >
+      Recuperar cuenta
+    </a>
+  </form>
+</div>

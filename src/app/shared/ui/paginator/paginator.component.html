@@ -1,0 +1,31 @@
+<span>{{ from() }}–{{ to() }} de {{ total() }}{{ itemLabel() ? ' ' + itemLabel() : '' }}</span>
+<div class="flex flex-wrap items-center gap-2">
+  @if (pageSizeOptions().length) {
+    <label class="flex items-center gap-2">
+      <span class="sr-only">Registros por página</span>
+      <select
+        class="h-8 rounded-lg border border-field-border bg-white px-2 text-xs text-ink"
+        [value]="pageSize()"
+        (change)="changeSize($any($event.target).value)"
+      >
+        @for (size of pageSizeOptions(); track size) {
+          <option [value]="size" [selected]="size === pageSize()">{{ size }} por página</option>
+        }
+      </select>
+    </label>
+  } @else {
+    <span>Página {{ page() }} de {{ totalPages() }}</span>
+  }
+  <button appButton variant="outline" size="sm" [disabled]="page() <= 1" (click)="go(page() - 1)">
+    Anterior
+  </button>
+  <button
+    appButton
+    variant="outline"
+    size="sm"
+    [disabled]="page() >= totalPages()"
+    (click)="go(page() + 1)"
+  >
+    Siguiente
+  </button>
+</div>

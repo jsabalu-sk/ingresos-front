@@ -1,0 +1,57 @@
+@if (failed()) {
+  <app-empty-state align="start" tone="error" title="No pudimos cargar las marcas">
+    <button appButton type="button" size="action" (click)="reload.emit()">Reintentar</button>
+  </app-empty-state>
+} @else if (loading() && !marks()) {
+  <app-skeleton [rows]="3" />
+} @else if (!marks()?.length) {
+  <app-empty-state
+    align="start"
+    title="Sin marcas registradas"
+    message="Aquí aparecerán los ingresos registrados en garita."
+  />
+} @else {
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-180 border-separate border-spacing-0 text-left">
+      <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+        <tr>
+          <th class="rounded-l-md bg-table-head p-3 font-semibold">Fecha y hora</th>
+          <th class="bg-table-head p-3 font-semibold">Persona</th>
+          <th class="bg-table-head p-3 font-semibold">Documento</th>
+          <th class="bg-table-head p-3 font-semibold">Solicitud</th>
+          <th class="rounded-r-md bg-table-head p-3 font-semibold">Tipo de marca</th>
+        </tr>
+      </thead>
+      <tbody class="text-[13px] text-ink">
+        @for (mark of marks(); track mark.id || $index) {
+          <tr>
+            <td class="border-b border-divider px-3 py-3">
+              {{ mark.fecha ? format.dateTime(mark.fecha) : '—' }}
+            </td>
+            <td class="border-b border-divider px-3 py-3 font-medium">
+              {{ fullName(mark.persona) || '—' }}
+            </td>
+            <td class="border-b border-divider px-3 py-3">
+              {{ mark.persona.tipoDocumento }} {{ mark.persona.numeroDocumento }}
+            </td>
+            <td class="border-b border-divider px-3 py-3">
+              {{ mark.numero || '—' }} · {{ mark.tipo || '—' }}
+            </td>
+            <td class="border-b border-divider px-3 py-3">
+              @if (mark.tipoMarca) {
+                <app-badge [color]="mark.tipoMarca === 'INGRESO' ? 'success' : 'gray'">
+                  {{ markTypeLabel[mark.tipoMarca] }}
+                </app-badge>
+              } @else {
+                —
+              }
+              @if (mark.mensaje) {
+                <p class="mt-1 text-xs text-ink-muted">{{ mark.mensaje }}</p>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

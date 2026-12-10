@@ -1,0 +1,36 @@
+<p class="text-[11px] leading-[1.45] font-medium text-ink-muted">
+  PORTAL DE SOLICITUDES DE INGRESO
+</p>
+
+<div class="flex flex-1 items-center justify-center">
+  <div class="flex w-full max-w-110 flex-col gap-6">
+    <span class="flex size-16 items-center justify-center rounded-2xl bg-confirm">
+      <app-icon name="mail-large" />
+    </span>
+
+    <app-form-heading
+      eyebrow="Revisa tu correo"
+      title="Un paso más para volver"
+      [description]="description()"
+    />
+
+    <div class="flex flex-col gap-1.5 rounded-lg bg-surface-soft p-4.5">
+      <span class="text-[11px] text-ink-muted">Correo indicado</span>
+      <span class="text-sm font-medium break-all text-ink">{{ email }}</span>
+    </div>
+
+    <a appButton [routerLink]="paths.login" size="lg" block>Volver a iniciar sesión</a>
+
+    <a
+      [routerLink]="paths.recoverAccount"
+      [state]="retryState"
+      class="self-start text-[13px] leading-[1.45] font-semibold text-link"
+    >
+      Usar otro correo
+    </a>
+
+    <p class="text-xs leading-[1.45] text-ink-muted">
+      ¿No lo encuentras? Revisa tu carpeta de spam o contacta al administrador de tu empresa.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+<!-- Móvil: una tarjeta por persona -->
+<ul class="flex flex-col gap-4 sm:hidden">
+  @for (row of rows(); track row.person.id) {
+    <li
+      class="flex flex-col items-start gap-2 rounded-[10px] border border-divider p-5 leading-[1.45]"
+    >
+      <span class="text-sm font-semibold text-ink">{{ row.name }}</span>
+      <span class="text-xs text-ink-muted">{{ row.document || '—' }}</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <app-badge [color]="row.progress.status.color">{{ row.progress.status.label }}</app-badge>
+        @if (row.progressText) {
+          <span class="text-xs text-ink-muted">{{ row.progressText }}</span>
+        }
+      </div>
+      @if (trayId()) {
+        <a
+          appButton
+          variant="plain"
+          size="action"
+          [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
+          >Requisitos</a
+        >
+      }
+    </li>
+  }
+</ul>
+
+<div class="hidden overflow-x-auto sm:block">
+  <table class="w-full border-separate border-spacing-0 text-left text-sm leading-[1.45]">
+    <thead class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">
+      <tr>
+        <th class="rounded-l-md bg-table-head p-3 font-semibold">Documento</th>
+        <th class="bg-table-head p-3 font-semibold">Nombres y apellidos</th>
+        <th class="bg-table-head p-3 font-semibold" [class.rounded-r-md]="!trayId()">
+          Estado / avance
+        </th>
+        @if (trayId()) {
+          <th class="rounded-r-md bg-table-head p-3 font-semibold">Acción</th>
+        }
+      </tr>
+    </thead>
+    <tbody class="text-ink">
+      @for (row of rows(); track row.person.id) {
+        <tr>
+          <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+            {{ row.document || '—' }}
+          </td>
+          <td class="border-b border-divider px-3 py-4 font-medium">{{ row.name }}</td>
+          <td class="border-b border-divider px-3 py-4">
+            <div class="flex flex-col items-start gap-1">
+              <app-badge [color]="row.progress.status.color">{{
+                row.progress.status.label
+              }}</app-badge>
+              @if (row.progressText) {
+                <span class="text-xs text-ink-muted">{{ row.progressText }}</span>
+              }
+            </div>
+          </td>
+          @if (trayId()) {
+            <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+              <a
+                appButton
+                variant="plain"
+                size="action"
+                [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
+                >Requisitos</a
+              >
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

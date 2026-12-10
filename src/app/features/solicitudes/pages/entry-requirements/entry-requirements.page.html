@@ -1,0 +1,190 @@
+@if (tray.detail.value(); as request) {
+  <p class="text-sm text-ink-muted">{{ description() }}</p>
+
+  <!-- Resultado (12 · Enviada · 13 · Aprobada / Observada / Corregida / Rechazada / Vencida) -->
+  @if (outcome(); as result) {
+    <app-entry-outcome [outcome]="result" [observations]="observationsView()">
+      @if (tray.canUpload() && isObservedRequest() && !review.closed()) {
+        @if (!result.canResubmit) {
+          <button appButton type="button" variant="plain" size="action" (click)="scrollToList()">
+            Corregir
+          </button>
+        }
+        <app-entry-submit label="Reenviar" [review]="review" [ready]="ready()" />
+      }
+      @if (result.newRequest && !tray.isApprover() && canCreate()) {
+        <a appButton size="action" routerLink="/solicitudes/nueva">Nueva solicitud</a>
+      }
+    </app-entry-outcome>
+  }
+
+  <!-- Requisitos -->
+  <section
+    id="requisitos"
+    class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+    aria-label="Requisitos"
+    [attr.aria-busy]="progress.loading()"
+  >
+    @if (tray.documents.error()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar los documentos">
+        <button appButton type="button" size="action" (click)="tray.documents.reload()">
+          Reintentar
+        </button>
+      </app-empty-state>
+    } @else if (progress.loading()) {
+      <app-skeleton [rows]="3" />
+    } @else if (rows().length === 0) {
+      <app-empty-state
+        align="start"
+        title="Requisitos"
+        [message]="
+          tray.isApprover()
+            ? 'No tienes documentos a tu cargo en esta solicitud.'
+            : 'Este tipo de ingreso no tiene requisitos configurados.'
+        "
+      />
+    } @else {
+      <div class="flex flex-col gap-3">
+        <h2 class="text-[19px] font-semibold text-ink">
+          {{ tray.isApprover() ? 'Requisitos de la solicitud' : progressTitle() }}
+        </h2>
+        @if (!tray.isApprover()) {
+          <app-progress-bar label="Avance de requisitos" [value]="progress.percent()" />
+        }
+      </div>
+
+      <ul class="flex flex-col gap-4">
+        @for (row of rows(); track row.requirement.key) {
+          <li class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="flex min-w-0 flex-col sm:w-[42%]">
+              <span class="text-sm font-semibold text-ink">{{ row.requirement.label }}</span>
+              <span class="text-xs text-ink-muted">
+                {{ row.requirement.required ? 'Obligatorio' : 'Opcional' }} · Según configuración de
+                la empresa
+                @if (row.document?.archivo) {
+                  · {{ row.document?.archivo }}
+                }
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <app-badge class="min-w-28 justify-center" [color]="row.status.color">{{
+                row.status.label
+              }}</app-badge>
+              @if (canEdit()) {
+                <button
+                  appButton
+                  type="button"
+                  size="action"
+                  [variant]="row.document && !isObserved(row.document.estado) ? 'plain' : 'primary'"
+                  (click)="openUpload(row)"
+                >
+                  {{ row.document ? 'Reemplazar' : 'Cargar' }}
+                </button>
+              }
+              @if (row.document?.storageKey; as storageKey) {
+                <button
+                  appButton
+                  type="button"
+                  variant="plain"
+                  size="action"
+                  [loading]="files.opening() === storageKey"
+                  (click)="files.open(storageKey)"
+                >
+                  Ver archivo
+                </button>
+              }
+              @if (
+                row.document && reviewsDoc(row) && canReviewDoc(row.document) ? row.document : null;
+                as document
+              ) {
+                @if (isReviewed(document.estado)) {
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="action"
+                    [loading]="evaluating() === document.id"
+                    [disabled]="!!evaluating()"
+                    (click)="revert(document)"
+                  >
+                    Revertir
+                  </button>
+                } @else {
+                  <button
+                    appButton
+                    type="button"
+                    size="action"
+                    [loading]="evaluating() === document.id"
+                    [disabled]="!!evaluating()"
+                    (click)="approve(document)"
+                  >
+                    Aprobar
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="action"
+                    [disabled]="!!evaluating()"
+                    (click)="openObserve(document, row.requirement.label)"
+                  >
+                    Observar
+                  </button>
+                }
+              }
+              @if (row.requirement.templateUrl && tray.canUpload()) {
+                <a
+                  appButton
+                  variant="plain"
+                  size="action"
+                  [href]="row.requirement.templateUrl"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Plantilla
+                </a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (otherDocuments().length) {
+        <div class="flex flex-col gap-3 border-t border-divider pt-5">
+          <h3 class="text-[15px] font-semibold text-ink">Otros documentos</h3>
+          <ul class="flex flex-col gap-3">
+            @for (doc of otherDocuments(); track doc.id) {
+              <li><app-entry-document-item [document]="doc" /></li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  </section>
+
+  @if (tray.isApprover()) {
+    <!-- Decisión final -->
+    @if (waitingSubmit()) {
+      <p class="text-sm text-ink-muted">
+        La solicitud aún no se envió a revisión. Podrás aprobarla u observarla cuando el solicitante
+        la envíe.
+      </p>
+    }
+
+    <app-review-comment-modal
+      [texts]="modals.observeDocument"
+      [subject]="observing()?.label ?? ''"
+      [busy]="!!evaluating()"
+      [(open)]="observeOpen"
+      (confirmed)="observeDocument($event)"
+    />
+  } @else {
+    <app-upload-document-modal
+      [(open)]="uploadOpen"
+      [subject]="uploadSubject()"
+      [replacing]="!!uploadReplacing()"
+      [save]="saveRequirementFile"
+      (saved)="onSaved()"
+    />
+  }
+}

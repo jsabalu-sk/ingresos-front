@@ -1,0 +1,33 @@
+<app-page-header title="Ingresos" subtitle="Listado de ingresos de la empresa">
+  <button appButton (click)="showModal.set(true)">Nuevo ingreso</button>
+</app-page-header>
+
+<app-card [padded]="false">
+  <app-data-table
+    [columns]="columns"
+    [data]="ingresos.value()?.items ?? []"
+    [loading]="ingresos.isLoading()"
+    trackBy="id"
+  >
+    <ng-template appCell="estado" let-row>
+      @let estado = estadoOf(row);
+      <app-badge [color]="estado.color">{{ estado.label }}</app-badge>
+    </ng-template>
+
+    <ng-template #actions let-row>
+      <button appButton variant="ghost" size="sm">Ver</button>
+    </ng-template>
+  </app-data-table>
+
+  @if (ingresos.value(); as result) {
+    <app-paginator
+      class="border-t border-slate-200"
+      [page]="result.page"
+      [pageSize]="result.pageSize"
+      [total]="result.total"
+      (pageChange)="changePage($event)"
+    />
+  }
+</app-card>
+
+<app-modal [texts]="modals.newIncome" [(open)]="showModal" />

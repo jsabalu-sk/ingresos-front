@@ -1,0 +1,28 @@
+<app-modal
+  size="sm"
+  primaryForm="review-comment-form"
+  [texts]="texts()"
+  [(open)]="open"
+  [busy]="busy()"
+>
+  <form
+    id="review-comment-form"
+    class="flex flex-col gap-4 leading-[1.45]"
+    novalidate
+    (submit)="$event.preventDefault(); save()"
+  >
+    @if (subject()) {
+      <p class="text-sm font-semibold text-ink">{{ subject() }}</p>
+    }
+    <app-form-field label="Comentario *" for="review-comment" [error]="error()">
+      <textarea
+        id="review-comment"
+        class="field-control min-h-24"
+        [class.is-invalid]="error()"
+        rows="3"
+        placeholder="Escribe el motivo de la observación"
+        [formControl]="comment"
+      ></textarea>
+    </app-form-field>
+  </form>
+</app-modal>

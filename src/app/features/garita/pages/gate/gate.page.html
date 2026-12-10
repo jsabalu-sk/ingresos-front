@@ -1,0 +1,223 @@
+<app-page-title
+  title="Garita"
+  description="Busca a la persona por su documento para validar si puede ingresar y registrar su ingreso."
+/>
+
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+  <!-- Búsqueda -->
+  <form
+    class="panel flex flex-col gap-5 p-5 sm:p-7"
+    [formGroup]="form"
+    (ngSubmit)="search()"
+    novalidate
+    aria-labelledby="gate-search-title"
+  >
+    <div class="flex flex-col gap-1 leading-[1.45]">
+      <h2 id="gate-search-title" class="text-[17px] font-semibold text-ink">Verificar ingreso</h2>
+      <p class="text-xs text-ink-muted">Ingresa el documento de identidad de la persona.</p>
+    </div>
+
+    <app-form-field label="Tipo de documento" for="gateTipo" required>
+      <select id="gateTipo" class="field-control" formControlName="tipoDocumento">
+        @for (type of documentTypes; track type.value) {
+          <option [value]="type.value">{{ type.label }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field
+      label="Número de documento"
+      for="gateNumero"
+      required
+      [hint]="rule()?.hint"
+      [error]="numberError()"
+    >
+      <input
+        id="gateNumero"
+        class="field-control"
+        [class.is-invalid]="numberError()"
+        formControlName="numeroDocumento"
+        autocomplete="off"
+        [attr.maxlength]="rule()?.maxLength"
+        [attr.inputmode]="rule()?.numeric ? 'numeric' : null"
+      />
+    </app-form-field>
+
+    <div class="flex flex-wrap gap-3">
+      <button appButton type="submit" size="action" [loading]="searching()">Buscar</button>
+      @if (state().kind !== 'idle') {
+        <button appButton type="button" variant="plain" size="action" (click)="clear()">
+          Nueva búsqueda
+        </button>
+      }
+    </div>
+  </form>
+
+  <!-- Resultado -->
+  <section
+    class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+    aria-labelledby="gate-result-title"
+    aria-live="polite"
+    [attr.aria-busy]="searching()"
+  >
+    <h2 id="gate-result-title" class="text-[17px] font-semibold text-ink">Detalle de ingreso</h2>
+
+    @switch (state().kind) {
+      @case ('idle') {
+        <p class="text-sm text-ink-muted">
+          Aquí verás a la persona, sus solicitudes vigentes y si está autorizada para ingresar.
+        </p>
+      }
+      @case ('not-found') {
+        @if (state(); as s) {
+          @if (s.kind === 'not-found') {
+            <app-empty-state
+              align="start"
+              title="Datos no encontrados"
+              [message]="
+                'No hay una persona con el documento ' + s.documento + ' en solicitudes de ingreso.'
+              "
+            />
+          }
+        }
+      }
+      @case ('error') {
+        <app-empty-state align="start" tone="error" title="No pudimos hacer la búsqueda">
+          <button appButton type="button" size="action" (click)="search()">Reintentar</button>
+        </app-empty-state>
+      }
+      @case ('found') {
+        @if (state(); as s) {
+          @if (s.kind === 'found') {
+            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <dt class="text-xs text-ink-muted">Persona</dt>
+                <dd class="font-medium text-ink">{{ s.result.persona.nombre || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-ink-muted">Documento</dt>
+                <dd class="font-medium text-ink">
+                  {{ s.result.persona.tipoDocumento }} {{ s.result.persona.numeroDocumento }}
+                </dd>
+              </div>
+            </dl>
+
+            @if (s.result.solicitudes.length === 0) {
+              <app-empty-state
+                align="start"
+                title="Sin solicitudes vigentes"
+                message="La persona no tiene solicitudes de ingreso vigentes para hoy."
+              />
+            } @else {
+              <ul class="flex flex-col gap-3" aria-label="Solicitudes de la persona">
+                @for (entry of s.result.solicitudes; track entry.personaSolicitudId || $index) {
+                  <li
+                    class="flex flex-col gap-3 rounded-lg border p-4"
+                    [class.border-emerald-300]="entry.autorizado"
+                    [class.bg-emerald-50]="entry.autorizado"
+                    [class.border-red-300]="!entry.autorizado"
+                    [class.bg-red-50]="!entry.autorizado"
+                  >
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <p
+                        class="text-[15px] font-semibold"
+                        [class.text-emerald-800]="entry.autorizado"
+                        [class.text-red-800]="!entry.autorizado"
+                      >
+                        {{ entry.autorizado ? 'Acceso autorizado' : 'Acceso no autorizado' }}
+                      </p>
+                      @if (entry.estado) {
+                        <app-badge [color]="statusView(entry.estado).color">
+                          {{ statusView(entry.estado).label }}
+                        </app-badge>
+                      }
+                    </div>
+                    <p class="text-sm text-ink">
+                      {{ entry.numero || '—' }} · {{ entry.tipo || '—' }}
+                    </p>
+                    @if (entry.mensaje) {
+                      <p class="text-sm text-ink-muted">{{ entry.mensaje }}</p>
+                    }
+                    <div>
+                      @if (isRegistered(entry)) {
+                        <app-badge [color]="entry.autorizado ? 'success' : 'danger'">
+                          {{ entry.autorizado ? 'Ingreso registrado' : 'Intento registrado' }}
+                        </app-badge>
+                      } @else {
+                        <button
+                          appButton
+                          type="button"
+                          size="action"
+                          [variant]="entry.autorizado ? 'primary' : 'danger'"
+                          (click)="confirming.set(entry)"
+                        >
+                          {{ entry.autorizado ? 'Registrar ingreso' : 'Registrar intento' }}
+                        </button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      }
+    }
+  </section>
+</div>
+
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+  <section
+    class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+    aria-labelledby="gate-planned-title"
+    [attr.aria-busy]="planned.isLoading()"
+  >
+    <div class="flex flex-col gap-1">
+      <h2 id="gate-planned-title" class="text-[17px] font-semibold text-ink">
+        Ingresos programados
+      </h2>
+      <p class="text-xs text-ink-muted">
+        Personas que tienen un ingreso programado. Usa "Verificar" para validarlas.
+      </p>
+    </div>
+    <app-gate-planned-list
+      [people]="planned.value()"
+      [loading]="planned.isLoading()"
+      [failed]="!!planned.error()"
+      (verify)="verify($event)"
+      (reload)="planned.reload()"
+    />
+  </section>
+
+  <section
+    class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+    aria-labelledby="gate-marks-title"
+    [attr.aria-busy]="marks.isLoading()"
+  >
+    <div class="flex flex-col gap-1">
+      <h2 id="gate-marks-title" class="text-[17px] font-semibold text-ink">Marcas registradas</h2>
+      <p class="text-xs text-ink-muted">Ingresos registrados en garita.</p>
+    </div>
+    <app-gate-marks-list
+      [marks]="marks.value()"
+      [loading]="marks.isLoading()"
+      [failed]="!!marks.error()"
+      (reload)="marks.reload()"
+    />
+  </section>
+</div>
+
+<app-modal
+  size="sm"
+  [texts]="
+    confirming()?.autorizado === false ? modals.registerDeniedMark : modals.registerEntryMark
+  "
+  [open]="!!confirming()"
+  (openChange)="!$event && confirming.set(null)"
+  [busy]="registering()"
+  (primary)="register()"
+>
+  @if (confirming(); as entry) {
+    <p class="text-sm font-semibold text-ink">{{ entry.numero }} · {{ entry.tipo }}</p>
+  }
+</app-modal>

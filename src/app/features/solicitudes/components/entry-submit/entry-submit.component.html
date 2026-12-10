@@ -1,0 +1,10 @@
+<button appButton type="button" size="action" (click)="start()">{{ label() }}</button>
+
+<app-modal
+  size="sm"
+  [texts]="confirmTexts()"
+  [(open)]="confirmOpen"
+  [busy]="sending()"
+  (primary)="send()"
+/>
+<app-modal size="sm" [texts]="blockedTexts()" [(open)]="blockedOpen" />

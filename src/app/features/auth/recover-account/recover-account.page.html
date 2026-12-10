@@ -1,0 +1,51 @@
+<p class="text-[11px] leading-[1.45] font-medium text-ink-muted">
+  PORTAL DE SOLICITUDES DE INGRESO
+</p>
+
+<div class="flex flex-1 items-center justify-center">
+  <form
+    class="flex w-full max-w-110 flex-col gap-6"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <app-form-heading
+      eyebrow="Recuperación de acceso"
+      title="Recupera tu cuenta"
+      [description]="description()"
+    />
+
+    <app-form-field label="Correo electrónico" for="recover-email" [error]="emailError()">
+      <app-input-group icon="mail" [invalid]="!!emailError()">
+        <input
+          id="recover-email"
+          class="field-input"
+          type="email"
+          formControlName="email"
+          placeholder="nombre@empresa.com"
+          autocomplete="email"
+          inputmode="email"
+        />
+      </app-input-group>
+    </app-form-field>
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button appButton type="submit" size="lg" block [loading]="loading()">
+      Enviar instrucciones
+    </button>
+
+    <a
+      [routerLink]="paths.login"
+      class="self-start text-[13px] leading-[1.45] font-semibold text-link"
+    >
+      ← Volver a iniciar sesión
+    </a>
+
+    <p class="text-xs leading-[1.45] text-ink-muted">
+      Si no recuerdas tu correo, contacta al administrador de tu empresa.
+    </p>
+  </form>
+</div>

@@ -1,0 +1,52 @@
+@if (tray.detail.value(); as request) {
+  <p class="text-sm text-ink-muted">{{ description() }}</p>
+
+  <section
+    class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+    aria-labelledby="people-title"
+    [attr.aria-busy]="people.isLoading()"
+  >
+    @if (people.error()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar las personas">
+        <button appButton type="button" size="action" (click)="people.reload()">Reintentar</button>
+      </app-empty-state>
+    } @else if (people.isLoading() && !people.value()) {
+      <app-skeleton [rows]="3" />
+    } @else if (count() === 0) {
+      <h2 id="people-title" class="text-[19px] font-semibold text-ink">Personas</h2>
+      <app-empty-state
+        align="start"
+        title="Aún no agregaste personas"
+        [message]="
+          tray.canUpload()
+            ? 'La solicitud ya está creada. Ahora puedes registrar a quienes ingresarán.'
+            : 'Todavía no se registraron personas en esta solicitud.'
+        "
+      >
+        @if (tray.canUpload()) {
+          <button appButton type="button" size="action" (click)="addOpen.set(true)">
+            Agregar persona
+          </button>
+        }
+      </app-empty-state>
+    } @else {
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="people-title" class="text-[19px] font-semibold text-ink">{{ countText() }}</h2>
+        @if (tray.canUpload()) {
+          <button appButton type="button" size="action" (click)="addOpen.set(true)">
+            Agregar persona
+          </button>
+        }
+      </div>
+      <app-entry-people-list
+        [people]="peopleState.people()"
+        [trayId]="request.trayId"
+        [reviewer]="tray.isApprover() ? (request.perfil ?? null) : null"
+      />
+    }
+  </section>
+
+  @if (tray.canUpload()) {
+    <app-add-person-modal [(open)]="addOpen" [trayId]="request.trayId" (saved)="onSaved()" />
+  }
+}

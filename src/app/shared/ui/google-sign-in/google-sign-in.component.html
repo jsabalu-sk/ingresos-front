@@ -1,0 +1,21 @@
+@if (divider() === 'above') {
+  <ng-container [ngTemplateOutlet]="separator" />
+}
+
+<div #container class="flex min-h-11 w-full justify-center"></div>
+
+@if (loadError()) {
+  <p class="text-center text-[12px] text-ink-muted" role="status">{{ loadError() }}</p>
+}
+
+@if (divider() === 'below') {
+  <ng-container [ngTemplateOutlet]="separator" />
+}
+
+<ng-template #separator>
+  <div class="flex items-center gap-3 text-[12px] text-ink-muted" aria-hidden="true">
+    <span class="h-px flex-1 bg-divider"></span>
+    o
+    <span class="h-px flex-1 bg-divider"></span>
+  </div>
+</ng-template>

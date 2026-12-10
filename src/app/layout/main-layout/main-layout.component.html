@@ -1,0 +1,87 @@
+<header
+  class="flex h-(--topbar-height) shrink-0 items-center justify-between gap-4 border-b border-divider bg-white px-4 sm:px-7"
+>
+  <div class="flex items-center gap-3">
+    <button
+      type="button"
+      class="flex size-9 items-center justify-center rounded-lg text-xl text-ink hover:bg-surface-soft lg:hidden"
+      aria-label="Abrir menú"
+      [attr.aria-expanded]="sidebarOpen()"
+      (click)="sidebarOpen.set(true)"
+    >
+      ☰
+    </button>
+    <a
+      [routerLink]="paths.home"
+      class="text-[27px] leading-[1.4] font-semibold text-brand-deep hover:no-underline"
+    >
+      ingresa
+    </a>
+  </div>
+
+  <app-user-menu />
+</header>
+
+<div class="relative flex min-h-0 flex-1">
+  <aside
+    class="fixed inset-y-0 left-0 z-30 w-(--sidebar-width) -translate-x-full overflow-y-auto bg-brand-deep transition-transform lg:relative lg:translate-x-0"
+    [class.translate-x-0]="sidebarOpen()"
+  >
+    <nav class="flex flex-col gap-6 px-5 py-7" aria-label="Menú principal">
+      @if (tenants.current(); as tenant) {
+        <div class="flex flex-col gap-0.5 border-b border-white/10 px-3 pb-5 leading-[1.4]">
+          <span class="truncate text-[13px] font-semibold tracking-[0.6px] text-white uppercase">{{
+            tenant.nombre
+          }}</span>
+          <span class="text-xs text-banner-accent">{{ profile.label() }}</span>
+        </div>
+      }
+      @for (section of navigation.sections(); track $index) {
+        <div class="flex flex-col gap-2">
+          @if (section.route) {
+            <a
+              [routerLink]="section.route"
+              [routerLinkActiveOptions]="{ exact: true }"
+              routerLinkActive="text-white!"
+              class="text-[11px] leading-[1.4] font-semibold tracking-[1.1px] text-banner-accent uppercase hover:text-white hover:no-underline"
+              (click)="sidebarOpen.set(false)"
+            >
+              {{ section.label }}
+            </a>
+          } @else if (section.label) {
+            <p
+              class="text-[11px] leading-[1.4] font-semibold tracking-[1.1px] text-banner-accent uppercase"
+            >
+              {{ section.label }}
+            </p>
+          }
+          <div class="flex flex-col gap-0.5">
+            @for (item of section.items; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="bg-primary! hover:bg-primary-hover!"
+                [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                ariaCurrentWhenActive="page"
+                class="flex h-10 items-center rounded-lg px-3 text-sm leading-[1.4] font-medium text-white transition-colors hover:bg-white/8 hover:no-underline"
+                (click)="sidebarOpen.set(false)"
+              >
+                {{ item.label }}
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </nav>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <div class="fixed inset-0 z-20 bg-ink/40 lg:hidden" (click)="sidebarOpen.set(false)"></div>
+  }
+
+  <!-- relative: los elementos absolutos (p. ej. textos sr-only) quedan dentro del área con scroll y no estiran la página. -->
+  <main class="relative min-w-0 flex-1 overflow-y-auto bg-canvas p-6 lg:p-8">
+    <router-outlet />
+  </main>
+</div>
+

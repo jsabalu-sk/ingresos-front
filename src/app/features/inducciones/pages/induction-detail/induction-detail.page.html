@@ -1,0 +1,183 @@
+@if (resource.isLoading() && !induction()) {
+  <div class="flex justify-center py-16"><app-spinner size="lg" /></div>
+} @else if (resource.error()) {
+  <app-page-title title="Detalle de inducción">
+    <a appButton variant="plain" size="action" [routerLink]="paths.inductions">← Inducciones</a>
+  </app-page-title>
+  <p class="form-error" role="alert">No se pudo cargar la inducción.</p>
+} @else if (induction(); as item) {
+  <app-page-title title="Detalle de inducción" [description]="personName()">
+    <app-induction-status [status]="status()" />
+    <a appButton variant="plain" size="action" [routerLink]="paths.inductions">← Inducciones</a>
+  </app-page-title>
+
+  <section class="panel flex flex-col gap-3.5 px-6 py-5 leading-[1.4]">
+    <h2 class="text-[15px] font-semibold text-ink">Datos de la persona</h2>
+    <dl class="grid gap-x-6 gap-y-3.5 sm:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <dt class="text-[11px] text-ink-muted">Nombre</dt>
+        <dd class="text-[13px] font-medium text-ink">{{ item.persona.nombre }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-[11px] text-ink-muted">Apellido paterno</dt>
+        <dd class="text-[13px] font-medium text-ink">{{ item.persona.apellidoPaterno }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-[11px] text-ink-muted">Apellido materno</dt>
+        <dd class="text-[13px] font-medium text-ink">{{ item.persona.apellidoMaterno }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-[11px] text-ink-muted">Tipo de documento</dt>
+        <dd class="text-[13px] font-medium text-ink">{{ item.persona.tipoDocumento }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-[11px] text-ink-muted">Número de documento</dt>
+        <dd class="text-[13px] font-medium text-ink">{{ item.persona.numeroDocumento }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-[11px] text-ink-muted">Tipo de inducción</dt>
+        <dd class="text-[13px] font-medium text-ink">{{ typeLabel(item.tipo) }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="flex flex-col gap-5 lg:flex-row">
+    <section class="panel flex flex-col gap-4 px-6 py-5 lg:w-85 lg:shrink-0">
+      <h2 class="text-[17px] leading-[1.4] font-semibold text-ink">1. Evidencia</h2>
+      <div
+        class="flex flex-1 flex-col items-center justify-center gap-4 py-4 text-center leading-[1.4]"
+      >
+        <app-icon name="upload" />
+        @if (evidence(); as fileName) {
+          <p class="text-sm font-medium break-all text-ink">{{ fileName }}</p>
+          <p class="text-xs text-ink-muted">Evidencia cargada</p>
+        } @else {
+          <p class="text-sm font-medium text-ink">Carga la evidencia de la inducción</p>
+          <p class="text-xs text-ink-muted">Archivo PDF o imagen</p>
+        }
+        @if (!completed()) {
+          <input
+            #fileInput
+            type="file"
+            class="hidden"
+            [accept]="acceptedFiles"
+            (change)="onFileSelected($event)"
+          />
+          <button
+            appButton
+            type="button"
+            size="action"
+            [variant]="evidence() ? 'plain' : 'primary'"
+            (click)="fileInput.click()"
+          >
+            {{ evidence() ? 'Cambiar evidencia' : 'Cargar evidencia' }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section
+      class="panel flex min-w-0 flex-1 flex-col gap-3.5 px-6 py-5 leading-[1.4]"
+      [formGroup]="form"
+    >
+      <h2 class="text-[17px] font-semibold text-ink">2. Evaluación</h2>
+      @if (!evidence()) {
+        <p class="text-[11px] text-ink-muted">
+          Carga primero la evidencia para habilitar estos campos.
+        </p>
+      }
+
+      <div class="flex flex-col gap-1.75">
+        <label class="text-xs font-medium text-ink" for="horas"
+          >Cantidad de horas de inducción</label
+        >
+        <input
+          id="horas"
+          type="number"
+          min="1"
+          class="field-control h-11 rounded-[7px] px-3 font-medium"
+          [class.is-invalid]="fieldError('horas')"
+          formControlName="horas"
+        />
+        @if (fieldError('horas'); as error) {
+          <p class="form-error" role="alert">{{ error }}</p>
+        }
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.75">
+          <label class="text-xs font-medium text-ink" for="fechaInicio"
+            >Fecha de inicio · Opcional</label
+          >
+          <input
+            id="fechaInicio"
+            type="date"
+            class="field-control h-11 rounded-[7px] px-3 text-[13px]"
+            formControlName="fechaInicio"
+          />
+        </div>
+        <div class="flex flex-col gap-1.75">
+          <label class="text-xs font-medium text-ink" for="fechaFin">Fecha de fin · Opcional</label>
+          <input
+            id="fechaFin"
+            type="date"
+            class="field-control h-11 rounded-[7px] px-3 text-[13px]"
+            [class.is-invalid]="fieldError('fechaFin')"
+            formControlName="fechaFin"
+          />
+          @if (fieldError('fechaFin'); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+        </div>
+      </div>
+
+      <fieldset class="flex flex-col gap-1.75">
+        <legend class="mb-1.75 text-xs font-medium text-ink">Resultado</legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          @for (option of results; track option.value) {
+            <label
+              class="group flex h-11 cursor-pointer items-center gap-2 rounded-[7px] border border-field-border px-3 text-[13px] text-ink has-checked:border-primary has-focus-visible:ring-2 has-focus-visible:ring-primary/20 has-disabled:cursor-not-allowed has-disabled:bg-field-disabled"
+            >
+              <input
+                type="radio"
+                class="sr-only"
+                formControlName="resultado"
+                [value]="option.value"
+              />
+              <span class="relative inline-flex">
+                <app-icon name="radio" />
+                <span
+                  class="absolute inset-1 hidden rounded-full bg-primary group-has-checked:block"
+                ></span>
+              </span>
+              {{ option.label }}
+            </label>
+          }
+        </div>
+        @if (fieldError('resultado'); as error) {
+          <p class="form-error" role="alert">{{ error }}</p>
+        }
+      </fieldset>
+    </section>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="flex-1 text-[11px] leading-[1.4] text-ink-muted">Las fechas son opcionales.</p>
+    @if (!completed()) {
+      <button
+        appButton
+        type="button"
+        size="action"
+        [loading]="saving()"
+        [disabled]="!evidence()"
+        (click)="save()"
+      >
+        Guardar cambios
+      </button>
+    }
+  </div>
+}

@@ -1,0 +1,60 @@
+<p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">Plataforma</p>
+<app-page-title title="Empresas" description="Administra las empresas que usan la plataforma." />
+
+<div>
+  <button appButton type="button" size="action" (click)="formOpen.set(true)">Nueva empresa</button>
+</div>
+
+<section
+  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+  aria-label="Empresas de la plataforma"
+  [attr.aria-busy]="catalog.isLoading()"
+>
+  @if (catalog.error()) {
+    <app-empty-state align="start" tone="error" title="No pudimos cargar las empresas">
+      <button appButton type="button" size="action" (click)="catalog.reload()">Reintentar</button>
+    </app-empty-state>
+  } @else if (catalog.isLoading() && !catalog.value()) {
+    <app-skeleton [rows]="3" />
+  } @else if (items().length === 0) {
+    <app-empty-state align="start" title="No hay empresas registradas">
+      <button appButton type="button" size="action" (click)="formOpen.set(true)">
+        Crear primera empresa
+      </button>
+    </app-empty-state>
+  } @else {
+    <!-- Móvil: una tarjeta por empresa -->
+    <ul class="flex flex-col gap-3 sm:hidden">
+      @for (company of items(); track company.id) {
+        <li class="flex flex-col rounded-[10px] border border-divider p-4 leading-[1.45]">
+          <p class="text-[15px] font-semibold text-ink">{{ company.nombre }}</p>
+          <p class="text-[13px] text-ink">{{ company.descripcion || '—' }}</p>
+          <p class="text-xs text-ink-muted">Id {{ company.id }}</p>
+        </li>
+      }
+    </ul>
+
+    <div class="hidden overflow-x-auto sm:block">
+      <table class="w-full min-w-160 border-separate border-spacing-0 text-left">
+        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+          <tr>
+            <th class="w-20 rounded-l-md bg-table-head p-3 font-semibold">Id</th>
+            <th class="bg-table-head p-3 font-semibold">Nombre</th>
+            <th class="rounded-r-md bg-table-head p-3 font-semibold">Descripción</th>
+          </tr>
+        </thead>
+        <tbody class="text-[13px] text-ink">
+          @for (company of items(); track company.id) {
+            <tr>
+              <td class="border-b border-divider px-3 py-4 text-ink-muted">{{ company.id }}</td>
+              <td class="border-b border-divider px-3 py-4 font-medium">{{ company.nombre }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ company.descripcion || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<app-company-form-modal [(open)]="formOpen" (saved)="onSaved()" />

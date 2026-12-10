@@ -1,0 +1,48 @@
+<aside
+  class="sticky top-0 hidden h-screen w-136 shrink-0 flex-col justify-between bg-brand-deep px-13 pt-12 pb-9 xl:flex"
+>
+  <div class="flex items-center gap-3">
+    <span
+      class="flex size-9 items-center justify-center rounded-[10px] bg-white text-[26px] leading-[1.4] font-medium text-brand-deep"
+      aria-hidden="true"
+      >↗</span
+    >
+    <span class="text-[27px] leading-[1.4] font-semibold text-white">ingresa</span>
+  </div>
+
+  <div class="flex flex-col gap-6.5">
+    <p class="text-[11px] leading-[1.4] font-semibold tracking-[2px] text-banner-accent">
+      PORTAL DE SOLICITUDES
+    </p>
+    <p class="text-5xl leading-[1.12] font-semibold tracking-[-1.5px] text-white">
+      El primer paso<br />para un nuevo<br />ingreso.
+    </p>
+    <p class="text-base leading-[1.4] text-banner-soft">
+      Crea tus solicitudes de ingreso y acompaña cada etapa desde un solo lugar.
+    </p>
+    <div class="flex flex-col gap-5 rounded-2xl bg-brand-deep-soft p-6 leading-[1.4]">
+      <p class="text-[10px] font-semibold tracking-[1.4px] text-banner-accent">
+        TU PRÓXIMO INGRESO
+      </p>
+      @for (step of processSteps; track step.number) {
+        <div class="flex items-center gap-4 font-medium">
+          <span class="w-5.5 shrink-0 text-xs text-banner-accent">{{ step.number }}</span>
+          <span class="flex-1 text-sm text-white">{{ step.label }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 leading-[1.4]">
+    <p class="text-xs font-medium text-banner-soft">Tu empresa. Tu acceso. Todo en un lugar.</p>
+    <p class="text-[11px] text-banner-accent">© {{ year }} ingresa</p>
+  </div>
+</aside>
+
+<div class="flex min-h-screen min-w-0 flex-1 flex-col gap-6 px-6 pt-12 pb-9 sm:px-16">
+  <router-outlet />
+  <footer class="flex gap-4 text-[11px] leading-[1.45] text-ink-muted">
+    <p class="flex-1">¿Necesitas ayuda? Contacta a tu empresa.</p>
+    <p class="w-25 shrink-0 text-right font-medium">Acceso seguro</p>
+  </footer>
+</div>

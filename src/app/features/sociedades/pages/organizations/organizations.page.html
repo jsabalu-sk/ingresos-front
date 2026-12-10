@@ -1,0 +1,84 @@
+@if (company()) {
+  <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">{{ company() }}</p>
+}
+<app-page-title
+  title="Sociedades y sedes"
+  description="Organiza las ubicaciones disponibles para los ingresos."
+/>
+
+<div class="flex flex-wrap gap-4">
+  <button appButton type="button" size="action" (click)="openModal('organization')">
+    Nueva sociedad
+  </button>
+  <button
+    appButton
+    type="button"
+    variant="plain"
+    size="action"
+    [disabled]="organizations().length === 0"
+    (click)="openModal('location')"
+  >
+    Nueva sede
+  </button>
+</div>
+
+<section
+  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+  aria-label="Sociedades configuradas"
+  [attr.aria-busy]="catalog.isLoading()"
+>
+  @if (catalog.error()) {
+    <app-empty-state align="start" tone="error" title="No pudimos cargar las sociedades">
+      <button appButton type="button" size="action" (click)="catalog.reload()">Reintentar</button>
+    </app-empty-state>
+  } @else if (catalog.isLoading() && !catalog.value()) {
+    <app-skeleton [rows]="3" />
+  } @else if (groups().length === 0) {
+    <p class="text-sm text-ink-muted">Crea una sociedad para agregar sus sedes.</p>
+  } @else {
+    @for (group of groups(); track group.organization.id) {
+      @let open = !collapsed().has(group.organization.id);
+      <div class="flex flex-col gap-1">
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 rounded-md bg-surface-soft p-4 text-left text-base font-semibold text-ink"
+          [attr.aria-expanded]="open"
+          [attr.aria-controls]="'sedes-' + group.organization.id"
+          (click)="toggle(group.organization.id)"
+        >
+          <span aria-hidden="true" class="text-xs">{{ open ? '▾' : '▸' }}</span>
+          {{ group.organization.nombre || '—' }}
+          <span class="ml-auto text-xs font-normal text-ink-muted">
+            {{ group.locations.length === 1 ? '1 sede' : group.locations.length + ' sedes' }}
+          </span>
+        </button>
+        @if (open) {
+          <ul [id]="'sedes-' + group.organization.id" class="flex flex-col">
+            @for (location of group.locations; track location.id) {
+              <li class="px-6 py-2 text-sm text-ink">{{ location.nombre }}</li>
+            } @empty {
+              <li class="px-6 py-2 text-sm text-ink-muted">Sin sedes.</li>
+            }
+            <li class="px-4 pt-1">
+              <button
+                type="button"
+                class="text-sm font-semibold text-primary hover:underline"
+                (click)="openModal('location', group.organization.id)"
+              >
+                + Agregar sede
+              </button>
+            </li>
+          </ul>
+        }
+      </div>
+    }
+  }
+</section>
+
+<app-location-form-modal
+  [(open)]="modalOpen"
+  [kind]="modalKind()"
+  [organizations]="organizations()"
+  [organizationId]="modalOrganizationId()"
+  (saved)="onSaved($event)"
+/>

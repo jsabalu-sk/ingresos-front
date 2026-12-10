@@ -1,0 +1,11 @@
+@if (eyebrow()) {
+  <p class="text-[11px] leading-[1.45] font-semibold tracking-[1.4px] text-eyebrow uppercase">
+    {{ eyebrow() }}
+  </p>
+}
+<h1 class="text-[32px] leading-[1.2] font-semibold tracking-[-0.9px] whitespace-pre-line text-ink">
+  {{ title() }}
+</h1>
+@if (description()) {
+  <p class="text-sm leading-[1.45] text-ink-muted">{{ description() }}</p>
+}

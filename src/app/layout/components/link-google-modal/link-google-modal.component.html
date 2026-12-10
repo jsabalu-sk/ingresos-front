@@ -1,0 +1,10 @@
+<app-modal size="sm" [texts]="texts" [(open)]="open" [busy]="busy()">
+  <app-google-sign-in divider="none" (credential)="link($event)" />
+
+  @if (busy()) {
+    <p class="text-center text-[13px] text-ink-muted" role="status">Vinculando…</p>
+  }
+  @if (errorMessage()) {
+    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+  }
+</app-modal>

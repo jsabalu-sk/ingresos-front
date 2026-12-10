@@ -1,0 +1,61 @@
+<table class="min-w-full divide-y divide-slate-200 text-sm">
+  <thead class="bg-slate-50">
+    <tr>
+      @for (col of columns(); track col.key) {
+        <th
+          scope="col"
+          class="px-4 py-3 font-semibold text-slate-600"
+          [class.text-left]="align(col) === 'left'"
+          [class.text-center]="align(col) === 'center'"
+          [class.text-right]="align(col) === 'right'"
+        >
+          {{ col.header }}
+        </th>
+      }
+      @if (actionsTpl()) {
+        <th scope="col" class="px-4 py-3 text-right font-semibold text-slate-600">Acciones</th>
+      }
+    </tr>
+  </thead>
+
+  <tbody class="divide-y divide-slate-100 bg-white">
+    @if (loading()) {
+      <tr>
+        <td [attr.colspan]="colspan()" class="py-10 text-center text-primary"><app-spinner /></td>
+      </tr>
+    } @else {
+      @for (row of data(); track rowId(row, $index)) {
+        <tr class="hover:bg-slate-50">
+          @for (col of columns(); track col.key) {
+            <td
+              class="px-4 py-3 text-slate-700"
+              [class.text-center]="align(col) === 'center'"
+              [class.text-right]="align(col) === 'right'"
+            >
+              @if (cellTemplateMap().get(col.key); as tpl) {
+                <ng-container
+                  [ngTemplateOutlet]="tpl"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                />
+              } @else {
+                {{ cellValue(row, col) }}
+              }
+            </td>
+          }
+          @if (actionsTpl(); as tpl) {
+            <td class="px-4 py-2 text-right">
+              <ng-container
+                [ngTemplateOutlet]="tpl"
+                [ngTemplateOutletContext]="{ $implicit: row }"
+              />
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="colspan()"><app-empty-state [message]="emptyMessage()" /></td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

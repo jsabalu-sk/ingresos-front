@@ -1,0 +1,26 @@
+@layer base {
+  html,
+  body {
+    @apply h-full;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-800 antialiased;
+  }
+
+  h1 {
+    @apply text-2xl font-semibold text-slate-900;
+  }
+
+  h2 {
+    @apply text-lg font-semibold text-slate-900;
+  }
+
+  a {
+    @apply text-primary hover:underline;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}

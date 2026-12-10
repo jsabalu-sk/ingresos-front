@@ -1,0 +1,18 @@
+<nav aria-label="Ruta de navegación">
+  <ol
+    class="flex flex-wrap items-center gap-1.5 text-[11px] leading-[1.4] font-semibold tracking-[1.4px] text-eyebrow uppercase"
+  >
+    @for (item of items(); track item.label; let last = $last) {
+      <li class="flex items-center gap-1.5">
+        @if (item.route && !last) {
+          <a class="text-eyebrow hover:text-link" [routerLink]="item.route">{{ item.label }}</a>
+        } @else {
+          <span [attr.aria-current]="last ? 'page' : null">{{ item.label }}</span>
+        }
+        @if (!last) {
+          <span aria-hidden="true">/</span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

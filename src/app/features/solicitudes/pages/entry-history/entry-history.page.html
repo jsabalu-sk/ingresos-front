@@ -1,0 +1,23 @@
+@if (tray.detail.value(); as request) {
+  <section
+    class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+    aria-label="Línea de tiempo"
+    [attr.aria-busy]="events.isLoading()"
+  >
+    @if (events.error()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar el historial">
+        <button appButton type="button" size="action" (click)="events.reload()">Reintentar</button>
+      </app-empty-state>
+    } @else if (events.isLoading() && !events.value()) {
+      <app-skeleton [rows]="3" />
+    } @else if (!events.value()?.length) {
+      <app-empty-state
+        align="start"
+        title="Sin actividad"
+        message="Todavía no hay eventos registrados en esta solicitud."
+      />
+    } @else {
+      <app-entry-history [events]="events.value() ?? []" />
+    }
+  </section>
+}

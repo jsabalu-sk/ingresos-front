@@ -1,0 +1,53 @@
+<app-modal
+  size="sm"
+  [texts]="texts()"
+  [open]="open()"
+  [busy]="saving()"
+  [hidePrimary]="loading() || loadError()"
+  [primaryDisabled]="!selected()"
+  (openChange)="$event ? null : close()"
+  (primary)="assign()"
+>
+  <div class="flex flex-col gap-5 leading-[1.45]">
+    @if (loading()) {
+      <app-skeleton [rows]="2" />
+    } @else if (loadError()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar los roles">
+        <button appButton type="button" size="action" (click)="load()">Reintentar</button>
+      </app-empty-state>
+    } @else {
+      <section class="flex flex-col gap-2" aria-label="Roles activos">
+        <p class="text-xs text-ink-muted">Roles activos</p>
+        @if (assigned().length) {
+          <ul class="flex flex-wrap gap-2">
+            @for (role of assigned(); track role.id) {
+              <li>
+                <app-badge color="success" [attr.title]="role.descripcion">{{ role.nombre }}</app-badge>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-[13px] text-ink">Sin roles asignados.</p>
+        }
+      </section>
+
+      <app-form-field label="Asignar rol" for="userRole" [error]="errorText()">
+        <select
+          id="userRole"
+          class="field-control"
+          [disabled]="saving() || available().length === 0"
+          (change)="select($any($event.target).value)"
+        >
+          <option value="" [selected]="!selected()" disabled>
+            {{ available().length ? 'Seleccionar' : 'No hay más roles para asignar' }}
+          </option>
+          @for (role of available(); track role.id) {
+            <option [value]="role.id" [selected]="role.id === selected()">
+              {{ role.nombre }}{{ role.descripcion ? ' · ' + role.descripcion : '' }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+  </div>
+</app-modal>

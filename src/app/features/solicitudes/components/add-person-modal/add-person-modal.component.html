@@ -1,0 +1,42 @@
+<app-modal
+  size="sm"
+  primaryForm="add-person-form"
+  [texts]="texts"
+  [open]="open()"
+  [busy]="saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    id="add-person-form"
+    (submit)="$event.preventDefault(); save()"
+  >
+    <app-person-fields
+      idPrefix="agregar-persona"
+      layout="stacked"
+      [group]="form"
+      [submitted]="submitted()"
+    />
+
+    @switch (lookup()) {
+      @case ('searching') {
+        <p class="text-xs text-ink-muted" role="status">Buscando a la persona…</p>
+      }
+      @case ('found') {
+        <p class="text-xs font-medium text-green-700" role="status">
+          Persona ya registrada: se completaron sus datos.
+        </p>
+      }
+      @case ('new') {
+        <p class="text-xs text-ink-muted" role="status">
+          No está registrada: completa sus nombres y apellidos.
+        </p>
+      }
+    }
+
+    @if (errorText()) {
+      <p class="form-error" role="alert">{{ errorText() }}</p>
+    }
+  </form>
+</app-modal>

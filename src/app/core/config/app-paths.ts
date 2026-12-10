@@ -1,0 +1,22 @@
+export const APP_PATHS = {
+  searchTenant: '/auth/buscar-empresa',
+  selectTenant: '/auth/seleccionar-empresa',
+  login: '/auth/login',
+  recoverAccount: '/auth/recuperar-cuenta',
+  recoverySent: '/auth/correo-enviado',
+  home: '/inicio',
+  ingresos: '/ingresos',
+  inductions: '/inducciones',
+  inductionNew: '/inducciones/nueva',
+  inductionCollaborators: '/inducciones/colaboradores',
+  requestNew: '/solicitudes/nueva',
+  requestInbox: '/solicitudes/bandeja',
+  accessGate: '/control-acceso/garita',
+  settingsCompanies: '/configuracion/sociedades-sedes',
+  settingsApprovers: '/configuracion/aprobadores',
+  settingsRequestTypes: '/configuracion/solicitudes-ingreso',
+  settingsUsers: '/configuracion/usuarios-permisos',
+  platformCompanies: '/plataforma/empresas',
+} as const;
+
+export type AppPath = (typeof APP_PATHS)[keyof typeof APP_PATHS];

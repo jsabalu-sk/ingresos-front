@@ -1,0 +1,75 @@
+<app-steps [steps]="steps" />
+
+<div class="flex flex-1 items-center justify-center">
+  <div class="flex w-full max-w-110 flex-col gap-6">
+    <app-form-heading
+      eyebrow="Encuentra tu empresa"
+      title="Selecciona tu empresa"
+      description="Elige la empresa con la que realizarás tus solicitudes de ingreso."
+    />
+
+    <app-form-field
+      label="Empresa"
+      for="tenant-term"
+      [hint]="searchable() ? undefined : minTermHint"
+    >
+      <app-input-group icon="search">
+        <input
+          id="tenant-term"
+          class="field-input"
+          type="text"
+          [formControl]="term"
+          placeholder="Busca por nombre o identificación"
+          autocomplete="organization"
+        />
+      </app-input-group>
+    </app-form-field>
+
+    <section class="flex flex-col gap-3" aria-live="polite">
+      @if (catalog.isLoading()) {
+        <div class="flex justify-center py-4"><app-spinner /></div>
+      } @else if (catalog.error()) {
+        <p class="text-xs leading-[1.45] text-ink-muted">
+          No se pudieron cargar las empresas.
+          <button type="button" class="font-semibold text-link" (click)="catalog.reload()">
+            Reintentar
+          </button>
+        </p>
+      } @else if (searchable()) {
+        <p class="text-xs leading-[1.45] font-medium text-ink-muted">{{ resultsLabel() }}</p>
+
+        @for (company of results(); track company.id) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-4 rounded-[10px] border border-option-border bg-option px-4.5 py-5 text-left transition-colors hover:border-primary focus-visible:border-primary"
+            (click)="select(company)"
+          >
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-option-icon"
+            >
+              <app-icon name="building" />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col gap-0.75 leading-[1.45]">
+              <span class="text-[15px] font-semibold text-ink">{{ company.nombre }}</span>
+              @if (company.descripcion) {
+                <span class="text-xs text-ink-muted">{{ company.descripcion }}</span>
+              }
+            </span>
+            <app-icon name="arrow-right" />
+          </button>
+        } @empty {
+          <p class="text-xs leading-[1.45] text-ink-muted">
+            Revisa el nombre o prueba con otro término.
+          </p>
+        }
+      }
+    </section>
+
+    <a
+      [routerLink]="paths.searchTenant"
+      class="self-start text-[13px] leading-[1.45] font-semibold text-link"
+    >
+      ← Volver a buscar
+    </a>
+  </div>
+</div>

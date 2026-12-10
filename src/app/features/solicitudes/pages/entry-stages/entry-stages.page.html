@@ -1,0 +1,23 @@
+@if (tray.detail.value(); as request) {
+  <section
+    class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+    aria-label="Etapas configuradas"
+    [attr.aria-busy]="stages.isLoading()"
+  >
+    @if (stages.error()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar las etapas">
+        <button appButton type="button" size="action" (click)="stages.reload()">Reintentar</button>
+      </app-empty-state>
+    } @else if (stages.isLoading() && !stages.value()) {
+      <app-skeleton [rows]="2" />
+    } @else if (!stages.value()?.length) {
+      <app-empty-state
+        align="start"
+        title="Sin etapas"
+        message="Esta solicitud no tiene etapas de aprobación configuradas."
+      />
+    } @else {
+      <app-entry-stages [stages]="stageList()" />
+    }
+  </section>
+}

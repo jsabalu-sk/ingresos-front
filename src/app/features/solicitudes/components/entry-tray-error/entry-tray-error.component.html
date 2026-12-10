@@ -1,0 +1,24 @@
+@if (state().notFound()) {
+  <app-empty-state
+    align="start"
+    tone="error"
+    title="No encontramos la solicitud"
+    message="Puede que no pertenezca a tu bandeja. Vuelve a la bandeja y ábrela desde ahí."
+  >
+    <a appButton size="action" [routerLink]="paths.requestInbox">Volver a la bandeja</a>
+  </app-empty-state>
+} @else {
+  <app-empty-state
+    align="start"
+    tone="error"
+    title="No pudimos cargar la solicitud"
+    message="Inténtalo nuevamente."
+  >
+    <button appButton type="button" size="action" (click)="state().detail.reload()">
+      Reintentar
+    </button>
+    <a appButton variant="plain" size="action" [routerLink]="paths.requestInbox"
+      >Volver a la bandeja</a
+    >
+  </app-empty-state>
+}

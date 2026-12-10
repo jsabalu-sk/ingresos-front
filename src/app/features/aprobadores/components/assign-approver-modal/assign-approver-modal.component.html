@@ -1,0 +1,83 @@
+<app-modal
+  size="sm"
+  primaryForm="assign-approver-form"
+  [texts]="texts"
+  [open]="open()"
+  [busy]="saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    id="assign-approver-form"
+    [formGroup]="form"
+    (submit)="$event.preventDefault(); save()"
+  >
+    <app-form-field label="Usuario" for="apUsuario" required [error]="fieldError('usuarioId')">
+      <select
+        id="apUsuario"
+        class="field-control"
+        [class.is-invalid]="fieldError('usuarioId')"
+        formControlName="usuarioId"
+      >
+        <option value="" disabled>Seleccionar usuario</option>
+        @for (user of users(); track user.id) {
+          <option [value]="user.id">{{ user.nombre }} · {{ user.email }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field
+      label="Sociedad"
+      for="apSociedad"
+      required
+      [error]="fieldError('organizationId')"
+    >
+      <select
+        id="apSociedad"
+        class="field-control"
+        [class.is-invalid]="fieldError('organizationId')"
+        formControlName="organizationId"
+      >
+        <option value="" disabled>Seleccionar sociedad</option>
+        @for (org of organizations(); track org.id) {
+          <option [value]="org.id">{{ org.nombre }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field label="Sede" for="apSede" required [error]="fieldError('locationId')">
+      <select
+        id="apSede"
+        class="field-control"
+        [class.is-invalid]="fieldError('locationId')"
+        formControlName="locationId"
+      >
+        <option value="" disabled>
+          {{ organizationLocations().length ? 'Seleccionar sede' : 'Primero elige una sociedad' }}
+        </option>
+        @for (location of organizationLocations(); track location.id) {
+          <option [value]="location.id">{{ location.nombre }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field label="Perfil" for="apPerfil" required [error]="fieldError('profile')">
+      <select
+        id="apPerfil"
+        class="field-control"
+        [class.is-invalid]="fieldError('profile')"
+        formControlName="profile"
+      >
+        <option value="" disabled>Seleccionar perfil</option>
+        @for (profile of profiles; track profile.value) {
+          <option [value]="profile.value">{{ profile.label }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    @if (errorText()) {
+      <p class="form-error" role="alert">{{ errorText() }}</p>
+    }
+  </form>
+</app-modal>

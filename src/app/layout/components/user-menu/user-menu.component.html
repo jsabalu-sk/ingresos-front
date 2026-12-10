@@ -1,0 +1,58 @@
+<div class="hidden max-w-48 flex-col gap-0.5 text-right leading-[1.4] sm:flex">
+  <span class="truncate text-sm font-semibold text-ink">{{ user()?.nombre }}</span>
+  <span class="truncate text-xs text-ink-muted">{{ roleLabel() }}</span>
+</div>
+
+<button
+  type="button"
+  class="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-surface-soft"
+  aria-label="Notificaciones"
+>
+  <app-icon name="bell" />
+</button>
+
+<button
+  type="button"
+  class="flex size-10 shrink-0 items-center justify-center rounded-full bg-option-icon text-sm font-semibold text-link"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  aria-label="Menú de usuario"
+  (click)="toggle()"
+>
+  {{ initials() }}
+</button>
+
+@if (open()) {
+  <div
+    class="absolute top-full right-0 z-40 mt-2 flex w-64 flex-col rounded-lg border border-divider bg-white py-2 shadow-lg"
+    role="menu"
+  >
+    <div class="flex flex-col gap-0.5 border-b border-divider px-4 pb-3 leading-[1.4]">
+      <span class="truncate text-sm font-semibold text-ink">{{ user()?.nombre }}</span>
+      <span class="truncate text-xs text-ink-muted">{{ user()?.email }}</span>
+      <span class="truncate text-xs text-ink-muted">{{ tenants.current()?.nombre }}</span>
+    </div>
+    @if (googleLinked()) {
+      <span class="px-4 pt-3 pb-1 text-[13px] text-ink-muted">Cuenta de Google vinculada ✓</span>
+    } @else {
+      <button
+        type="button"
+        role="menuitem"
+        class="px-4 pt-3 pb-1 text-left text-[13px] font-semibold text-link hover:underline"
+        (click)="openLinkGoogle()"
+      >
+        Vincular cuenta de Google
+      </button>
+    }
+    <button
+      type="button"
+      role="menuitem"
+      class="px-4 pt-2 pb-1 text-left text-[13px] font-semibold text-link hover:underline"
+      (click)="logout()"
+    >
+      Cerrar sesión
+    </button>
+  </div>
+}
+
+<app-link-google-modal [(open)]="linkGoogleOpen" (linked)="googleLinked.set(true)" />

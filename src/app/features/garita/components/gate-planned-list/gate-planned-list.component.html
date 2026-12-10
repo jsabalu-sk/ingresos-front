@@ -1,0 +1,36 @@
+@if (failed()) {
+  <app-empty-state align="start" tone="error" title="No pudimos cargar los ingresos programados">
+    <button appButton type="button" size="action" (click)="reload.emit()">Reintentar</button>
+  </app-empty-state>
+} @else if (loading() && !people()) {
+  <app-skeleton [rows]="3" />
+} @else if (!people()?.length) {
+  <app-empty-state
+    align="start"
+    title="Sin ingresos programados"
+    message="No hay personas programadas para ingresar."
+  />
+} @else {
+  <ul class="flex flex-col" aria-label="Ingresos programados">
+    @for (person of people(); track person.tipoDocumento + person.numeroDocumento) {
+      <li class="flex items-center gap-3 border-b border-divider py-3 last:border-b-0">
+        <div class="flex min-w-0 flex-1 flex-col text-[13px] leading-[1.45]">
+          <span class="font-medium text-ink">{{ fullName(person) || '—' }}</span>
+          <span class="text-ink-muted"
+            >{{ person.tipoDocumento }} {{ person.numeroDocumento }}</span
+          >
+        </div>
+        <button
+          appButton
+          type="button"
+          variant="plain"
+          size="sm"
+          class="shrink-0"
+          (click)="verify.emit(person)"
+        >
+          Verificar
+        </button>
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,321 @@
+<div class="flex flex-col gap-2">
+  <app-breadcrumb [items]="breadcrumb()" />
+  <app-page-title
+    [title]="type()?.label ?? 'Tipo de ingreso'"
+    description="Define qué se pide al crear la solicitud y qué documentos se deben cargar."
+  />
+</div>
+
+@if (catalog.resource.error()) {
+  <section class="panel p-5 sm:p-6">
+    <app-empty-state align="start" tone="error" title="No pudimos cargar el tipo de ingreso">
+      <button appButton type="button" size="action" (click)="catalog.resource.reload()">
+        Reintentar
+      </button>
+    </app-empty-state>
+  </section>
+} @else if (notFound()) {
+  <section class="panel p-5 sm:p-6">
+    <app-empty-state align="start" title="Este tipo de ingreso no existe">
+      <a appButton size="action" [routerLink]="listPath">Ver tipos de ingreso</a>
+    </app-empty-state>
+  </section>
+} @else if (!type()) {
+  <section class="panel p-5 sm:p-6"><app-skeleton [rows]="5" /></section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <fieldset class="flex flex-col gap-6" [disabled]="saving()">
+      <!-- Datos generales -->
+      <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="general-title">
+        <h2 id="general-title" class="text-[17px] font-semibold text-ink">Datos generales</h2>
+        <div class="grid gap-5 md:grid-cols-2">
+          <app-form-field
+            label="Nombre"
+            for="typeLabel"
+            required
+            [error]="fieldError(form.controls.label)"
+          >
+            <input
+              id="typeLabel"
+              class="field-control"
+              [class.is-invalid]="fieldError(form.controls.label)"
+              formControlName="label"
+              autocomplete="off"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Valor en el sistema"
+            for="typeValue"
+            hint="Lo define el sistema; no se puede cambiar."
+          >
+            <input id="typeValue" class="field-control" [value]="type()!.value" disabled />
+          </app-form-field>
+          <app-form-field
+            class="md:col-span-2"
+            label="Descripción"
+            for="typeDescription"
+            hint="Se muestra bajo el nombre al elegir el tipo en Nueva solicitud."
+            [error]="fieldError(form.controls.description)"
+          >
+            <input
+              id="typeDescription"
+              class="field-control"
+              [class.is-invalid]="fieldError(form.controls.description)"
+              formControlName="description"
+              autocomplete="off"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Completa la solicitud"
+            for="typeCompletedBy"
+            hint="Carga los requisitos y las personas; los demás solo consultan."
+          >
+            <select id="typeCompletedBy" class="field-control" formControlName="completedBy">
+              @for (option of completedByOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+      </section>
+
+      <!-- Secciones de Nueva solicitud -->
+      <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="sections-title">
+        <div class="flex flex-col gap-1">
+          <h2 id="sections-title" class="text-[17px] font-semibold text-ink">
+            Secciones al crear la solicitud
+          </h2>
+          <p class="text-[13px] text-ink-muted">
+            Hoy el sistema exige proveedor y pedido en Contratista, y motivo en las visitas: si los
+            ocultas, la solicitud podría ser rechazada al crearla.
+          </p>
+        </div>
+        <div class="grid gap-5 md:grid-cols-3" formGroupName="sections">
+          @for (section of sections; track section.value) {
+            <app-form-field [label]="section.label" [for]="'section-' + section.value">
+              <select
+                class="field-control"
+                [id]="'section-' + section.value"
+                [formControlName]="section.value"
+              >
+                @for (choice of sectionChoices; track choice.value) {
+                  <option [value]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+            </app-form-field>
+          }
+        </div>
+      </section>
+
+      <!-- Motivos -->
+      @if (showsMotives()) {
+        <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="motives-title">
+          <div class="flex flex-col gap-1">
+            <h2 id="motives-title" class="text-[17px] font-semibold text-ink">Motivos</h2>
+            <p class="text-[13px] text-ink-muted">
+              Opciones para elegir el motivo. "{{ motiveOther }}" pide escribir el detalle.
+            </p>
+          </div>
+          <ul class="flex flex-col gap-3" formArrayName="motives">
+            @for (motive of motives.controls; track motive; let i = $index) {
+              <li class="flex items-start gap-3">
+                <app-form-field
+                  class="flex-1"
+                  [label]="'Motivo ' + (i + 1)"
+                  [for]="'motive-' + i"
+                  [error]="fieldError(motive)"
+                >
+                  <input
+                    class="field-control"
+                    [id]="'motive-' + i"
+                    [class.is-invalid]="fieldError(motive)"
+                    [formControlName]="i"
+                    autocomplete="off"
+                  />
+                </app-form-field>
+                <button
+                  appButton
+                  type="button"
+                  variant="plain"
+                  size="sm"
+                  class="mt-7"
+                  [attr.aria-label]="'Quitar motivo ' + (i + 1)"
+                  (click)="motives.removeAt(i); form.markAsDirty()"
+                >
+                  Quitar
+                </button>
+              </li>
+            } @empty {
+              <li class="text-sm text-ink-muted">Sin motivos. Agrega al menos uno.</li>
+            }
+          </ul>
+          <div>
+            <button appButton type="button" variant="plain" size="sm" (click)="addMotive()">
+              + Agregar motivo
+            </button>
+          </div>
+        </section>
+      }
+
+      <!-- Requisitos -->
+      <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="requirements-title">
+        <div class="flex flex-col gap-1">
+          <h2 id="requirements-title" class="text-[17px] font-semibold text-ink">
+            Documentos requeridos
+          </h2>
+          <p class="text-[13px] text-ink-muted">
+            Se piden en Requisitos de la solicitud, en este orden. La categoría define quién lo
+            revisa.
+          </p>
+        </div>
+
+        <ul class="flex flex-col gap-4" formArrayName="requirements">
+          @for (group of requirements.controls; track group; let i = $index; let last = $last) {
+            <li
+              class="flex flex-col gap-4 rounded-[10px] border border-divider p-4"
+              [formGroupName]="i"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-ink">Documento {{ i + 1 }}</span>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="i === 0"
+                    [attr.aria-label]="'Subir documento ' + (i + 1)"
+                    (click)="move(i, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="last"
+                    [attr.aria-label]="'Bajar documento ' + (i + 1)"
+                    (click)="move(i, 1)"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    (click)="requirements.removeAt(i); form.markAsDirty()"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-2">
+                <app-form-field
+                  label="Nombre"
+                  required
+                  [for]="'req-label-' + i"
+                  [error]="fieldError(group.controls.label)"
+                >
+                  <input
+                    class="field-control"
+                    [id]="'req-label-' + i"
+                    [class.is-invalid]="fieldError(group.controls.label)"
+                    formControlName="label"
+                    autocomplete="off"
+                  />
+                </app-form-field>
+                <app-form-field
+                  label="Clave del documento"
+                  [for]="'req-key-' + i"
+                  [hint]="
+                    group.controls.locked.value
+                      ? 'No se cambia: ya puede haber documentos cargados con ella.'
+                      : 'Se usará: ' + keyPreview(group)
+                  "
+                  [error]="fieldError(group.controls.key)"
+                >
+                  <input
+                    class="field-control uppercase"
+                    [id]="'req-key-' + i"
+                    [class.is-invalid]="fieldError(group.controls.key)"
+                    formControlName="key"
+                    autocomplete="off"
+                    placeholder="Se genera del nombre"
+                  />
+                </app-form-field>
+                <app-form-field label="Categoría (quién revisa)" [for]="'req-category-' + i">
+                  <select class="field-control" [id]="'req-category-' + i" formControlName="category">
+                    @for (category of categories; track category.value) {
+                      <option [value]="category.value">{{ category.label }}</option>
+                    }
+                  </select>
+                </app-form-field>
+                <app-form-field
+                  label="Plantilla (enlace)"
+                  [for]="'req-template-' + i"
+                  hint="Opcional. Debe empezar con http:// o https://."
+                  [error]="fieldError(group.controls.templateUrl)"
+                >
+                  <input
+                    class="field-control"
+                    type="url"
+                    [id]="'req-template-' + i"
+                    [class.is-invalid]="fieldError(group.controls.templateUrl)"
+                    formControlName="templateUrl"
+                    autocomplete="off"
+                  />
+                </app-form-field>
+              </div>
+              <label class="flex items-center gap-2 text-sm text-ink">
+                <input type="checkbox" class="accent-primary" formControlName="required" />
+                Obligatorio para enviar la solicitud
+              </label>
+            </li>
+          } @empty {
+            <li class="text-sm text-ink-muted">Este tipo no pide documentos.</li>
+          }
+        </ul>
+
+        @if (keyError()) {
+          <p class="text-sm text-red-600" role="alert">{{ keyError() }}</p>
+        }
+        <div>
+          <button appButton type="button" variant="plain" size="sm" (click)="addRequirement()">
+            + Agregar documento
+          </button>
+        </div>
+      </section>
+
+      <!-- Acciones -->
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+        <button
+          appButton
+          type="button"
+          variant="plain"
+          size="action"
+          (click)="confirmReset.set(true)"
+        >
+          Restaurar valores iniciales
+        </button>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row">
+          <a appButton variant="plain" size="action" [routerLink]="listPath">Cancelar</a>
+          <button appButton type="submit" size="action">
+            {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+}
+
+<app-modal
+  size="sm"
+  [texts]="resetTexts"
+  [open]="confirmReset()"
+  (openChange)="!$event && !saving() && confirmReset.set(false)"
+  [busy]="saving()"
+  (primary)="reset()"
+/>

@@ -1,0 +1,15 @@
+<ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Etapas de aprobación">
+  @for (row of rows(); track row.index) {
+    <li
+      class="flex flex-col items-start gap-3 rounded-[10px] border p-4 leading-[1.45]"
+      [class]="row.status.color === 'info' ? 'border-brand-deep' : 'border-divider'"
+    >
+      <span class="text-xs text-ink-muted">Etapa {{ row.index + 1 }}</span>
+      <span class="text-[17px] font-semibold text-ink">{{ row.stage.nombre || '—' }}</span>
+      <span class="text-[13px] text-ink-muted">{{
+        row.stage.responsable ?? 'Responsable configurado'
+      }}</span>
+      <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
+    </li>
+  }
+</ol>

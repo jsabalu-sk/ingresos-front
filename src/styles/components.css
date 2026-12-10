@@ -1,0 +1,55 @@
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .form-label {
+    @apply block text-[13px] leading-[1.45] font-medium text-ink;
+  }
+
+  .form-control {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm
+      text-slate-900 placeholder:text-slate-400
+      focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none
+      disabled:cursor-not-allowed disabled:bg-slate-100;
+  }
+
+  .form-control.is-invalid {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500/20;
+  }
+
+  .field-input {
+    @apply min-w-0 flex-1 bg-transparent text-sm leading-[1.45] text-ink outline-none placeholder:text-placeholder;
+  }
+
+  .form-error {
+    @apply text-xs leading-[1.45] text-red-600;
+  }
+
+  .form-hint {
+    @apply text-xs leading-[1.45] text-ink-muted;
+  }
+
+  /* Tarjeta del portal (inducciones): borde suave, radio 14 px. */
+  .panel {
+    @apply rounded-[14px] border border-divider bg-white;
+  }
+
+  /* Campo del portal: 48 px, borde field-border, radio 8 px. */
+  .field-control {
+    @apply h-12 w-full rounded-lg border border-field-border bg-white px-3.5 text-sm leading-[1.45] text-ink
+      outline-none placeholder:text-placeholder
+      focus:border-primary focus:ring-2 focus:ring-primary/20
+      disabled:cursor-not-allowed disabled:bg-field-disabled;
+  }
+
+  /* Select: flecha propia a 14 px del borde (la nativa queda pegada a la derecha). */
+  select.field-control {
+    @apply cursor-pointer appearance-none bg-size-[16px] bg-position-[right_14px_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
+
+  .field-control.is-invalid {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500/20;
+  }
+}

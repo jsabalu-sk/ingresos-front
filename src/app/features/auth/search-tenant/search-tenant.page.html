@@ -1,0 +1,56 @@
+<app-steps [steps]="steps" />
+
+<div class="flex flex-1 items-center justify-center">
+  <form
+    class="flex w-full max-w-110 flex-col gap-6"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <app-form-heading
+      eyebrow="Bienvenido a ingresa"
+      [title]="title"
+      description="Busca y selecciona tu empresa para continuar con el inicio de sesión."
+    />
+
+    <app-form-field
+      label="Empresa"
+      for="tenant-term"
+      hint="Escribe al menos 3 caracteres."
+      [error]="termError()"
+    >
+      <app-input-group icon="search" [invalid]="!!termError()">
+        <input
+          id="tenant-term"
+          class="field-input"
+          type="text"
+          formControlName="term"
+          placeholder="Busca por nombre o identificación"
+          autocomplete="organization"
+          enterkeyhint="search"
+        />
+      </app-input-group>
+    </app-form-field>
+
+    @if (catalog.error()) {
+      <p class="form-error" role="alert">
+        No se pudieron cargar las empresas.
+        <button type="button" class="font-semibold underline" (click)="catalog.reload()">
+          Reintentar
+        </button>
+      </p>
+    }
+
+    <button appButton type="submit" size="lg" block [loading]="catalog.isLoading()">
+      <span class="flex-1 text-center">Buscar empresa</span>
+      <app-icon name="arrow-right-inverse" />
+    </button>
+
+    <div class="flex gap-2.5 border-t border-divider pt-4">
+      <app-icon name="lock" />
+      <p class="flex-1 text-xs leading-[1.45] text-ink-muted">
+        Tus credenciales se habilitan según la empresa que selecciones.
+      </p>
+    </div>
+  </form>
+</div>

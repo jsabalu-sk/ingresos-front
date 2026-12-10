@@ -1,0 +1,163 @@
+@if (company()) {
+  <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">{{ company() }}</p>
+}
+<app-page-title
+  title="Aprobadores"
+  description="Asocia usuarios a las sedes donde aprueban, según su perfil: Gestor, Seguridad o Salud ocupacional."
+/>
+
+<div>
+  <button appButton type="button" size="action" (click)="assignOpen.set(true)">
+    Asociar usuario
+  </button>
+</div>
+
+<section
+  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+  aria-label="Usuarios asociados a sedes"
+  [attr.aria-busy]="assignments.isLoading()"
+>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h2 class="text-[17px] font-semibold text-ink">Usuarios asociados</h2>
+    <label class="flex flex-col gap-1 text-xs text-ink-muted">
+      Perfil
+      <select
+        class="field-control min-w-48"
+        (change)="filterProfile($any($event.target).value)"
+      >
+        @for (profile of profiles; track profile.value) {
+          <option [value]="profile.value" [selected]="profile.value === query().profile">
+            {{ profile.label }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (assignments.error()) {
+    <app-empty-state align="start" tone="error" title="No pudimos cargar los aprobadores">
+      <button appButton type="button" size="action" (click)="assignments.reload()">
+        Reintentar
+      </button>
+    </app-empty-state>
+  } @else if (assignments.isLoading() && !assignments.value()) {
+    <app-skeleton [rows]="3" />
+  } @else if (rows().length === 0) {
+    <app-empty-state
+      align="start"
+      title="No hay usuarios asociados"
+      message="No hay usuarios con este perfil. Prueba con otro perfil o asocia uno."
+    >
+      <button appButton type="button" size="action" (click)="assignOpen.set(true)">
+        Asociar usuario
+      </button>
+    </app-empty-state>
+  } @else {
+    <!-- Móvil y tablet: una tarjeta por asociación -->
+    <ul class="grid gap-4 sm:grid-cols-2 xl:hidden">
+      @for (row of rows(); track row.key) {
+        <li class="flex flex-col gap-3 rounded-[10px] border border-divider p-4 leading-[1.45]">
+          <div class="flex min-w-0 flex-col">
+            <p class="text-[15px] font-semibold text-ink">{{ row.usuario }}</p>
+            @if (row.email) {
+              <p class="truncate text-[13px] text-ink">{{ row.email }}</p>
+            }
+          </div>
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+            <div>
+              <dt class="text-xs text-ink-muted">Sede</dt>
+              <dd class="text-ink">{{ row.sede }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Sociedad</dt>
+              <dd class="text-ink">{{ row.sociedad }}</dd>
+            </div>
+            <div class="col-span-2">
+              <dt class="text-xs text-ink-muted">Perfil</dt>
+              <dd class="text-ink">{{ row.perfil }}</dd>
+            </div>
+          </dl>
+          <div class="flex justify-end">
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [disabled]="!row.id"
+              [attr.title]="row.id ? null : noIdHint"
+              (click)="deleting.set(row)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="hidden overflow-x-auto xl:block">
+      <table class="w-full min-w-[760px] border-separate border-spacing-0 text-left">
+        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+          <tr>
+            <th class="rounded-l-md bg-table-head p-3 font-semibold">Usuario</th>
+            <th class="bg-table-head p-3 font-semibold">Correo</th>
+            <th class="bg-table-head p-3 font-semibold">Sede</th>
+            <th class="bg-table-head p-3 font-semibold">Sociedad</th>
+            <th class="bg-table-head p-3 font-semibold">Perfil</th>
+            <th class="rounded-r-md bg-table-head p-3 text-right font-semibold">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="text-[13px] text-ink">
+          @for (row of rows(); track row.key) {
+            <tr>
+              <td class="border-b border-divider px-3 py-4 font-medium">{{ row.usuario }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ row.email || '—' }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ row.sede }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ row.sociedad }}</td>
+              <td class="border-b border-divider px-3 py-4">{{ row.perfil }}</td>
+              <td class="border-b border-divider px-3 py-4 text-right">
+                <button
+                  appButton
+                  type="button"
+                  variant="plain"
+                  size="sm"
+                  [disabled]="!row.id"
+                  [attr.title]="row.id ? null : noIdHint"
+                  (click)="deleting.set(row)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginator
+      [page]="query().page"
+      [pageSize]="query().pageSize"
+      [total]="total()"
+      [pageSizeOptions]="pageSizeOptions"
+      itemLabel="asociaciones"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</section>
+
+<app-assign-approver-modal
+  [(open)]="assignOpen"
+  [users]="users.value() ?? []"
+  [organizations]="organizations.value() ?? []"
+  [locations]="locations.value() ?? []"
+  (saved)="onSaved($event)"
+/>
+
+<app-modal
+  size="sm"
+  [texts]="deleteTexts()"
+  [open]="!!deleting()"
+  (openChange)="!$event && !removing() && deleting.set(null)"
+  [busy]="removing()"
+  (primary)="remove()"
+/>

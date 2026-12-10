@@ -1,0 +1,62 @@
+@if (open()) {
+  <div class="fixed inset-0 z-40 flex items-center justify-center p-4">
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <div class="absolute inset-0 bg-slate-900/50" (click)="dismiss()"></div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="heading()"
+      [class]="sizeClass()"
+      class="relative z-10 flex max-h-[90vh] w-full flex-col rounded-xl bg-white shadow-xl"
+    >
+      <header class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <h2>{{ heading() }}</h2>
+        <button
+          type="button"
+          class="text-slate-400 hover:text-slate-600"
+          aria-label="Cerrar"
+          (click)="dismiss()"
+        >
+          ✕
+        </button>
+      </header>
+      <div class="relative flex flex-col gap-5 overflow-y-auto p-5">
+        @if (texts()?.description; as description) {
+          <p class="text-[13px] leading-[1.45] text-ink-muted">{{ description }}</p>
+        }
+        <ng-content />
+      </div>
+      <footer
+        class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-3 empty:hidden"
+      >
+        @if (texts()?.secondary || showPrimary()) {
+          @if (texts()?.secondary; as secondaryText) {
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              [disabled]="busy()"
+              (click)="onSecondary()"
+            >
+              {{ secondaryText }}
+            </button>
+          }
+          @if (showPrimary()) {
+            <button
+              appButton
+              [attr.type]="primaryForm() ? 'submit' : 'button'"
+              [attr.form]="primaryForm() ?? null"
+              [loading]="busy()"
+              [disabled]="primaryDisabled()"
+              (click)="onPrimary()"
+            >
+              {{ busy() ? (texts()?.busy ?? texts()?.primary) : texts()?.primary }}
+            </button>
+          }
+        } @else {
+          <ng-content select="[modal-footer]" />
+        }
+      </footer>
+    </div>
+  </div>
+}

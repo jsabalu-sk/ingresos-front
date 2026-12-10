@@ -1,0 +1,27 @@
+@if (simulated) {
+  <p class="mb-5 rounded-lg bg-surface-soft px-4 py-3 text-xs text-ink-muted" role="note">
+    Datos de ejemplo: el historial real se mostrará cuando el servicio esté disponible.
+  </p>
+}
+<ol class="flex flex-col" aria-label="Historial de la solicitud">
+  @for (event of events(); track $index; let last = $last) {
+    <li class="relative flex gap-4 pb-6 leading-[1.45] last:pb-0">
+      <!-- Punto y línea que une los eventos -->
+      <span class="relative flex w-3 shrink-0 justify-center pt-1.5" aria-hidden="true">
+        <span class="size-3 rounded-full bg-brand-deep"></span>
+        @if (!last) {
+          <span class="absolute top-5 -bottom-6 w-px bg-divider"></span>
+        }
+      </span>
+      <div class="flex min-w-0 flex-col gap-1">
+        <span class="text-[17px] font-semibold text-ink">{{ event.accion || '—' }}</span>
+        @if (meta(event); as metaText) {
+          <span class="text-xs text-ink-muted">{{ metaText }}</span>
+        }
+        @if (event.comentario) {
+          <p class="text-sm text-ink">{{ event.comentario }}</p>
+        }
+      </div>
+    </li>
+  }
+</ol>

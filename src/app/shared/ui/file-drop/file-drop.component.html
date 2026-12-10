@@ -1,0 +1,23 @@
+<label
+  class="flex flex-col gap-2 rounded-[10px] border border-dashed p-6 transition-colors"
+  [class]="
+    tone() === 'error'
+      ? 'border-red-300 bg-red-50'
+      : dragging()
+        ? 'border-primary bg-surface-soft'
+        : 'border-field-border bg-white hover:bg-surface-soft'
+  "
+  [class.cursor-pointer]="!disabled()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <input
+    type="file"
+    class="sr-only"
+    [accept]="accept()"
+    [disabled]="disabled()"
+    (change)="onInput($event)"
+  />
+  <ng-content />
+</label>
