@@ -23,10 +23,10 @@ export class PersonFieldsComponent {
 
   protected readonly documentTypes = PERSON_DOCUMENT_TYPES;
 
-  /** En `grid`: documento en 2 columnas y nombres en 3; en `stacked`: una sola columna. */
+  /** En `grid`: 2 filas de 3 (documento + campo proyectado; nombres); en `stacked`: una sola columna. */
   protected readonly layoutClass = computed(() =>
     this.layout() === 'grid'
-      ? { outer: 'grid gap-6 sm:grid-cols-2', names: 'grid gap-6 sm:col-span-2 sm:grid-cols-3' }
+      ? { outer: 'grid gap-6 sm:grid-cols-3', names: 'grid gap-6 sm:col-span-3 sm:grid-cols-3' }
       : { outer: 'grid gap-5', names: 'grid gap-5' },
   );
 

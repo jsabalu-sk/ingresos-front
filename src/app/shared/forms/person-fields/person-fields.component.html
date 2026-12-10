@@ -29,6 +29,9 @@
     />
   </app-form-field>
 
+  <!-- Campo extra de la pantalla (p. ej. tipo de inducción), en la fila del documento -->
+  <ng-content />
+
   <div [class]="layoutClass().names">
     <app-form-field label="Nombres" [for]="id('nombre')" [error]="error('nombre')">
       <input

@@ -13,24 +13,22 @@
 >
   <div class="flex flex-col gap-1 leading-[1.45]">
     <h2 class="text-lg font-semibold text-ink">Datos de la persona</h2>
-    <p class="text-xs text-ink-muted">Todos los campos de esta sección son obligatorios.</p>
+    <p class="text-xs text-ink-muted">Todos los campos son obligatorios.</p>
   </div>
 
   <app-person-fields
     idPrefix="induccion"
     [group]="form.controls.persona"
     [submitted]="submitted()"
-  />
-
-  <div class="border-t border-divider pt-6">
-    <app-form-field class="w-full max-w-116" label="Tipo de inducción" for="tipo">
+  >
+    <app-form-field label="Tipo de inducción" for="tipo">
       <select id="tipo" class="field-control" formControlName="tipo">
         @for (type of inductionTypes; track type) {
           <option [value]="type">{{ typeLabels[type] }}</option>
         }
       </select>
     </app-form-field>
-  </div>
+  </app-person-fields>
 
   @if (errorMessage()) {
     <p class="form-error" role="alert">{{ errorMessage() }}</p>
