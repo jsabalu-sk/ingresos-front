@@ -209,6 +209,7 @@ describe('entry-mappers', () => {
     });
     expect(person.id).toBe('ec1');
     expect(person.persona.nombre).toBe('Prueba');
+    expect(person.deshabilitada).toBe(false);
     expect(person.requisitos).toEqual([
       {
         id: 'ev1',
@@ -221,6 +222,11 @@ describe('entry-mappers', () => {
         comentario: null,
       },
     ]);
+  });
+
+  it('reconoce a una persona deshabilitada', () => {
+    expect(toEntryPerson({ entry_customer_id: 'a', disabled_cus: true }).deshabilitada).toBe(true);
+    expect(toEntryPerson({ entry_customer_id: 'a', disabled_cus: false }).deshabilitada).toBe(false);
   });
 
   it('arma el cuerpo de POST /entry-customers', () => {

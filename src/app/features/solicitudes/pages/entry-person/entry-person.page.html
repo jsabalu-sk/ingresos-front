@@ -4,6 +4,12 @@
     <p class="text-sm text-ink-muted">{{ description() }}</p>
   </div>
 
+  @if (person()?.deshabilitada) {
+    <p class="rounded-md bg-surface-soft px-4 py-3 text-sm text-ink-muted" role="status">
+      Persona deshabilitada por el Gestor: no ingresará con esta solicitud.
+    </p>
+  }
+
   <section
     class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
     aria-label="Requisitos por persona"

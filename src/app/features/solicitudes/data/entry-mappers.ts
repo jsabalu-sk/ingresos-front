@@ -232,7 +232,7 @@ export function toCreateEntryDocumentDto(document: NewEntryDocument): CreateEntr
 }
 
 // GET /entry-customers/{entry_tray_id} → [{ entry_customer_id, customer_id, type_document, document_number, first_name,
-// paternal_last_name, maternal_last_name, evaluations: [{ entry_customer_evaluation_id, type_evaluation,
+// paternal_last_name, maternal_last_name, disabled_cus, evaluations: [{ entry_customer_evaluation_id, type_evaluation,
 // type_response (FILE | NONE), response, is_send, status_final, comments }] }]
 export function toEntryPerson(dto: unknown): EntryPerson {
   const data = asJson(dto);
@@ -241,6 +241,7 @@ export function toEntryPerson(dto: unknown): EntryPerson {
     id: text(data['entry_customer_id']) ?? text(data['customer_id']) ?? '',
     persona: toPerson(data),
     requisitos: evaluations.map(toPersonRequirement),
+    deshabilitada: data['disabled_cus'] === true,
   };
 }
 
@@ -256,6 +257,13 @@ function toPersonRequirement(dto: unknown): PersonRequirement {
     estado: text(data['status_final']) ?? '',
     comentario: text(data['comments']) ?? null,
   };
+}
+
+/** Cuerpo de PUT /entry-customers/disable (`DisableCustomerDto`). */
+export interface DisableCustomersDto {
+  readonly entry_tray_id: string;
+  readonly entry_customer_ids: readonly string[];
+  readonly type_disable: 'ENABLE' | 'DISABLE';
 }
 
 /** Cuerpo de POST /entry-documents/evaluate. No admite comentario. */

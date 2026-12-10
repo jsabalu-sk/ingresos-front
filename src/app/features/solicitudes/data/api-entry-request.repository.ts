@@ -20,6 +20,7 @@ import {
 import {
   AddCustomerToEntryDto,
   CreateEntryDocumentDto,
+  DisableCustomersDto,
   EvaluateDocumentDto,
   EvaluateEntryCustomersDto,
   ResponseEvaluationDto,
@@ -124,6 +125,17 @@ export class ApiEntryRequestRepository implements EntryRequestRepository {
   addPerson(person: NewEntryPerson): Observable<void> {
     return this.api
       .post<unknown, AddCustomerToEntryDto>('entry-customers', toAddCustomerToEntryDto(person))
+      .pipe(map(() => undefined));
+  }
+
+  // El mismo PUT deshabilita o habilita según `type_disable`.
+  setDisabled(trayId: string, personIds: readonly string[], disabled: boolean): Observable<void> {
+    return this.api
+      .put<unknown, DisableCustomersDto>('entry-customers/disable', {
+        entry_tray_id: trayId,
+        entry_customer_ids: personIds,
+        type_disable: disabled ? 'DISABLE' : 'ENABLE',
+      })
       .pipe(map(() => undefined));
   }
 

@@ -32,19 +32,56 @@
     } @else {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="people-title" class="text-[19px] font-semibold text-ink">{{ countText() }}</h2>
-        @if (tray.canUpload()) {
-          <button appButton type="button" size="action" (click)="addOpen.set(true)">
-            Agregar persona
-          </button>
-        }
+        <div class="flex flex-wrap items-center gap-2">
+          @if (canToggle()) {
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="action"
+              [disabled]="!toDisable().length"
+              (click)="action.set('disable')"
+            >
+              Deshabilitar{{ toDisable().length ? ' (' + toDisable().length + ')' : '' }}
+            </button>
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="action"
+              [disabled]="!toEnable().length"
+              (click)="action.set('enable')"
+            >
+              Habilitar{{ toEnable().length ? ' (' + toEnable().length + ')' : '' }}
+            </button>
+          }
+          @if (tray.canUpload()) {
+            <button appButton type="button" size="action" (click)="addOpen.set(true)">
+              Agregar persona
+            </button>
+          }
+        </div>
       </div>
       <app-entry-people-list
         [people]="peopleState.people()"
         [trayId]="request.trayId"
         [reviewer]="tray.isApprover() ? (request.perfil ?? null) : null"
+        [selectable]="canToggle()"
+        [(selected)]="selected"
       />
     }
   </section>
+
+  @if (canToggle()) {
+    <app-modal
+      size="sm"
+      [texts]="actionTexts()"
+      [open]="!!action()"
+      (openChange)="!$event && !actionBusy() && action.set(null)"
+      [busy]="actionBusy()"
+      (primary)="confirmAction()"
+    />
+  }
 
   @if (tray.canUpload()) {
     <app-add-person-modal [(open)]="addOpen" [trayId]="request.trayId" (saved)="onSaved()" />

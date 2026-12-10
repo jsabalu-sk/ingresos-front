@@ -49,6 +49,25 @@ export const MODAL_TEXTS = {
     success: 'Documento reemplazado.',
     error: 'No se pudo subir el archivo',
   },
+  /** P-11 · el Gestor deshabilita a una persona (no se borra; sigue en la lista). */
+  disablePeople: {
+    title: '¿Deshabilitar personas?',
+    description: 'Seguirán en la lista como deshabilitadas y no podrán ingresar con esta solicitud.',
+    primary: 'Deshabilitar',
+    secondary: 'Cerrar',
+    busy: 'Deshabilitando…',
+    success: 'Personas deshabilitadas.',
+    error: 'No se pudo deshabilitar a las personas. Inténtalo de nuevo.',
+  },
+  enablePeople: {
+    title: '¿Habilitar personas?',
+    description: 'Volverán a contar para la solicitud y podrán ingresar con ella.',
+    primary: 'Habilitar',
+    secondary: 'Cerrar',
+    busy: 'Habilitando…',
+    success: 'Personas habilitadas.',
+    error: 'No se pudo habilitar a las personas. Inténtalo de nuevo.',
+  },
   /** P-11 · registrar a una persona en la solicitud. */
   addPerson: {
     title: 'Agregar persona',

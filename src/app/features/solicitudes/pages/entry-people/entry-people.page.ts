@@ -1,10 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
+import { TRAY_PROFILE } from '@core/config/profiles';
+import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
-import { ButtonComponent, EmptyStateComponent, SkeletonComponent } from '@shared/ui';
+import { ButtonComponent, EmptyStateComponent, ModalComponent, SkeletonComponent } from '@shared/ui';
 import { AddPersonModalComponent } from '../../components/add-person-modal/add-person-modal.component';
 import { EntryPeopleListComponent } from '../../components/entry-people-list/entry-people-list.component';
+import { EntryRequestRepository } from '../../data/entry-request.repository';
 import { EntryTrayContext } from '../../data/entry-tray-context';
+
+type ToggleAction = 'disable' | 'enable';
 
 /** P-11 · Personas que ingresarán: lista con el avance de sus requisitos y alta de personas. */
 @Component({
@@ -13,6 +18,7 @@ import { EntryTrayContext } from '../../data/entry-tray-context';
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    ModalComponent,
     AddPersonModalComponent,
     EntryPeopleListComponent,
   ],
@@ -22,6 +28,7 @@ import { EntryTrayContext } from '../../data/entry-tray-context';
 })
 export class EntryPeoplePage {
   private readonly toast = inject(ToastService);
+  private readonly repository = inject(EntryRequestRepository);
 
   /** Estado compartido con la vista de la solicitud. */
   private readonly ctx = inject(EntryTrayContext);
@@ -29,7 +36,6 @@ export class EntryPeoplePage {
   protected readonly id = this.ctx.id;
 
   protected readonly tray = this.ctx.tray;
-  protected readonly review = this.ctx.review;
   protected readonly submit = this.ctx.submit;
   protected readonly progress = this.submit.progress;
   protected readonly peopleState = this.submit.people;
@@ -41,7 +47,38 @@ export class EntryPeoplePage {
   protected readonly count = this.peopleState.count;
   protected readonly countText = computed(() => {
     const n = this.count();
-    return `${n} ${n === 1 ? 'persona registrada' : 'personas registradas'}`;
+    const disabled = this.peopleState.disabledCount();
+    const total = `${n} ${n === 1 ? 'persona registrada' : 'personas registradas'}`;
+    if (!disabled) return total;
+    return `${total} · ${disabled} ${disabled === 1 ? 'deshabilitada' : 'deshabilitadas'}`;
+  });
+
+  /** Solo el Gestor deshabilita/habilita personas, en cualquier estado de la solicitud (también aprobada). */
+  protected readonly canToggle = computed(
+    () => this.tray.detail.value()?.perfil === TRAY_PROFILE.PROFILE_GESTOR,
+  );
+  /** Ids marcados en la lista. */
+  protected readonly selected = signal<readonly string[]>([]);
+  private readonly selectedPeople = computed(() => {
+    const ids = new Set(this.selected());
+    return this.peopleState.people().filter((person) => ids.has(person.id));
+  });
+  /** Cada acción envía solo los ids que cambian de estado. */
+  protected readonly toDisable = computed(() =>
+    this.selectedPeople().filter((person) => !person.deshabilitada),
+  );
+  protected readonly toEnable = computed(() =>
+    this.selectedPeople().filter((person) => person.deshabilitada),
+  );
+  protected readonly action = signal<ToggleAction | null>(null);
+  protected readonly actionBusy = signal(false);
+  protected readonly actionTexts = computed(() => {
+    const action = this.action() ?? 'disable';
+    const people = action === 'disable' ? this.toDisable() : this.toEnable();
+    const base = action === 'disable' ? MODAL_TEXTS.disablePeople : MODAL_TEXTS.enablePeople;
+    const names = people.map((person) => fullName(person.persona)).filter(Boolean);
+    const who = names.length === 1 ? names[0] : `${people.length} personas`;
+    return { ...base, description: `${who}. ${base.description}` };
   });
   protected readonly description = computed(() => {
     if (!this.tray.canUpload()) return 'Personas que ingresarán con esta solicitud.';
@@ -49,6 +86,34 @@ export class EntryPeoplePage {
       ? `Personas que ingresarán · ${this.peopleState.summary()}`
       : 'Registra a las personas que ingresarán a las instalaciones.';
   });
+
+  protected confirmAction(): void {
+    const action = this.action();
+    if (!action) return;
+    const people = action === 'disable' ? this.toDisable() : this.toEnable();
+    const texts = action === 'disable' ? MODAL_TEXTS.disablePeople : MODAL_TEXTS.enablePeople;
+    if (!people.length) return;
+    this.actionBusy.set(true);
+    this.repository
+      .setDisabled(
+        this.id(),
+        people.map((person) => person.id),
+        action === 'disable',
+      )
+      .subscribe({
+        next: () => {
+          this.actionBusy.set(false);
+          this.action.set(null);
+          this.selected.set([]);
+          this.toast.success(texts.success);
+          this.people.reload();
+        },
+        error: () => {
+          this.actionBusy.set(false);
+          this.toast.error(texts.error);
+        },
+      });
+  }
 
   protected onSaved(): void {
     this.toast.success(MODAL_TEXTS.addPerson.success);

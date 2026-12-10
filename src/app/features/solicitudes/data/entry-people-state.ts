@@ -19,14 +19,20 @@ export function entryPeopleState(
       requisitos: person.requisitos.filter((r) => personRequirementInCycle(r.tipo, stages())),
     })),
   );
-  const progress = computed(() => people().map((p) => personProgress(p)));
+  // Las deshabilitadas siguen en la lista, pero no ingresan: no cuentan para el avance ni la aprobación.
+  const active = computed(() => people().filter((p) => !p.deshabilitada));
+  const progress = computed(() => active().map((p) => personProgress(p)));
 
   return {
     resource,
+    /** Todas, incluidas las deshabilitadas (para mostrarlas). */
     people,
+    /** Solo las habilitadas. */
+    active,
     count: computed(() => people().length),
-    /** Hay al menos una persona y todas cargaron sus requisitos. */
-    allLoaded: computed(() => people().length > 0 && progress().every((p) => p.done === p.total)),
+    disabledCount: computed(() => people().length - active().length),
+    /** Hay al menos una persona habilitada y todas cargaron sus requisitos. */
+    allLoaded: computed(() => active().length > 0 && progress().every((p) => p.done === p.total)),
     /** "N de M requisitos de personas completos" (suma de los requisitos de todas las personas). */
     summary: computed(() => {
       const done = progress().reduce((sum, p) => sum + p.done, 0);

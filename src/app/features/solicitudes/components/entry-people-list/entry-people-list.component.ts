@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { fullName } from '@core/people';
 import { RouterLink } from '@angular/router';
 import { BadgeComponent, ButtonComponent } from '@shared/ui';
@@ -17,6 +17,29 @@ export class EntryPeopleListComponent {
   readonly trayId = input<string>();
   /** Perfil revisor: el avance solo cuenta lo que revisa y se expresa en aprobados. */
   readonly reviewer = input<string | null>(null);
+  /** Muestra casillas para elegir personas (solo el Gestor, para deshabilitarlas o habilitarlas). */
+  readonly selectable = input(false);
+  /** Ids de las personas elegidas. */
+  readonly selected = model<readonly string[]>([]);
+
+  private readonly selectableIds = computed(() => this.people().map((person) => person.id));
+  protected readonly allSelected = computed(() => {
+    const ids = this.selectableIds();
+    return ids.length > 0 && ids.every((id) => this.selected().includes(id));
+  });
+  protected readonly someSelected = computed(() => this.selected().length > 0 && !this.allSelected());
+
+  protected isSelected(id: string): boolean {
+    return this.selected().includes(id);
+  }
+
+  protected toggle(id: string, checked: boolean): void {
+    this.selected.update((ids) => (checked ? [...ids, id] : ids.filter((current) => current !== id)));
+  }
+
+  protected toggleAll(checked: boolean): void {
+    this.selected.set(checked ? this.selectableIds() : []);
+  }
 
   protected readonly rows = computed(() =>
     this.people().map((person) => {

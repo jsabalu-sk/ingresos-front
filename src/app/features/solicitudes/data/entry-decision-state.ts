@@ -24,7 +24,7 @@ export function entryDecisionState(
         .filter((r) => reviewsDocument(profile(), r.document?.categoria || r.requirement.category))
         .every((r) => r.document?.estado.toUpperCase() === 'APPROVED');
       const peopleApproved = people
-        .people()
+        .active()
         .every((p) =>
           p.requisitos
             .filter((r) => reviewsPersonRequirement(profile(), r.tipo))

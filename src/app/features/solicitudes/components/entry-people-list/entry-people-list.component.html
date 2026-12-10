@@ -1,26 +1,61 @@
 <!-- Móvil: una tarjeta por persona -->
 <ul class="flex flex-col gap-4 sm:hidden">
+  @if (selectable() && rows().length) {
+    <li>
+      <label class="flex items-center gap-2 text-sm text-ink-muted">
+        <input
+          type="checkbox"
+          class="size-4 accent-primary"
+          [checked]="allSelected()"
+          [indeterminate]="someSelected()"
+          (change)="toggleAll($any($event.target).checked)"
+        />
+        Seleccionar todas
+      </label>
+    </li>
+  }
   @for (row of rows(); track row.person.id) {
     <li
-      class="flex flex-col items-start gap-2 rounded-[10px] border border-divider p-5 leading-[1.45]"
+      class="flex items-start gap-3 rounded-[10px] border border-divider p-5 leading-[1.45]"
+      [class.bg-surface-soft]="row.person.deshabilitada"
     >
-      <span class="text-sm font-semibold text-ink">{{ row.name }}</span>
-      <span class="text-xs text-ink-muted">{{ row.document || '—' }}</span>
-      <div class="flex flex-wrap items-center gap-2">
-        <app-badge [color]="row.progress.status.color">{{ row.progress.status.label }}</app-badge>
-        @if (row.progressText) {
-          <span class="text-xs text-ink-muted">{{ row.progressText }}</span>
+      @if (selectable()) {
+        <input
+          type="checkbox"
+          class="mt-0.5 size-4 shrink-0 accent-primary"
+          [checked]="isSelected(row.person.id)"
+          (change)="toggle(row.person.id, $any($event.target).checked)"
+          [attr.aria-label]="'Seleccionar a ' + row.name"
+        />
+      }
+      <div class="flex flex-col items-start gap-2">
+        <span
+          class="text-sm font-semibold"
+          [class.text-ink]="!row.person.deshabilitada"
+          [class.text-ink-muted]="row.person.deshabilitada"
+          >{{ row.name }}</span
+        >
+        <span class="text-xs text-ink-muted">{{ row.document || '—' }}</span>
+        <div class="flex flex-wrap items-center gap-2">
+          @if (row.person.deshabilitada) {
+            <app-badge color="gray">Deshabilitada</app-badge>
+          } @else {
+            <app-badge [color]="row.progress.status.color">{{ row.progress.status.label }}</app-badge>
+            @if (row.progressText) {
+              <span class="text-xs text-ink-muted">{{ row.progressText }}</span>
+            }
+          }
+        </div>
+        @if (trayId()) {
+          <a
+            appButton
+            variant="plain"
+            size="action"
+            [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
+            >Requisitos</a
+          >
         }
       </div>
-      @if (trayId()) {
-        <a
-          appButton
-          variant="plain"
-          size="action"
-          [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
-          >Requisitos</a
-        >
-      }
     </li>
   }
 </ul>
@@ -29,7 +64,19 @@
   <table class="w-full border-separate border-spacing-0 text-left text-sm leading-[1.45]">
     <thead class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">
       <tr>
-        <th class="rounded-l-md bg-table-head p-3 font-semibold">Documento</th>
+        @if (selectable()) {
+          <th class="w-10 rounded-l-md bg-table-head p-3">
+            <input
+              type="checkbox"
+              class="size-4 align-middle accent-primary"
+              [checked]="allSelected()"
+              [indeterminate]="someSelected()"
+              (change)="toggleAll($any($event.target).checked)"
+              aria-label="Seleccionar todas"
+            />
+          </th>
+        }
+        <th class="bg-table-head p-3 font-semibold" [class.rounded-l-md]="!selectable()">Documento</th>
         <th class="bg-table-head p-3 font-semibold">Nombres y apellidos</th>
         <th class="bg-table-head p-3 font-semibold" [class.rounded-r-md]="!trayId()">
           Estado / avance
@@ -41,18 +88,36 @@
     </thead>
     <tbody class="text-ink">
       @for (row of rows(); track row.person.id) {
-        <tr>
+        <tr
+          [class.bg-surface-soft]="row.person.deshabilitada"
+          [class.text-ink-muted]="row.person.deshabilitada"
+        >
+          @if (selectable()) {
+            <td class="border-b border-divider px-3 py-4">
+              <input
+                type="checkbox"
+                class="size-4 align-middle accent-primary"
+                [checked]="isSelected(row.person.id)"
+                (change)="toggle(row.person.id, $any($event.target).checked)"
+                [attr.aria-label]="'Seleccionar a ' + row.name"
+              />
+            </td>
+          }
           <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
             {{ row.document || '—' }}
           </td>
           <td class="border-b border-divider px-3 py-4 font-medium">{{ row.name }}</td>
           <td class="border-b border-divider px-3 py-4">
             <div class="flex flex-col items-start gap-1">
-              <app-badge [color]="row.progress.status.color">{{
-                row.progress.status.label
-              }}</app-badge>
-              @if (row.progressText) {
-                <span class="text-xs text-ink-muted">{{ row.progressText }}</span>
+              @if (row.person.deshabilitada) {
+                <app-badge color="gray">Deshabilitada</app-badge>
+              } @else {
+                <app-badge [color]="row.progress.status.color">{{
+                  row.progress.status.label
+                }}</app-badge>
+                @if (row.progressText) {
+                  <span class="text-xs text-ink-muted">{{ row.progressText }}</span>
+                }
               }
             </div>
           </td>

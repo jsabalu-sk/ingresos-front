@@ -233,6 +233,8 @@ export interface EntryPerson {
   readonly id: Id;
   readonly persona: Person;
   readonly requisitos: readonly PersonRequirement[];
+  /** Deshabilitada por el Gestor: sigue en la lista, pero no ingresa ni cuenta para el avance. */
+  readonly deshabilitada: boolean;
 }
 
 /** Persona a registrar en la solicitud (POST /entry-customers). */
