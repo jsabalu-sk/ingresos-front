@@ -23,7 +23,9 @@ const adminOnly: Partial<Route> = {
   canActivate: [roleGuard(ROLES.ADMIN), accessGuard('settings')],
 };
 const inductionsAccess: Partial<Route> = { canActivate: [accessGuard('inductions')] };
-const superadminOnly: Partial<Route> = { canActivate: [roleGuard(ROLES.SUPERADMIN)] };
+const superadminOnly: Partial<Route> = {
+  canActivate: [roleGuard(ROLES.SUPERADMIN), accessGuard('platform')],
+};
 
 export const routes: Routes = [
   {

@@ -1,43 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { canAccess } from './access';
+import { AccessKey, canAccess } from './access';
 import { TRAY_PROFILE } from './profiles';
 
+const ONLY_RESPONSIBLE: readonly AccessKey[] = ['newRequest', 'settings', 'platform', 'gate'];
+
 describe('canAccess', () => {
-  it('oculta Nueva solicitud, Inducciones, Garita y Configuraciones al Proveedor', () => {
-    const provider = [TRAY_PROFILE.PROFILE_PROVIDER];
-    expect(canAccess(provider, 'newRequest')).toBe(false);
-    expect(canAccess(provider, 'inductions')).toBe(false);
-    expect(canAccess(provider, 'gate')).toBe(false);
-    expect(canAccess(provider, 'settings')).toBe(false);
-  });
-
-  it('a Salud ocupacional le oculta lo mismo que al Proveedor', () => {
-    const salud = [TRAY_PROFILE.PROFILE_SALUD];
-    expect(canAccess(salud, 'newRequest')).toBe(false);
-    expect(canAccess(salud, 'inductions')).toBe(false);
-    expect(canAccess(salud, 'gate')).toBe(false);
-    expect(canAccess(salud, 'settings')).toBe(false);
-    expect(
-      canAccess([TRAY_PROFILE.PROFILE_PROVIDER, TRAY_PROFILE.PROFILE_SALUD], 'newRequest'),
-    ).toBe(false);
-  });
-
-  it('las muestra si además tiene otra bandeja', () => {
-    expect(
-      canAccess([TRAY_PROFILE.PROFILE_PROVIDER, TRAY_PROFILE.PROFILE_RESPONSIBLE], 'newRequest'),
-    ).toBe(true);
-  });
-
-  it('Gestor y SMA no ven Garita, pero sí lo demás', () => {
-    for (const profile of [TRAY_PROFILE.PROFILE_GESTOR, TRAY_PROFILE.PROFILE_SMA]) {
-      expect(canAccess([profile], 'gate')).toBe(false);
-      expect(canAccess([profile], 'newRequest')).toBe(true);
-      expect(canAccess([profile], 'inductions')).toBe(true);
+  it('Nueva solicitud, Configuraciones, Empresas y Garita: solo el Responsable', () => {
+    for (const access of ONLY_RESPONSIBLE) {
+      expect(canAccess([TRAY_PROFILE.PROFILE_RESPONSIBLE], access)).toBe(true);
+      for (const profile of [
+        TRAY_PROFILE.PROFILE_PROVIDER,
+        TRAY_PROFILE.PROFILE_SALUD,
+        TRAY_PROFILE.PROFILE_GESTOR,
+        TRAY_PROFILE.PROFILE_SMA,
+      ]) {
+        expect(canAccess([profile], access)).toBe(false);
+      }
     }
   });
 
-  it('las muestra a otros perfiles y a usuarios sin bandeja', () => {
-    expect(canAccess([TRAY_PROFILE.PROFILE_RESPONSIBLE], 'gate')).toBe(true);
-    expect(canAccess([], 'settings')).toBe(true);
+  it('Inducciones: la ven Responsable, Gestor y SMA; no Proveedor ni Salud', () => {
+    expect(canAccess([TRAY_PROFILE.PROFILE_RESPONSIBLE], 'inductions')).toBe(true);
+    expect(canAccess([TRAY_PROFILE.PROFILE_GESTOR], 'inductions')).toBe(true);
+    expect(canAccess([TRAY_PROFILE.PROFILE_SMA], 'inductions')).toBe(true);
+    expect(canAccess([TRAY_PROFILE.PROFILE_PROVIDER], 'inductions')).toBe(false);
+    expect(canAccess([TRAY_PROFILE.PROFILE_SALUD], 'inductions')).toBe(false);
+  });
+
+  it('con varias bandejas basta con que una sea Responsable', () => {
+    expect(
+      canAccess([TRAY_PROFILE.PROFILE_GESTOR, TRAY_PROFILE.PROFILE_RESPONSIBLE], 'settings'),
+    ).toBe(true);
+    expect(
+      canAccess([TRAY_PROFILE.PROFILE_GESTOR, TRAY_PROFILE.PROFILE_SMA], 'newRequest'),
+    ).toBe(false);
+  });
+
+  it('un usuario sin bandejas ve todo', () => {
+    for (const access of [...ONLY_RESPONSIBLE, 'inductions'] as const) {
+      expect(canAccess([], access)).toBe(true);
+    }
   });
 });

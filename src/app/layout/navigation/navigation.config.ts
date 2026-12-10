@@ -41,6 +41,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     label: 'Plataforma',
     roles: [ROLES.SUPERADMIN],
+    access: 'platform',
     items: [{ label: 'Empresas', route: APP_PATHS.platformCompanies }],
   },
 ];

@@ -6,8 +6,8 @@ const REQUESTS_ONLY: readonly TrayProfile[] = [
   TRAY_PROFILE.PROFILE_SALUD,
 ];
 
-/** Garita: tampoco la ven los aprobadores Gestor y SMA. */
-const NO_GATE: readonly TrayProfile[] = [
+/** Todos menos el Responsable: lo que solo usa el Responsable (también la ocultan Gestor y SMA). */
+const ONLY_RESPONSIBLE: readonly TrayProfile[] = [
   ...REQUESTS_ONLY,
   TRAY_PROFILE.PROFILE_GESTOR,
   TRAY_PROFILE.PROFILE_SMA,
@@ -18,10 +18,12 @@ const NO_GATE: readonly TrayProfile[] = [
  * usuario están en la lista: un Proveedor o Salud que además es Responsable las sigue viendo.
  */
 export const HIDDEN_FOR = {
-  newRequest: REQUESTS_ONLY,
+  newRequest: ONLY_RESPONSIBLE,
   inductions: REQUESTS_ONLY,
-  gate: NO_GATE,
-  settings: REQUESTS_ONLY,
+  gate: ONLY_RESPONSIBLE,
+  settings: ONLY_RESPONSIBLE,
+  /** Plataforma → Empresas. */
+  platform: ONLY_RESPONSIBLE,
 } as const satisfies Readonly<Record<string, readonly TrayProfile[]>>;
 
 export type AccessKey = keyof typeof HIDDEN_FOR;
