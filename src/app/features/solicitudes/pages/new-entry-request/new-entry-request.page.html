@@ -8,43 +8,39 @@
 
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <fieldset class="flex flex-col gap-6" [disabled]="saving()">
+    <section class="panel flex flex-col gap-6 p-5 sm:p-7" aria-label="Datos de la solicitud">
     <!-- Tipo de ingreso -->
-    <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="tipo-title">
-      <h2 id="tipo-title" class="text-[17px] font-semibold text-ink">
-        Tipo de ingreso <span class="text-red-500">*</span>
-      </h2>
-      <div
-        class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-        role="radiogroup"
-        aria-labelledby="tipo-title"
+    <div class="grid gap-6 sm:grid-cols-3">
+      <app-form-field
+        label="Tipo de ingreso"
+        for="tipo"
+        required
+        [hint]="config()?.description"
+        [error]="fieldError('tipo')"
       >
-        @for (type of entryTypes(); track type.value) {
-          <label
-            class="flex cursor-pointer items-start gap-3 rounded-[10px] border border-divider bg-white p-4 transition-colors hover:border-option-border has-checked:border-primary has-checked:bg-surface-soft has-focus-visible:ring-2 has-focus-visible:ring-primary/30"
-          >
-            <input
-              type="radio"
-              class="mt-1 accent-primary"
-              formControlName="tipo"
-              [value]="type.value"
-            />
-            <span class="flex flex-col gap-0.5 leading-[1.45]">
-              <span class="text-sm font-semibold text-ink">{{ type.label }}</span>
-              <span class="text-xs text-ink-muted">{{ type.description }}</span>
-            </span>
-          </label>
-        }
-      </div>
-    </section>
+        <select
+          id="tipo"
+          class="field-control"
+          [class.is-invalid]="fieldError('tipo')"
+          formControlName="tipo"
+        >
+          <option value="" disabled>{{ entryTypes().length ? 'Seleccionar' : 'Cargando…' }}</option>
+          @for (type of entryTypes(); track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </app-form-field>
+    </div>
 
     <!-- Ubicación y vigencia -->
-    <section
-      class="panel flex flex-col gap-5 p-5 sm:p-7"
+    <div
+      class="flex flex-col gap-5 border-t border-divider pt-6"
       formGroupName="ubicacion"
+      role="group"
       aria-labelledby="ubicacion-title"
     >
       <div class="flex flex-col gap-1 leading-[1.45]">
-        <h2 id="ubicacion-title" class="text-[17px] font-semibold text-ink">
+        <h2 id="ubicacion-title" class="text-base font-semibold text-ink">
           Ubicación y vigencia
         </h2>
         <p class="text-xs text-ink-muted">
@@ -64,7 +60,7 @@
         </div>
       }
 
-      <div class="grid gap-6 sm:grid-cols-2">
+      <div class="grid gap-6 sm:grid-cols-3">
         <app-form-field
           label="Sociedad"
           for="sociedad"
@@ -107,6 +103,25 @@
         </app-form-field>
 
         <app-form-field
+          label="Responsable del ingreso"
+          for="responsable"
+          required
+          [error]="fieldError('ubicacion.responsable')"
+        >
+          <select
+            id="responsable"
+            class="field-control"
+            [class.is-invalid]="fieldError('ubicacion.responsable')"
+            formControlName="responsable"
+          >
+            <option value="" disabled>{{ loadingCatalogs() ? 'Cargando…' : 'Seleccionar' }}</option>
+            @for (person of responsibles(); track person.id) {
+              <option [value]="person.id">{{ person.nombre }} · {{ person.email }}</option>
+            }
+          </select>
+        </app-form-field>
+
+        <app-form-field
           label="Fecha de inicio"
           for="inicio"
           required
@@ -137,24 +152,6 @@
           />
         </app-form-field>
 
-        <app-form-field
-          label="Responsable del ingreso"
-          for="responsable"
-          required
-          [error]="fieldError('ubicacion.responsable')"
-        >
-          <select
-            id="responsable"
-            class="field-control"
-            [class.is-invalid]="fieldError('ubicacion.responsable')"
-            formControlName="responsable"
-          >
-            <option value="" disabled>{{ loadingCatalogs() ? 'Cargando…' : 'Seleccionar' }}</option>
-            @for (person of responsibles(); track person.id) {
-              <option [value]="person.id">{{ person.nombre }} · {{ person.email }}</option>
-            }
-          </select>
-        </app-form-field>
       </div>
 
       @if (submitted() && form.controls.ubicacion.invalid) {
@@ -162,22 +159,23 @@
           Revisa los campos obligatorios. La fecha de fin no puede ser anterior al inicio.
         </p>
       }
-    </section>
+    </div>
 
     <!-- Proveedor -->
     @if (rule('provider'); as providerRule) {
-      <section
-        class="panel flex flex-col gap-5 p-5 sm:p-7"
+      <div
+        class="flex flex-col gap-5 border-t border-divider pt-6"
         formGroupName="provider"
+        role="group"
         aria-labelledby="provider-title"
       >
         <div class="flex flex-col gap-1 leading-[1.45]">
-          <h2 id="provider-title" class="text-[17px] font-semibold text-ink">Proveedor</h2>
+          <h2 id="provider-title" class="text-base font-semibold text-ink">Proveedor</h2>
           <p class="text-xs text-ink-muted">
             {{ providerRule === 'required' ? 'Obligatorio' : 'Opcional' }}
           </p>
         </div>
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid gap-6 sm:grid-cols-3">
           <app-form-field label="Tipo de documento" for="provTipo">
             <select id="provTipo" class="field-control" formControlName="tipoDocumento">
               @for (doc of documentTypes; track doc.value) {
@@ -212,23 +210,24 @@
             />
           </app-form-field>
         </div>
-      </section>
+      </div>
     }
 
     <!-- Pedido u orden -->
     @if (rule('order'); as orderRule) {
-      <section
-        class="panel flex flex-col gap-5 p-5 sm:p-7"
+      <div
+        class="flex flex-col gap-5 border-t border-divider pt-6"
         formGroupName="order"
+        role="group"
         aria-labelledby="order-title"
       >
         <div class="flex flex-col gap-1 leading-[1.45]">
-          <h2 id="order-title" class="text-[17px] font-semibold text-ink">Pedido u orden</h2>
+          <h2 id="order-title" class="text-base font-semibold text-ink">Pedido u orden</h2>
           <p class="text-xs text-ink-muted">
             {{ orderRule === 'required' ? 'Obligatorio' : 'Opcional' }}
           </p>
         </div>
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid gap-6 sm:grid-cols-3">
           <app-form-field
             label="Número de pedido"
             for="ordNumero"
@@ -287,23 +286,24 @@
             />
           </app-form-field>
         </div>
-      </section>
+      </div>
     }
 
     <!-- Motivo -->
     @if (rule('motive'); as motiveRule) {
-      <section
-        class="panel flex flex-col gap-5 p-5 sm:p-7"
+      <div
+        class="flex flex-col gap-5 border-t border-divider pt-6"
         formGroupName="motive"
+        role="group"
         aria-labelledby="motive-title"
       >
         <div class="flex flex-col gap-1 leading-[1.45]">
-          <h2 id="motive-title" class="text-[17px] font-semibold text-ink">Motivo</h2>
+          <h2 id="motive-title" class="text-base font-semibold text-ink">Motivo</h2>
           <p class="text-xs text-ink-muted">
             {{ motiveRule === 'required' ? 'Obligatorio' : 'Opcional' }}
           </p>
         </div>
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid gap-6 sm:grid-cols-3">
           <app-form-field
             label="Motivo"
             for="motDescripcion"
@@ -338,8 +338,9 @@
             </app-form-field>
           }
         </div>
-      </section>
+      </div>
     }
+    </section>
 
     @if (serverError()) {
       <p class="form-error" role="alert">{{ serverError() }}</p>
