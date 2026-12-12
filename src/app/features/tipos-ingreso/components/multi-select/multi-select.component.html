@@ -1,0 +1,43 @@
+<div class="group relative">
+  <app-field-label [for]="inputId()">{{ label() }}</app-field-label>
+  <select
+    #select
+    class="field-control cursor-pointer appearance-none pr-10"
+    [id]="inputId()"
+    [disabled]="!available().length"
+    (change)="add(select)"
+  >
+    <option value="">{{ prompt() }}</option>
+    @for (option of available(); track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+  <span
+    class="pointer-events-none absolute top-1/2 right-3.5 flex -translate-y-1/2"
+    aria-hidden="true"
+  >
+    <app-icon name="chevron-down" />
+  </span>
+</div>
+@if (hint()) {
+  <p class="text-xs text-ink-muted">{{ hint() }}</p>
+}
+@if (selected().length) {
+  <ul class="flex flex-wrap gap-2" [attr.aria-label]="label() + ': elegidos'">
+    @for (option of selected(); track option.value) {
+      <li
+        class="flex max-w-full items-center gap-1.5 rounded-full bg-primary-soft py-1 pr-1.5 pl-3 text-xs font-medium text-primary"
+      >
+        <span class="min-w-0 break-words">{{ option.label }}</span>
+        <button
+          type="button"
+          class="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white"
+          [attr.aria-label]="'Quitar ' + option.label"
+          (click)="remove(option.value)"
+        >
+          ✕
+        </button>
+      </li>
+    }
+  </ul>
+}

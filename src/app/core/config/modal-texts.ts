@@ -205,6 +205,25 @@ export const MODAL_TEXTS = {
     success: 'Aprobador cambiado.',
     error: 'No se pudo cambiar el aprobador. Inténtalo de nuevo.',
   },
+  /** P-13 · crear o editar una regla por motivo y sede (el título de edición lo arma el modal). */
+  entryRule: {
+    title: 'Nueva regla',
+    description: 'Elige cuándo se aplica y qué cambia. Lo que no cambies queda como dice el tipo de ingreso.',
+    primary: 'Guardar regla',
+    secondary: 'Cancelar',
+    busy: 'Guardando…',
+    success: 'Regla guardada.',
+    error: 'No se pudo guardar la regla. Inténtalo de nuevo.',
+  },
+  deleteEntryRule: {
+    title: '¿Eliminar regla?',
+    description: 'Se volverá a pedir lo que dice el tipo de ingreso.',
+    primary: 'Eliminar regla',
+    secondary: 'Cerrar',
+    busy: 'Eliminando…',
+    success: 'Regla eliminada.',
+    error: 'No se pudo eliminar la regla. Inténtalo de nuevo.',
+  },
   /** P-13 · volver un tipo de ingreso a su configuración inicial. */
   resetEntryType: {
     title: '¿Restaurar valores iniciales?',

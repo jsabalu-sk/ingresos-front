@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { personRequirementLabel } from '@core/entry-types';
 import { Observable } from 'rxjs';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { FileOpenerService, StoredFile } from '@core/files';
@@ -21,7 +22,6 @@ import {
   PersonRequirement,
   isObservedDocument,
   needsFile,
-  personRequirementLabel,
   reviewsPersonRequirement,
   personRequirementStatus,
 } from '../../models/entry-request.model';

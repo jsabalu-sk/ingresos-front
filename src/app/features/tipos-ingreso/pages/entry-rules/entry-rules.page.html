@@ -1,0 +1,150 @@
+<div class="flex flex-col gap-2">
+  <app-breadcrumb [items]="breadcrumb()" />
+  <app-page-title
+    [title]="'Reglas · ' + (type()?.label ?? 'Tipo de ingreso')"
+    description="Define qué cambia según el motivo y la sede: documentos, requisitos de persona y aprobación."
+  >
+    @if (type()) {
+      <button appButton type="button" size="action" (click)="create()">Nueva regla</button>
+    }
+  </app-page-title>
+</div>
+
+@if (typeResource.error()) {
+  <section class="panel p-5 sm:p-6">
+    <app-empty-state align="start" tone="error" title="No pudimos cargar el tipo de ingreso">
+      <button appButton type="button" size="action" (click)="typeResource.reload()">
+        Reintentar
+      </button>
+    </app-empty-state>
+  </section>
+} @else if (notFound()) {
+  <section class="panel p-5 sm:p-6">
+    <app-empty-state align="start" title="Este tipo de ingreso no existe">
+      <a appButton size="action" [routerLink]="listPath">Ver tipos de ingreso</a>
+    </app-empty-state>
+  </section>
+} @else if (!type()) {
+  <section class="panel p-5 sm:p-6"><app-skeleton [rows]="4" /></section>
+} @else {
+  <p
+    class="rounded-md bg-surface-soft px-4 py-3 text-[13px] leading-[1.45] text-ink-muted"
+    role="note"
+  >
+    Maqueta: las reglas se guardan solo en este navegador y todavía no se aplican a las solicitudes.
+  </p>
+
+  @if (locationsResource.error()) {
+    <p class="form-error" role="alert">
+      No pudimos cargar las sedes.
+      <button type="button" class="font-semibold underline" (click)="locationsResource.reload()">
+        Reintentar
+      </button>
+    </p>
+  }
+
+  <section class="flex flex-col gap-4" aria-label="Reglas">
+    @if (rows().length) {
+      <ul class="grid gap-4 lg:grid-cols-2">
+        @for (row of rows(); track row.rule.id) {
+          <li class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="min-w-0 text-base font-semibold break-words text-ink">
+                {{ row.rule.name }}
+              </h2>
+              <div class="flex shrink-0 gap-2">
+                <button
+                  appButton
+                  type="button"
+                  variant="plain"
+                  size="sm"
+                  [attr.aria-label]="'Editar regla ' + row.rule.name"
+                  (click)="editing.set(row.rule)"
+                >
+                  Editar
+                </button>
+                <button
+                  appButton
+                  type="button"
+                  variant="plain"
+                  size="sm"
+                  [attr.aria-label]="'Eliminar regla ' + row.rule.name"
+                  (click)="deleting.set(row.rule)"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </div>
+            <dl class="grid gap-3 text-[13px] sm:grid-cols-2">
+              @if (usesMotives()) {
+                <div>
+                  <dt class="text-xs text-ink-muted">Motivos</dt>
+                  <dd class="text-ink">{{ row.summary.motives }}</dd>
+                </div>
+              }
+              <div>
+                <dt class="text-xs text-ink-muted">Sedes</dt>
+                <dd class="text-ink">{{ row.summary.locations }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="text-xs text-ink-muted">Qué cambia</dt>
+                <dd class="text-ink">
+                  <ul class="list-disc pl-4">
+                    @for (change of row.summary.changes; track change) {
+                      <li>{{ change }}</li>
+                    }
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="panel p-5 sm:p-6">
+        <app-empty-state
+          align="start"
+          title="Sin reglas"
+          message="Todas las solicitudes de este tipo piden lo mismo. Crea una regla para cambiarlo según el motivo o la sede."
+        />
+      </div>
+    }
+  </section>
+
+  <section class="panel flex flex-col gap-5 p-5 sm:p-7" aria-labelledby="preview-title">
+    <div class="flex flex-col gap-1">
+      <h2 id="preview-title" class="text-[17px] font-semibold text-ink">Probar las reglas</h2>
+      <p class="text-[13px] text-ink-muted">
+        Elige un motivo y una sede para ver qué se pediría. Si dos reglas cambian el mismo
+        requisito, gana la menos exigente.
+      </p>
+    </div>
+    <app-entry-rule-preview
+      [rules]="rules()"
+      [usesMotives]="usesMotives()"
+      [motives]="motiveOptions()"
+      [locations]="locationOptions()"
+      [documents]="documents()"
+    />
+  </section>
+}
+
+<app-entry-rule-modal
+  [(rule)]="editing"
+  [busy]="saving()"
+  [usesMotives]="usesMotives()"
+  [motives]="motiveOptions()"
+  [locations]="locationOptions()"
+  [documents]="documents()"
+  [tipo]="tipo()"
+  (saved)="save($event)"
+/>
+
+<app-modal
+  size="sm"
+  [texts]="deleteTexts()"
+  [open]="!!deleting()"
+  [busy]="saving()"
+  (openChange)="!$event && !saving() && deleting.set(null)"
+  (primary)="remove()"
+/>

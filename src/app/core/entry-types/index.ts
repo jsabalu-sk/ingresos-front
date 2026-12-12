@@ -7,3 +7,8 @@ export * from './api-entry-type.repository';
 export * from './document-config-mappers';
 export * from './reason-mappers';
 export * from './entry-type-catalog.service';
+export * from './person-requirements';
+export * from './entry-rule.model';
+export * from './entry-rule-evaluation';
+export * from './entry-rule.repository';
+export * from './local-entry-rule.repository';

@@ -1,0 +1,10 @@
+<a
+  class="flex items-center justify-between gap-3 rounded-md border border-divider bg-surface-soft px-4 py-3 text-sm hover:border-primary"
+  [routerLink]="path()"
+>
+  <span class="min-w-0 text-ink-muted">
+    Este tipo no tiene {{ missing() }}.
+    <span class="block font-semibold text-primary">Crear {{ missing() }} en Editar</span>
+  </span>
+  <app-icon name="arrow-right" />
+</a>

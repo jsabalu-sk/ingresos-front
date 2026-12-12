@@ -7,8 +7,8 @@
 />
 
 <p class="rounded-md bg-surface-soft px-4 py-3 text-[13px] leading-[1.45] text-ink-muted">
-  Los documentos y motivos se guardan para toda la empresa. El nombre, la descripción, las secciones y
-  quién completa se guardan solo en este navegador hasta que el sistema permita guardarlos.
+  Los documentos y motivos se guardan para toda la empresa. El nombre, la descripción, las secciones
+  y quién completa se guardan solo en este navegador hasta que el sistema permita guardarlos.
 </p>
 
 <section
@@ -35,7 +35,14 @@
               <h2 class="text-base font-semibold text-ink">{{ type.label }}</h2>
               <p class="text-[13px] text-ink-muted">{{ type.description || '—' }}</p>
             </div>
-            <a appButton variant="plain" size="sm" [routerLink]="editLink(type)">Editar</a>
+            <div class="flex shrink-0 gap-2">
+              @if (canEditRules()) {
+                <a appButton variant="plain" size="sm" [routerLink]="[...editLink(type), 'reglas']">
+                  Reglas
+                </a>
+              }
+              <a appButton variant="plain" size="sm" [routerLink]="editLink(type)">Editar</a>
+            </div>
           </div>
 
           <dl class="grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">

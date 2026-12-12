@@ -1,0 +1,37 @@
+<div class="grid gap-5 md:grid-cols-2">
+  @if (usesMotives() && motives().length) {
+    <app-select
+      label="Motivo"
+      placeholder="Seleccionar motivo"
+      [options]="motives()"
+      [(value)]="motive"
+    />
+  }
+  <app-select
+    label="Sede"
+    placeholder="Seleccionar sede"
+    [options]="locations()"
+    [(value)]="locationId"
+  />
+</div>
+
+@let result = outcome();
+<div class="flex flex-col gap-4 leading-[1.45]" aria-live="polite">
+  <ul class="flex flex-col divide-y divide-divider text-sm text-ink">
+    @for (item of result.requirements; track item.name) {
+      <li class="flex items-center justify-between gap-3 py-2">
+        <span>{{ item.name }}</span>
+        <app-badge class="shrink-0" [color]="item.view.color">{{ item.view.label }}</app-badge>
+      </li>
+    }
+    <li class="flex items-center justify-between gap-3 py-2 font-semibold">
+      <span>Aprobación</span>
+      <app-badge class="shrink-0" [color]="result.autoApprove ? 'success' : 'gray'">
+        {{ result.autoApprove ? 'Automática' : 'Por los aprobadores' }}
+      </app-badge>
+    </li>
+  </ul>
+  <p class="text-xs text-ink-muted">
+    {{ result.applied ? 'Reglas aplicadas: ' + result.applied : 'No se aplica ninguna regla.' }}
+  </p>
+</div>

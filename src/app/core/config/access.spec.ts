@@ -6,6 +6,7 @@ const ONLY_RESPONSIBLE: readonly AccessKey[] = [
   'newRequest',
   'settings',
   'entryAdmin',
+  'entryRules',
   'platform',
   'gate',
 ];

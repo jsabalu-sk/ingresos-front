@@ -354,11 +354,6 @@ export const STAGE_BY_PROFILE: Readonly<Record<string, string>> = {
   [TRAY_PROFILE.PROFILE_SALUD]: 'Salud Ocupacional',
 };
 
-/** Nombre legible de los requisitos de persona (`type_evaluation`). */
-export const PERSON_REQUIREMENT_LABELS: Readonly<Record<string, string>> = {
-  CAMO: 'Certificado de aptitud médica ocupacional (CAMO)',
-};
-
 /**
  * `category` de un documento (POST /entry-documents): decide a qué bandeja revisora llega y quién lo revisa.
  * SCTR y Seguro Vida Ley → GESTOR; Plan de trabajo, IPERC, Procedimiento y el resto → SMA.
@@ -422,10 +417,6 @@ export function reviewsDocuments(profile: string): boolean {
 /** Si el perfil revisa un documento de esa `category` (GESTOR → Gestor; SMA y el resto → SMA). */
 export function reviewsDocument(profile: string, category: string): boolean {
   return (CATEGORY_REVIEWER[category.toUpperCase()] ?? DEFAULT_DOCUMENT_REVIEWER) === profile;
-}
-
-export function personRequirementLabel(tipo: string): string {
-  return PERSON_REQUIREMENT_LABELS[tipo.toUpperCase()] ?? (tipo || 'Requisito');
 }
 
 /** Pantalla de resultado (Figma 12 · Enviada y 13 · Aprobada / Observada / Corregida / Rechazada / Vencida). */

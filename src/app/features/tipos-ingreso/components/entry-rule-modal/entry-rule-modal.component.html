@@ -1,0 +1,143 @@
+<app-modal
+  size="xl"
+  [texts]="texts()"
+  [open]="!!rule()"
+  [busy]="busy()"
+  (openChange)="$event ? null : close()"
+  (primary)="save()"
+>
+  <div class="flex flex-col gap-5 pt-2 leading-[1.45]">
+    <app-form-field label="Nombre de la regla" for="ruleName" required [error]="errors().name">
+      <input
+        id="ruleName"
+        class="field-control"
+        maxlength="80"
+        placeholder="Ej. Cajero sin SCTR"
+        autocomplete="off"
+        [class.is-invalid]="errors().name"
+        [value]="draft().name"
+        (input)="patch({ name: $any($event.target).value })"
+      />
+    </app-form-field>
+
+    <div class="grid items-start gap-5 lg:grid-cols-2">
+      <section
+        class="flex min-w-0 flex-col gap-4 rounded-[10px] border border-divider p-4"
+        aria-labelledby="rule-when"
+      >
+        <div>
+          <h3 id="rule-when" class="text-[15px] font-semibold text-ink">1. Cuándo se aplica</h3>
+          <p class="text-xs text-ink-muted">
+            {{
+              usesMotives()
+                ? 'Si eliges motivos y sedes, deben coincidir los dos.'
+                : 'Elige las sedes donde se aplica.'
+            }}
+          </p>
+        </div>
+        @if (usesMotives()) {
+          @if (!motives().length) {
+            <app-register-link [tipo]="tipo()" missing="motivos" />
+          }
+          @if (motiveOptions().length) {
+            <app-multi-select
+              inputId="ruleMotives"
+              label="Motivos"
+              placeholder="Cualquier motivo"
+              [options]="motiveOptions()"
+              [value]="draft().motives"
+              (valueChange)="patch({ motives: $event })"
+            />
+          }
+        }
+        <app-multi-select
+          inputId="ruleLocations"
+          label="Sedes"
+          placeholder="Cualquier sede"
+          emptyText="No hay sedes disponibles"
+          [options]="locationOptions()"
+          [value]="draft().locationIds"
+          (valueChange)="patch({ locationIds: $event })"
+        />
+        @if (errors().condition) {
+          <p class="form-error" role="alert">{{ errors().condition }}</p>
+        }
+      </section>
+
+      <section
+        class="flex min-w-0 flex-col gap-4 rounded-[10px] border border-divider p-4"
+        aria-labelledby="rule-then"
+      >
+        <div>
+          <h3 id="rule-then" class="text-[15px] font-semibold text-ink">2. Qué cambia</h3>
+          <p class="text-xs text-ink-muted">"Sin cambio" deja lo que dice el tipo de ingreso.</p>
+        </div>
+
+        <div>
+          <p class="text-[13px] font-semibold text-ink">Documentos de la solicitud</p>
+          @if (!documents().length) {
+            <app-register-link class="mt-2" [tipo]="tipo()" missing="documentos" />
+          }
+          <ul class="max-h-60 divide-y divide-divider overflow-y-auto">
+            @for (document of documentOptions(); track document.value) {
+              <li class="flex items-center justify-between gap-3 py-2 text-sm text-ink">
+                <span class="min-w-0 break-words">{{ document.label }}</span>
+                <app-select
+                  class="w-36 shrink-0"
+                  size="sm"
+                  [ariaLabel]="document.label"
+                  [options]="documentEffects"
+                  [value]="effectOf('documents', document.value)"
+                  (valueChange)="setEffect('documents', document.value, $event)"
+                />
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[13px] font-semibold text-ink">Requisitos de cada persona</p>
+          <ul class="divide-y divide-divider">
+            @for (requirement of personRequirements; track requirement.value) {
+              <li class="flex items-center justify-between gap-3 py-2 text-sm text-ink">
+                <span class="min-w-0 break-words">{{ requirement.label }}</span>
+                <app-select
+                  class="w-36 shrink-0"
+                  size="sm"
+                  [ariaLabel]="requirement.label"
+                  [options]="personEffects"
+                  [value]="effectOf('personRequirements', requirement.value)"
+                  (valueChange)="setEffect('personRequirements', requirement.value, $event)"
+                />
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-1 rounded-md bg-surface-soft p-3">
+          <label class="flex items-start gap-2 text-sm font-semibold text-ink">
+            <input
+              type="checkbox"
+              class="mt-0.5 size-4 shrink-0 accent-primary"
+              [checked]="draft().autoApprove"
+              (change)="patch({ autoApprove: $any($event.target).checked })"
+            />
+            <span>
+              Aprobar automáticamente
+              <span class="block text-xs font-normal text-ink-muted">
+                Al enviarla con todo lo que se pide, queda aprobada sin pasar por los aprobadores.
+                Requiere elegir una sede.
+              </span>
+            </span>
+          </label>
+          @if (errors().autoApprove) {
+            <p class="form-error" role="alert">{{ errors().autoApprove }}</p>
+          }
+        </div>
+        @if (errors().effect) {
+          <p class="form-error" role="alert">{{ errors().effect }}</p>
+        }
+      </section>
+    </div>
+  </div>
+</app-modal>

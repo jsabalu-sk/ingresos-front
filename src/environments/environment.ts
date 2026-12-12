@@ -6,8 +6,8 @@ export const environment: AppConfig = {
   appName: 'ingresa',
   apiUrl: '/api',
   useMock: false,
-  // Sin servicio en el backend (pendiente 59): quitar cuando exista.
-  unavailable: ['entryAdmin'],
+  // Sin servicio en el backend (pendientes 59 y 60): quitar cada una cuando exista.
+  unavailable: ['entryAdmin', 'entryRules'],
   // Roles y permisos aún no definidos: todo visible.
   enforceRoles: false,
   tenantHeader: 'X-Tenant-Id',

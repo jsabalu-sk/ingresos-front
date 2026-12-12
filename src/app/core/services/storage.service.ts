@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import type { EntryRule } from '@core/entry-types/entry-rule.model';
 import type { EntryTypeConfig } from '@core/entry-types/entry-type.model';
 import { Company, StoredSession, Tenant } from '@core/models';
 
@@ -9,6 +10,8 @@ export interface StorageSchema {
   selectedCompany: Company;
   /** Tipos de ingreso editados, por id de empresa (sin servicio en el backend). */
   entryTypes: Readonly<Record<string, readonly EntryTypeConfig[]>>;
+  /** Reglas por id de empresa y `type_entry` (sin servicio en el backend). */
+  entryRules: Readonly<Record<string, Readonly<Record<string, readonly EntryRule[]>>>>;
 }
 
 export type StorageKey = keyof StorageSchema;

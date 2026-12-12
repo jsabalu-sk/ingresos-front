@@ -26,7 +26,7 @@ export class ModalComponent {
   readonly texts = input<ModalTexts>();
   /** Título sin catálogo (prioridad sobre `texts.title`). */
   readonly title = input('');
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
   /** Botón principal cargando; además bloquea cerrar. */
   readonly busy = input(false, { transform: booleanAttribute });
   readonly primaryDisabled = input(false, { transform: booleanAttribute });
@@ -42,7 +42,7 @@ export class ModalComponent {
   protected readonly showPrimary = computed(() => !!this.texts()?.primary && !this.hidePrimary());
 
   protected sizeClass() {
-    return { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl' }[this.size()];
+    return { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-6xl' }[this.size()];
   }
 
   close(): void {
