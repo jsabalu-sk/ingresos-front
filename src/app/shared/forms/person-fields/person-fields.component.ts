@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { PERSON_DOCUMENT_TYPES, Person, documentRule } from '@core/people';
-import { FormFieldComponent } from '@shared/ui';
+import { FormFieldComponent, SelectComponent } from '@shared/ui';
 import { controlError } from '../form-errors';
 import { PersonForm } from './person-form';
 
 /** Campos de una persona (documento, nombres y apellidos) sobre un formulario de `personFormGroup`. */
 @Component({
   selector: 'app-person-fields',
-  imports: [ReactiveFormsModule, FormFieldComponent],
+  imports: [ReactiveFormsModule, FormFieldComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './person-fields.component.html',
 })

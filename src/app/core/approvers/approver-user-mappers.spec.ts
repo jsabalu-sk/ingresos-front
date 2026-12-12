@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toApproverUserOptions } from './approver-mappers';
+import { toApproverUserOptions } from './approver-user-mappers';
 
 describe('toApproverUserOptions', () => {
   const user = { usuario_id: 'u-1', usuario_nombre: 'gestor1', usuario_email: 'g@x.com' };

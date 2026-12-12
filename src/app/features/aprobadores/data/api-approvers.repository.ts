@@ -2,16 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
 import { Id, PagedResult } from '@core/models';
-import {
-  ApproverAssignment,
-  ApproverQuery,
-  ApproverUserOption,
-  NewApproverAssignment,
-} from '../models/approver.model';
+import { ApproverAssignment, ApproverQuery, NewApproverAssignment } from '../models/approver.model';
 import {
   CreateAssociationLocationDto,
   toApproverPage,
-  toApproverUserOptions,
   toCreateAssociationLocationDto,
 } from './approver-mappers';
 import { ApproversRepository } from './approvers.repository';
@@ -48,12 +42,5 @@ export class ApiApproversRepository implements ApproversRepository {
     return this.api
       .delete<unknown>(`${RESOURCE}/${encodeURIComponent(String(id))}`)
       .pipe(map(() => undefined));
-  }
-
-  // GET /mantainer/list-approvers: solo usuarios con rol aprobador.
-  users(): Observable<readonly ApproverUserOption[]> {
-    return this.api
-      .get<unknown>('mantainer/list-approvers')
-      .pipe(map((body) => toApproverUserOptions(body)));
   }
 }

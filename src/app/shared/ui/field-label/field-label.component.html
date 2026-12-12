@@ -1,0 +1,6 @@
+<label [attr.for]="for()" [class]="classes()">
+  <ng-content />
+  @if (required()) {
+    <span class="text-red-500">*</span>
+  }
+</label>

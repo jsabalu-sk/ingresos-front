@@ -5,6 +5,7 @@ import {
   CreatedEntryRequest,
   EntryDocument,
   EntryHistoryEvent,
+  EntryListQuery,
   EntryMotive,
   EntryOrder,
   EntryPerson,
@@ -12,7 +13,6 @@ import {
   EntryRequestDetail,
   EntryStage,
   EntryTray,
-  EntryTrayQuery,
   NewEntryDocument,
   NewEntryPerson,
   NewEntryRequest,
@@ -82,12 +82,16 @@ export function toEntryTray(dto: unknown): EntryTray {
 }
 
 /** Convierte { trays, pagination: { page, limit, total } } a PagedResult. */
-export function toEntryTrayPage(body: unknown, query: EntryTrayQuery): PagedResult<EntryTray> {
+export function toEntryTrayPage(
+  body: unknown,
+  query: EntryListQuery,
+  toRow: (dto: unknown) => EntryTray = toEntryTray,
+): PagedResult<EntryTray> {
   const data = asJson(body);
   const pagination = asJson(data['pagination']);
   const trays = Array.isArray(data['trays']) ? data['trays'] : [];
   return {
-    items: trays.map(toEntryTray),
+    items: trays.map(toRow),
     total: Number(pagination['total'] ?? trays.length),
     page: Number(pagination['page'] ?? query.page),
     pageSize: Number(pagination['limit'] ?? query.limit),

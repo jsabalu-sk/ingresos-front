@@ -11,6 +11,7 @@ export const APP_PATHS = {
   inductionCollaborators: '/inducciones/colaboradores',
   requestNew: '/solicitudes/nueva',
   requestInbox: '/solicitudes/bandeja',
+  requestAdmin: '/solicitudes/administracion',
   accessGate: '/control-acceso/garita',
   settingsCompanies: '/configuracion/sociedades-sedes',
   settingsApprovers: '/configuracion/aprobadores',

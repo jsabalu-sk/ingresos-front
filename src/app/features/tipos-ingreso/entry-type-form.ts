@@ -3,7 +3,7 @@ import {
   EntrySection,
   EntryTypeConfig,
   SectionRule,
-  requirementKey,
+  requirementNameKey,
 } from '@core/entry-types';
 import { TrayProfile } from '@core/config/profiles';
 
@@ -16,13 +16,12 @@ export const SECTION_CHOICES: readonly { value: SectionChoice; label: string }[]
   { value: 'required', label: 'Obligatoria' },
 ];
 
-/** Requisito tal como está en el formulario; `locked` = ya existía (su clave no se cambia). */
+/** Requisito tal como está en el formulario; `locked` = ya guardado en el backend (no se edita ni se quita). */
 export interface RequirementFormValue {
-  readonly key: string;
-  readonly label: string;
+  /** Nombre del documento (`type_document`). */
+  readonly name: string;
   readonly category: string;
   readonly required: boolean;
-  readonly templateUrl: string;
   readonly locked: boolean;
 }
 
@@ -35,15 +34,11 @@ export interface EntryTypeFormValue {
   readonly requirements: readonly RequirementFormValue[];
 }
 
-/** Clave final del requisito: la escrita o, si está vacía, la que sale del nombre. */
-export function finalKey(requirement: Pick<RequirementFormValue, 'key' | 'label'>): string {
-  return requirement.key.trim().toUpperCase() || requirementKey(requirement.label);
-}
-
-/** Claves repetidas entre los requisitos (dos documentos no pueden compartir `type_document`). */
-export function duplicateKeys(requirements: readonly RequirementFormValue[]): readonly string[] {
-  const keys = requirements.map(finalKey).filter(Boolean);
-  return [...new Set(keys.filter((k, i) => keys.indexOf(k) !== i))];
+/** Nombres repetidos entre los requisitos (sin distinguir mayúsculas ni espacios de más). */
+export function duplicateNames(requirements: readonly RequirementFormValue[]): readonly string[] {
+  const names = requirements.map((r) => r.name.trim()).filter(Boolean);
+  const keys = names.map(requirementNameKey);
+  return [...new Set(names.filter((_, i) => keys.indexOf(keys[i]) !== i))];
 }
 
 /** Valores iniciales del formulario a partir del tipo guardado. */
@@ -59,33 +54,24 @@ export function toEntryTypeFormValue(type: EntryTypeConfig): EntryTypeFormValue 
     },
     motives: type.motives ?? [],
     requirements: type.requirements.map((r) => ({
-      key: r.key,
-      label: r.label,
+      name: r.name,
       category: r.category,
       required: r.required,
-      templateUrl: r.templateUrl ?? '',
       locked: true,
     })),
   };
 }
 
-/** Tipo a guardar: sin secciones ocultas, motivos limpios y sin repetir, claves calculadas. */
+/** Tipo a guardar: sin secciones ocultas, motivos y nombres de documentos limpios. */
 export function toEntryTypeConfig(value: string, form: EntryTypeFormValue): EntryTypeConfig {
   const sections: Partial<Record<EntrySection, SectionRule>> = {};
   for (const [section, choice] of Object.entries(form.sections) as [EntrySection, SectionChoice][]) {
     if (choice !== 'hidden') sections[section] = choice;
   }
   const motives = [...new Set(form.motives.map((m) => m.trim()).filter(Boolean))];
-  const requirements = form.requirements.map((r): EntryRequirement => {
-    const templateUrl = r.templateUrl.trim();
-    return {
-      key: finalKey(r),
-      label: r.label.trim(),
-      category: r.category,
-      required: r.required,
-      ...(templateUrl && { templateUrl }),
-    };
-  });
+  const requirements = form.requirements.map(
+    (r): EntryRequirement => ({ name: r.name.trim(), category: r.category, required: r.required }),
+  );
   return {
     value,
     label: form.label.trim(),

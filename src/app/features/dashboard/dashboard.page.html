@@ -1,15 +1,28 @@
 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
   <div class="flex flex-col gap-1 leading-[1.4]">
     <h1 class="text-2xl font-semibold text-ink">Hola, {{ auth.user()?.nombre }}</h1>
-    <p class="text-sm text-ink-muted">
-      {{ tenants.current()?.nombre }} · Perfil {{ activeProfile.label() }}
-    </p>
+    <!-- Perfil con el que se piden los indicadores y las últimas solicitudes -->
+    <app-select
+      class="mt-3 w-full sm:w-64"
+      label="Perfil"
+      [options]="activeProfile.options()"
+      [value]="activeProfile.profile()"
+      (valueChange)="activeProfile.setValue($event)"
+    />
   </div>
   <div class="flex flex-wrap gap-3">
     @if (isResponsible()) {
       <a appButton size="action" [routerLink]="paths.requestNew">Nueva solicitud</a>
     }
-    <a appButton variant="plain" size="action" [routerLink]="paths.requestInbox">Ir a la bandeja</a>
+    <a
+      appButton
+      variant="plain"
+      size="action"
+      [routerLink]="paths.requestInbox"
+      [queryParams]="{ perfil: activeProfile.profile() }"
+    >
+      Ir a la bandeja
+    </a>
   </div>
 </div>
 

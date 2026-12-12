@@ -22,17 +22,13 @@
         required
         [error]="fieldError('organizationId')"
       >
-        <select
-          id="locSociedad"
-          class="field-control"
-          [class.is-invalid]="fieldError('organizationId')"
+        <app-select
+          inputId="locSociedad"
+          placeholder="Seleccionar sociedad"
+          [options]="organizationOptions()"
+          [invalid]="!!fieldError('organizationId')"
           formControlName="organizationId"
-        >
-          <option value="" disabled>Seleccionar sociedad</option>
-          @for (org of organizations(); track org.id) {
-            <option [value]="org.id">{{ org.nombre }}</option>
-          }
-        </select>
+        />
       </app-form-field>
     }
 

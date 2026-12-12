@@ -7,12 +7,12 @@ import { APP_PATHS } from '@core/config/app-paths';
 import { DEFAULT_TRAY_PROFILE } from '@core/config/profiles';
 import { entryStatusView } from '@core/entries';
 import { FormatService } from '@core/format/format.service';
-import { TenantService } from '@core/tenant/tenant.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
   BadgeComponent,
   ButtonComponent,
   EmptyStateComponent,
+  SelectComponent,
   SkeletonComponent,
 } from '@shared/ui';
 import { DashboardRepository } from './data/dashboard.repository';
@@ -24,7 +24,14 @@ const LATEST_COUNT = 5;
 /** P-01 · Inicio: indicadores y últimas solicitudes del perfil de bandeja activo. */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, BadgeComponent, ButtonComponent, EmptyStateComponent, SkeletonComponent],
+  imports: [
+    RouterLink,
+    BadgeComponent,
+    ButtonComponent,
+    EmptyStateComponent,
+    SelectComponent,
+    SkeletonComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
   templateUrl: './dashboard.page.html',
@@ -33,7 +40,6 @@ export class DashboardPage {
   private readonly repository = inject(DashboardRepository);
   private readonly format = inject(FormatService);
   protected readonly auth = inject(AuthService);
-  protected readonly tenants = inject(TenantService);
   protected readonly activeProfile = inject(ActiveProfileService);
 
   protected readonly paths = APP_PATHS;

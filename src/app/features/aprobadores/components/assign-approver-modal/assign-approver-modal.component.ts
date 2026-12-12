@@ -11,21 +11,21 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApproverUserOption } from '@core/approvers';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { APPROVER_PROFILES, ApproverProfile } from '@core/config/profiles';
 import { Location, Organization } from '@core/locations';
 import { ApiError } from '@core/models';
 import { controlError } from '@shared/forms/form-errors';
-import { FormFieldComponent, ModalComponent } from '@shared/ui';
+import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
 import { ApproversRepository } from '../../data/approvers.repository';
-import { ApproverUserOption } from '../../models/approver.model';
 
 type AssignField = 'usuarioId' | 'organizationId' | 'locationId' | 'profile';
 
 /** Modal "Asociar usuario": usuario + sociedad → sede + perfil (POST mantainer/association-location). */
 @Component({
   selector: 'app-assign-approver-modal',
-  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent],
+  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assign-approver-modal.component.html',
 })
@@ -55,6 +55,27 @@ export class AssignApproverModalComponent {
   /** Sedes de la sociedad elegida. */
   protected readonly organizationLocations = computed(() =>
     this.locations().filter((l) => l.organizationId === this.organizationId()),
+  );
+  protected readonly userOptions = computed(() =>
+    toSelectOptions(
+      this.users(),
+      (u) => u.id,
+      (u) => `${u.nombre} · ${u.email}`,
+    ),
+  );
+  protected readonly organizationOptions = computed(() =>
+    toSelectOptions(
+      this.organizations(),
+      (o) => o.id,
+      (o) => o.nombre,
+    ),
+  );
+  protected readonly locationOptions = computed(() =>
+    toSelectOptions(
+      this.organizationLocations(),
+      (l) => l.id,
+      (l) => l.nombre,
+    ),
   );
 
   protected readonly submitted = signal(false);

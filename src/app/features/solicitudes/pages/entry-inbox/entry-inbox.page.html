@@ -11,18 +11,14 @@
 </div>
 
 <!-- Perfil de bandeja (solo los del usuario según /auth/me): selector en móvil, pestañas desde sm -->
-<label class="panel flex flex-col gap-2 p-5 sm:hidden">
-  <span class="form-label">Perfil</span>
-  <select
-    class="field-control"
+<div class="panel p-5 sm:hidden">
+  <app-select
+    label="Perfil"
+    [options]="profiles()"
     [value]="query().profile"
-    (change)="selectProfileValue($any($event.target).value)"
-  >
-    @for (profile of profiles(); track profile.value) {
-      <option [value]="profile.value">{{ profile.label }}</option>
-    }
-  </select>
-</label>
+    (valueChange)="selectProfileValue($event)"
+  />
+</div>
 
 <app-tabs
   class="hidden! sm:flex!"
@@ -32,39 +28,12 @@
   (valueChange)="selectProfileValue($event)"
 />
 
-<!-- Filtros -->
-<form
-  class="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:p-6"
-  [formGroup]="filters"
-  (ngSubmit)="applyFilters()"
->
-  <label class="flex flex-1 flex-col gap-2">
-    <span class="form-label">Nº de pedido</span>
-    <input
-      class="field-control"
-      formControlName="pedido"
-      placeholder="Ej. OC-2026-0148"
-      autocomplete="off"
-    />
-  </label>
-  <label class="flex flex-1 flex-col gap-2">
-    <span class="form-label">Documento del proveedor</span>
-    <input
-      class="field-control"
-      formControlName="documento"
-      placeholder="Ej. 20512345678"
-      inputmode="numeric"
-      autocomplete="off"
-      (input)="onlyDigits($event)"
-    />
-  </label>
-  <div class="flex gap-3">
-    <button appButton type="submit" size="action">Filtrar</button>
-    <button appButton type="button" variant="plain" size="action" (click)="clearFilters()">
-      Limpiar
-    </button>
-  </div>
-</form>
+<app-entry-filters
+  [orderNumber]="query().orderNumber ?? ''"
+  [providerDocument]="query().providerDocument ?? ''"
+  (applied)="list.filter($event)"
+  (cleared)="list.clear()"
+/>
 
 <!-- Tabla -->
 <section
@@ -84,13 +53,13 @@
   } @else if (trays.isLoading()) {
     <app-skeleton [rows]="5" text="Cargando solicitudes…" />
   } @else if (rows().length === 0) {
-    @if (hasFilters()) {
+    @if (list.hasFilters()) {
       <app-empty-state
         align="start"
         title="No encontramos solicitudes"
         message="Prueba con otro pedido o documento del proveedor."
       >
-        <button appButton type="button" size="action" (click)="clearFilters()">
+        <button appButton type="button" size="action" (click)="list.clear()">
           Limpiar filtros
         </button>
       </app-empty-state>
@@ -106,72 +75,7 @@
       </app-empty-state>
     }
   } @else {
-    <!-- Móvil: una tarjeta por solicitud -->
-    <ul class="flex flex-col gap-4 sm:hidden">
-      @for (tray of rows(); track tray.id) {
-        @let status = statusView(tray.estado);
-        <li
-          class="flex flex-col items-start gap-3 rounded-[10px] border border-divider p-5 leading-[1.45]"
-        >
-          <p class="text-[15px] font-semibold text-ink">{{ tray.numero }}</p>
-          <div class="flex flex-col text-[13px] text-ink">
-            <span>{{ tray.tipo || '—' }} · {{ tray.sede ?? '—' }}</span>
-            <span>{{ tray.proveedor ?? '—' }}</span>
-            <span>Responsable: {{ tray.responsable ?? '—' }}</span>
-            <span class="text-ink-muted">{{ date(tray.inicio) }} – {{ date(tray.fin) }}</span>
-          </div>
-          <app-badge [color]="status.color">{{ status.label }}</app-badge>
-          <a appButton variant="plain" size="action" [routerLink]="['/solicitudes', tray.id]"
-            >Ver detalle</a
-          >
-        </li>
-      }
-    </ul>
-
-    <div class="hidden overflow-x-auto sm:block">
-      <table class="w-full min-w-[980px] border-separate border-spacing-0 text-left leading-[1.45]">
-        <thead class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">
-          <tr>
-            <th class="rounded-l-md bg-table-head p-3 font-semibold">Nº solicitud</th>
-            <th class="bg-table-head p-3 font-semibold">Tipo</th>
-            <th class="bg-table-head p-3 font-semibold">Sede</th>
-            <th class="bg-table-head p-3 font-semibold">Proveedor</th>
-            <th class="bg-table-head p-3 font-semibold">Responsable</th>
-            <th class="bg-table-head p-3 font-semibold">Vigencia</th>
-            <th class="bg-table-head p-3 font-semibold">Estado</th>
-            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acción</th>
-          </tr>
-        </thead>
-        <tbody class="text-[13px] text-ink">
-          @for (tray of rows(); track tray.id) {
-            <tr>
-              <td class="border-b border-divider px-3 py-4 font-semibold whitespace-nowrap">
-                {{ tray.numero }}
-              </td>
-              <td class="border-b border-divider px-3 py-4">{{ tray.tipo || '—' }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ tray.sede ?? '—' }}</td>
-              <td class="border-b border-divider px-3 py-4 max-w-48">
-                {{ tray.proveedor ?? '—' }}
-              </td>
-              <td class="border-b border-divider px-3 py-4">{{ tray.responsable ?? '—' }}</td>
-              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
-                <span class="block">{{ date(tray.inicio) }}</span>
-                <span class="block text-ink-muted">{{ date(tray.fin) }}</span>
-              </td>
-              <td class="border-b border-divider px-3 py-4">
-                @let status = statusView(tray.estado);
-                <app-badge [color]="status.color">{{ status.label }}</app-badge>
-              </td>
-              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
-                <a class="font-semibold text-primary" [routerLink]="['/solicitudes', tray.id]"
-                  >Ver detalle</a
-                >
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-entry-list [rows]="rows()" />
 
     <app-paginator
       class="px-0! pb-0!"
@@ -180,8 +84,8 @@
       [pageSize]="query().limit"
       [total]="total()"
       [pageSizeOptions]="pageSizes"
-      (pageChange)="changePage($event)"
-      (pageSizeChange)="changePageSize($event)"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.changePageSize($event)"
     />
   }
 </section>

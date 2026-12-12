@@ -28,10 +28,17 @@ export class ActiveProfileService {
     return chosen && available.includes(chosen) ? chosen : available[0];
   });
   readonly label = computed(() => trayProfileLabel(this.profile()));
+  /** Perfiles del usuario con su nombre, para selectores (Inicio, Bandeja). */
+  readonly options = computed(() => TRAY_PROFILES.filter((p) => this.available().includes(p.value)));
 
   /** Indica si el usuario puede ver esa bandeja. */
   allows(profile: TrayProfile): boolean {
     return this.available().includes(profile);
+  }
+
+  /** Cambia el perfil desde un `<select>` (ignora valores desconocidos). */
+  setValue(value: string): void {
+    if (isTrayProfile(value)) this.set(value);
   }
 
   set(profile: TrayProfile): void {

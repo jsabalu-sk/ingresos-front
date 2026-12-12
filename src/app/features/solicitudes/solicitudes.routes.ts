@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
-import { accessGuard } from '@core/auth/auth.guards';
+import { ApiApproverUserRepository, ApproverUserRepository } from '@core/approvers';
+import { accessGuard, roleGuard } from '@core/auth/auth.guards';
 import { DATA_SOURCES } from '@core/config/data-sources';
+import { ROLES } from '@core/config/roles';
 import { provideRepository } from '@core/data';
+import { ApiEntryAdminRepository } from './data/api-entry-admin.repository';
+import { EntryAdminRepository } from './data/entry-admin.repository';
+import { MockEntryAdminRepository } from './data/mock-entry-admin.repository';
 import { ApiEntryHistoryRepository } from './data/api-entry-history.repository';
 import { EntryHistoryRepository } from './data/entry-history.repository';
 import { MockEntryHistoryRepository } from './data/mock-entry-history.repository';
@@ -10,7 +15,7 @@ import { EntryReviewRepository } from './data/entry-review.repository';
 import { ApiEntryCatalogRepository } from './data/api-entry-catalog.repository';
 import { ApiEntryRequestRepository } from './data/api-entry-request.repository';
 import { EntryCatalogRepository } from './data/entry-catalog.repository';
-import { ConfiguredEntryRequirementRepository } from './data/configured-entry-requirement.repository';
+import { ApiEntryRequirementRepository } from './data/api-entry-requirement.repository';
 import { EntryRequirementRepository } from './data/entry-requirement.repository';
 import { EntryRequestRepository } from './data/entry-request.repository';
 
@@ -20,14 +25,20 @@ export const SOLICITUDES_ROUTES: Routes = [
     providers: [
       { provide: EntryCatalogRepository, useClass: ApiEntryCatalogRepository },
       { provide: EntryRequestRepository, useClass: ApiEntryRequestRepository },
-      // Requisitos de la configuración de tipos de ingreso (sin servicio en el backend aún).
-      { provide: EntryRequirementRepository, useClass: ConfiguredEntryRequirementRepository },
+      { provide: EntryRequirementRepository, useClass: ApiEntryRequirementRepository },
       // Sin servicio de historial aún: simulado en desarrollo (mockOverrides.entryHistory).
       provideRepository(EntryHistoryRepository, {
         source: DATA_SOURCES.ENTRY_HISTORY,
         api: ApiEntryHistoryRepository,
         mock: MockEntryHistoryRepository,
       }),
+      // Sin servicio de administración aún: simulado en desarrollo (mockOverrides.entryAdmin).
+      provideRepository(EntryAdminRepository, {
+        source: DATA_SOURCES.ENTRY_ADMIN,
+        api: ApiEntryAdminRepository,
+        mock: MockEntryAdminRepository,
+      }),
+      { provide: ApproverUserRepository, useClass: ApiApproverUserRepository },
       // Envío (real) y decisión por etapa (ruta provisional): el estado siempre sale del backend.
       { provide: EntryReviewRepository, useClass: ApiEntryReviewRepository },
     ],
@@ -46,6 +57,29 @@ export const SOLICITUDES_ROUTES: Routes = [
           import('./pages/new-entry-request/new-entry-request.page').then(
             (m) => m.NewEntryRequestPage,
           ),
+      },
+      // Antes de ':id' para que no la capture. Aquí :id es el entry_request_id (no hay perfil de bandeja).
+      {
+        path: 'administracion',
+        canActivate: [roleGuard(ROLES.ADMIN, ROLES.ENTRY_ADMIN), accessGuard('entryAdmin')],
+        children: [
+          {
+            path: '',
+            title: 'Todas las solicitudes · ingresa',
+            loadComponent: () =>
+              import('./pages/entry-admin-list/entry-admin-list.page').then(
+                (m) => m.EntryAdminListPage,
+              ),
+          },
+          {
+            path: ':id',
+            title: 'Administrar solicitud · ingresa',
+            loadComponent: () =>
+              import('./pages/entry-admin-detail/entry-admin-detail.page').then(
+                (m) => m.EntryAdminDetailPage,
+              ),
+          },
+        ],
       },
       // :id es el entry_tray_id de la bandeja (cada perfil tiene el suyo). Vista única: las pestañas son rutas
       // hijas que se muestran debajo de la cabecera, para poder compartir el enlace directo (p. ej. /etapas).

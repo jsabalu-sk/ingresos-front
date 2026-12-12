@@ -4,12 +4,14 @@ import { StorageService } from '@core/services/storage.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { DEFAULT_ENTRY_TYPES } from './default-entry-types';
 import { EntryTypeConfig } from './entry-type.model';
-import { EntryTypeRepository } from './entry-type.repository';
 import { mergeEntryTypes } from './entry-type-rules';
 
-/** Sin servicio en el backend: la configuración se guarda en este navegador, por empresa. */
+/**
+ * Lo que el backend no guarda del tipo de ingreso, en este navegador y por empresa: nombre, descripción, secciones,
+ * quién completa, y nombre y plantilla de cada documento. Lo usa `ApiEntryTypeRepository`.
+ */
 @Injectable()
-export class LocalEntryTypeRepository implements EntryTypeRepository {
+export class LocalEntryTypeRepository {
   private readonly storage = inject(StorageService);
   private readonly tenants = inject(TenantService);
 

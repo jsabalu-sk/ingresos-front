@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ApproverUserRepository } from '@core/approvers';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
 import {
   APPROVER_PROFILES,
@@ -18,6 +19,7 @@ import {
   ModalComponent,
   PageTitleComponent,
   PaginatorComponent,
+  SelectComponent,
   SkeletonComponent,
 } from '@shared/ui';
 import { AssignApproverModalComponent } from '../../components/assign-approver-modal/assign-approver-modal.component';
@@ -53,6 +55,7 @@ interface ApproverRow {
     PaginatorComponent,
     AssignApproverModalComponent,
     ModalComponent,
+    SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-5' },
@@ -60,6 +63,7 @@ interface ApproverRow {
 })
 export class ApproversPage {
   private readonly repository = inject(ApproversRepository);
+  private readonly approverUsers = inject(ApproverUserRepository);
   private readonly locationsRepo = inject(LocationRepository);
   private readonly toast = inject(ToastService);
   private readonly tenants = inject(TenantService);
@@ -79,7 +83,7 @@ export class ApproversPage {
     params: () => this.query(),
     stream: (query) => this.repository.list(query),
   });
-  protected readonly users = tenantResource({ stream: () => this.repository.users() });
+  protected readonly users = tenantResource({ stream: () => this.approverUsers.list() });
   protected readonly organizations = tenantResource({
     stream: () => this.locationsRepo.organizations(),
   });

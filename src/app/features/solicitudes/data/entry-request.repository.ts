@@ -40,7 +40,11 @@ export abstract class EntryRequestRepository {
   /** Registra a una persona que ingresará. */
   abstract addPerson(person: NewEntryPerson): Observable<void>;
   /** Deshabilita (`disabled: true`) o vuelve a habilitar personas de la solicitud. Solo el Gestor. */
-  abstract setDisabled(trayId: string, personIds: readonly string[], disabled: boolean): Observable<void>;
+  abstract setDisabled(
+    trayId: string,
+    personIds: readonly string[],
+    disabled: boolean,
+  ): Observable<void>;
   /** El solicitante envía (o reenvía) la solicitud a revisión. */
   abstract send(trayId: string): Observable<void>;
   /** El solicitante responde un requisito de persona (para FILE, la clave del archivo subido). */

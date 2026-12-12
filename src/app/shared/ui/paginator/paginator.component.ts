@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
+import { SelectComponent, toSelectOptions } from '../select/select.component';
 
 @Component({
   selector: 'app-paginator',
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'flex flex-wrap items-center justify-between gap-4 px-4 py-3 text-sm text-slate-600',
@@ -21,6 +22,9 @@ export class PaginatorComponent {
   readonly pageChange = output<number>();
   readonly pageSizeChange = output<number>();
 
+  protected readonly sizeOptions = computed(() =>
+    toSelectOptions(this.pageSizeOptions(), (size) => size, (size) => `${size} por página`),
+  );
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.total() / this.pageSize())),
   );

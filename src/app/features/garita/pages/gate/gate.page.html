@@ -18,11 +18,11 @@
     </div>
 
     <app-form-field label="Tipo de documento" for="gateTipo" required>
-      <select id="gateTipo" class="field-control" formControlName="tipoDocumento">
-        @for (type of documentTypes; track type.value) {
-          <option [value]="type.value">{{ type.label }}</option>
-        }
-      </select>
+      <app-select
+        inputId="gateTipo"
+        [options]="documentTypes"
+        formControlName="tipoDocumento"
+      />
     </app-form-field>
 
     <app-form-field

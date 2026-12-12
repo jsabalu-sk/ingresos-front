@@ -195,10 +195,21 @@ export const MODAL_TEXTS = {
     success: 'Asociación eliminada.',
     error: 'No se pudo quitar la asociación. Inténtalo de nuevo.',
   },
+  /** Administración de solicitudes: cambiar al aprobador de una etapa (el título lo arma el modal). */
+  changeApprover: {
+    title: 'Cambiar aprobador',
+    description: 'El cambio aplica solo a esta solicitud.',
+    primary: 'Cambiar aprobador',
+    secondary: 'Cancelar',
+    busy: 'Cambiando…',
+    success: 'Aprobador cambiado.',
+    error: 'No se pudo cambiar el aprobador. Inténtalo de nuevo.',
+  },
   /** P-13 · volver un tipo de ingreso a su configuración inicial. */
   resetEntryType: {
     title: '¿Restaurar valores iniciales?',
-    description: 'Se perderán los cambios guardados de este tipo de ingreso: secciones, motivos y documentos.',
+    description:
+      'Se perderán los cambios guardados de este tipo de ingreso: datos generales y secciones. Los documentos requeridos y los motivos se mantienen.',
     primary: 'Restaurar',
     secondary: 'Cerrar',
     busy: 'Restaurando…',

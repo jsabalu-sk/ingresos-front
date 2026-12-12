@@ -1,0 +1,80 @@
+<app-breadcrumb [items]="breadcrumb" />
+
+@if (entry.value(); as data) {
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-col gap-2 leading-[1.45]">
+      <h1 class="text-[28px] font-semibold text-brand-deep">{{ data.request.numero || '—' }}</h1>
+      <div class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+        <span>{{ data.request.tipo || '—' }}</span>
+        <span aria-hidden="true">·</span>
+        @let status = statusView(data.request.estado);
+        <app-badge [color]="status.color">{{ status.label }}</app-badge>
+      </div>
+    </div>
+    <a appButton variant="plain" size="action" [routerLink]="paths.requestAdmin">
+      Volver a la lista
+    </a>
+  </div>
+
+  <app-sample-data-note [source]="source">
+    el cambio de aprobador no se guarda en el sistema hasta que el servicio esté disponible.
+  </app-sample-data-note>
+
+  <app-entry-summary [request]="data.request" />
+
+  <section
+    class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-7"
+    aria-labelledby="approvers-title"
+    [attr.aria-busy]="entry.isLoading()"
+  >
+    <h2 id="approvers-title" class="text-[17px] font-semibold text-ink">Aprobadores</h2>
+    <ul class="flex flex-col divide-y divide-divider">
+      @for (row of approvers(); track row.approver.id) {
+        <li class="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
+          <div class="flex min-w-0 flex-1 basis-60 flex-col">
+            <span class="text-xs text-ink-muted">{{ row.perfil || '—' }}</span>
+            <span class="text-[15px] font-semibold text-ink">{{
+              row.approver.nombre || 'Sin asignar'
+            }}</span>
+            @if (row.approver.email) {
+              <span class="truncate text-[13px] text-ink-muted">{{ row.approver.email }}</span>
+            }
+          </div>
+          <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
+          @if (row.canChange) {
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [attr.aria-label]="'Cambiar aprobador de ' + row.perfil"
+              (click)="changing.set(row.approver)"
+            >
+              Cambiar
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="text-sm text-ink-muted">Esta solicitud no tiene aprobadores asignados.</li>
+      }
+    </ul>
+  </section>
+
+  <app-change-approver-modal [(approver)]="changing" (saved)="onSaved()" />
+} @else if (entry.error()) {
+  <section class="panel p-5 sm:p-7">
+    <app-empty-state
+      align="start"
+      tone="error"
+      title="No pudimos cargar la solicitud"
+      message="Inténtalo nuevamente o vuelve a la lista."
+    >
+      <button appButton type="button" size="action" (click)="entry.reload()">Reintentar</button>
+      <a appButton variant="plain" size="action" [routerLink]="paths.requestAdmin"
+        >Volver a la lista</a
+      >
+    </app-empty-state>
+  </section>
+} @else {
+  <app-skeleton variant="panel" [rows]="3" text="Cargando solicitud…" />
+}

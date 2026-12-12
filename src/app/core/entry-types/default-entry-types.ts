@@ -1,26 +1,10 @@
 import { TRAY_PROFILE } from '@core/config/profiles';
-import {
-  DOCUMENT_CATEGORY,
-  EntryRequirement,
-  EntryTypeConfig,
-  MOTIVE_OTHER,
-} from './entry-type.model';
-
-const SMA = DOCUMENT_CATEGORY.SMA;
-const GESTOR = DOCUMENT_CATEGORY.GESTOR;
-
-/**
- * SCTR Salud y SCTR Pensión: los revisa el Gestor. `POLIZA_SCTR` se conserva como clave del SCTR Salud porque ya hay
- * documentos cargados con ella.
- */
-const SCTR: readonly EntryRequirement[] = [
-  { key: 'POLIZA_SCTR', label: 'SCTR Salud', category: GESTOR, required: true },
-  { key: 'SCTR_PENSION', label: 'SCTR Pensión', category: GESTOR, required: true },
-];
+import { EntryTypeConfig } from './entry-type.model';
 
 /**
  * Configuración inicial de cada empresa: los 4 `type_entry` que acepta POST /entry-create con las secciones que exige
- * el backend (Contratista: proveedor y pedido; visitas: motivo). Motivos tomados de MFINGRESOS.
+ * el backend (Contratista: proveedor y pedido; visitas: motivo). Documentos y motivos vienen del backend
+ * (`mantainer/document-config`, `mantainer/reason`).
  */
 export const DEFAULT_ENTRY_TYPES: readonly EntryTypeConfig[] = [
   {
@@ -29,18 +13,7 @@ export const DEFAULT_ENTRY_TYPES: readonly EntryTypeConfig[] = [
     description: 'Servicios y trabajos',
     sections: { provider: 'required', order: 'required' },
     completedBy: TRAY_PROFILE.PROFILE_PROVIDER,
-    requirements: [
-      { key: 'PLAN_TRABAJO', label: 'Plan de trabajo', category: SMA, required: true },
-      ...SCTR,
-      { key: 'SEGURO_VIDA_LEY', label: 'Seguro Vida Ley', category: GESTOR, required: true },
-      { key: 'MATRIZ_IPERC', label: 'Matriz IPERC', category: SMA, required: true },
-      {
-        key: 'PROCEDIMIENTO',
-        label: 'Procedimiento de trabajo seguro',
-        category: SMA,
-        required: false,
-      },
-    ],
+    requirements: [],
   },
   {
     value: 'Visita Técnica',
@@ -48,15 +21,7 @@ export const DEFAULT_ENTRY_TYPES: readonly EntryTypeConfig[] = [
     description: 'Zonas operativas o trabajos de riesgo bajo',
     sections: { provider: 'optional', motive: 'required' },
     completedBy: TRAY_PROFILE.PROFILE_RESPONSIBLE,
-    motives: [
-      'Cajero',
-      'Instalación de equipos',
-      'Diagnóstico técnico',
-      'Soporte técnico',
-      'Cotización',
-      MOTIVE_OTHER,
-    ],
-    requirements: SCTR,
+    requirements: [],
   },
   {
     value: 'Visita Administrativa',
@@ -64,8 +29,7 @@ export const DEFAULT_ENTRY_TYPES: readonly EntryTypeConfig[] = [
     description: 'Zonas administrativas',
     sections: { provider: 'optional', motive: 'required' },
     completedBy: TRAY_PROFILE.PROFILE_RESPONSIBLE,
-    motives: ['Reunión laboral', 'Charla laboral', 'Proceso de selección', MOTIVE_OTHER],
-    requirements: SCTR,
+    requirements: [],
   },
   {
     value: 'Visita Transportista',
@@ -73,7 +37,6 @@ export const DEFAULT_ENTRY_TYPES: readonly EntryTypeConfig[] = [
     description: 'Conductores que transportan carga',
     sections: { provider: 'optional', motive: 'required' },
     completedBy: TRAY_PROFILE.PROFILE_RESPONSIBLE,
-    motives: ['Entrega de mercancía', 'Recojo de mercancía', 'Traslado de carga', MOTIVE_OTHER],
-    requirements: SCTR,
+    requirements: [],
   },
 ];

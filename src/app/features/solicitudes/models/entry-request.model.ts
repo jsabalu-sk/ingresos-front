@@ -106,12 +106,17 @@ export interface EntryTray {
   readonly estado: string;
 }
 
-export interface EntryTrayQuery {
-  readonly profile: string;
+/** Página y filtros de una lista de solicitudes. */
+export interface EntryListQuery {
   readonly page: number;
   readonly limit: number;
   readonly orderNumber?: string;
   readonly providerDocument?: string;
+}
+
+/** Lista de la bandeja de un perfil. */
+export interface EntryTrayQuery extends EntryListQuery {
+  readonly profile: string;
 }
 
 /** Qué puede hacer el perfil en su bandeja (`tray_type`): ver, cargar documentos o aprobar. */

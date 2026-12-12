@@ -4,11 +4,11 @@
     [for]="id('tipoDocumento')"
     [error]="error('tipoDocumento')"
   >
-    <select [id]="id('tipoDocumento')" class="field-control" formControlName="tipoDocumento">
-      @for (type of documentTypes; track type.value) {
-        <option [value]="type.value">{{ type.label }}</option>
-      }
-    </select>
+    <app-select
+      [inputId]="id('tipoDocumento')"
+      [options]="documentTypes"
+      formControlName="tipoDocumento"
+    />
   </app-form-field>
 
   <app-form-field

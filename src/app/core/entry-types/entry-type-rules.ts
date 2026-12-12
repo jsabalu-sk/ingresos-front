@@ -2,16 +2,6 @@ import { isTrayProfile } from '@core/config/profiles';
 import { isJson } from '@core/data/json-utils';
 import { EntryTypeConfig } from './entry-type.model';
 
-/** Clave `type_document` a partir del nombre: "Seguro Vida Ley" → "SEGURO_VIDA_LEY". */
-export function requirementKey(label: string): string {
-  return label
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-}
-
 /** Valida lo guardado: un valor dañado o de otra versión se descarta. */
 function isEntryTypeConfig(value: unknown): value is EntryTypeConfig {
   return (

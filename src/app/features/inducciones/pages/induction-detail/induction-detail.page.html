@@ -87,10 +87,7 @@
         </p>
       }
 
-      <div class="flex flex-col gap-1.75">
-        <label class="text-xs font-medium text-ink" for="horas"
-          >Cantidad de horas de inducción</label
-        >
+      <app-form-field label="Cantidad de horas de inducción" for="horas" [error]="fieldError('horas')">
         <input
           id="horas"
           type="number"
@@ -99,25 +96,18 @@
           [class.is-invalid]="fieldError('horas')"
           formControlName="horas"
         />
-        @if (fieldError('horas'); as error) {
-          <p class="form-error" role="alert">{{ error }}</p>
-        }
-      </div>
+      </app-form-field>
 
       <div class="grid gap-4 sm:grid-cols-2">
-        <div class="flex flex-col gap-1.75">
-          <label class="text-xs font-medium text-ink" for="fechaInicio"
-            >Fecha de inicio · Opcional</label
-          >
+        <app-form-field label="Fecha de inicio · Opcional" for="fechaInicio">
           <input
             id="fechaInicio"
             type="date"
             class="field-control h-11 rounded-[7px] px-3 text-[13px]"
             formControlName="fechaInicio"
           />
-        </div>
-        <div class="flex flex-col gap-1.75">
-          <label class="text-xs font-medium text-ink" for="fechaFin">Fecha de fin · Opcional</label>
+        </app-form-field>
+        <app-form-field label="Fecha de fin · Opcional" for="fechaFin" [error]="fieldError('fechaFin')">
           <input
             id="fechaFin"
             type="date"
@@ -125,10 +115,7 @@
             [class.is-invalid]="fieldError('fechaFin')"
             formControlName="fechaFin"
           />
-          @if (fieldError('fechaFin'); as error) {
-            <p class="form-error" role="alert">{{ error }}</p>
-          }
-        </div>
+        </app-form-field>
       </div>
 
       <fieldset class="flex flex-col gap-1.75">

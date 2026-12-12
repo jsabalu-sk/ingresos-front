@@ -1,5 +1,4 @@
 import { computed, inject } from '@angular/core';
-import { of } from 'rxjs';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
   EntryDocument,
@@ -23,20 +22,21 @@ export interface RequirementRow {
 const isObserved = (doc: EntryDocument | null): boolean => isObservedDocument(doc?.estado);
 const isApproved = (doc: EntryDocument | null): boolean => doc?.estado.toUpperCase() === 'APPROVED';
 
-/** Requisitos del tipo de ingreso cruzados con los documentos cargados y su avance (Requisitos, Personas). */
+/** Requisitos de la solicitud cruzados con los documentos cargados y su avance (Requisitos, Personas). */
 export function entryRequirementsProgress(tray: EntryTrayState) {
   const repository = inject(EntryRequirementRepository);
 
   const requirements = tenantResource({
-    params: () => tray.detail.value()?.tipo,
-    stream: (tipo) => (tipo ? repository.list(tipo) : of([])),
+    // Id (texto) y no un objeto: así no se vuelve a pedir cada vez que se recarga el detalle.
+    params: () => tray.detail.value()?.trayId,
+    stream: (trayId) => repository.list({ trayId }),
   });
 
   const rows = computed<readonly RequirementRow[]>(() => {
     const docs = tray.documents.value() ?? [];
     return (requirements.value() ?? []).map((requirement) => {
       // Si hay varios para el mismo requisito, vale el último cargado.
-      const document = docs.filter((d) => d.tipo === requirement.key).at(-1) ?? null;
+      const document = docs.filter((d) => d.tipo === requirement.name).at(-1) ?? null;
       const status = document
         ? documentStatusView(document.estado)
         : { label: 'Pendiente', color: 'slate' as const };
@@ -59,7 +59,7 @@ export function entryRequirementsProgress(tray: EntryTrayState) {
     approved,
     /** Documentos de la solicitud que no corresponden a ningún requisito configurado. */
     otherDocuments: computed(() => {
-      const keys = new Set((requirements.value() ?? []).map((r) => r.key));
+      const keys = new Set((requirements.value() ?? []).map((r) => r.name));
       return (tray.documents.value() ?? []).filter((d) => !keys.has(d.tipo));
     }),
     percent: computed(() => {

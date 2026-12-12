@@ -1,4 +1,5 @@
 import { TRAY_PROFILE, TrayProfile } from '@core/config/profiles';
+import { Id } from '@core/models';
 
 /** Si una sección del formulario es obligatoria u opcional; si no aparece en el tipo, se oculta. */
 export type SectionRule = 'required' | 'optional';
@@ -7,14 +8,15 @@ export type EntrySection = 'provider' | 'order' | 'motive';
 
 /** Documento que pide un tipo de ingreso (P-09 Requisitos). */
 export interface EntryRequirement {
-  /** Valor que se envía en `type_document` y con el que se reconoce el documento cargado. */
-  readonly key: string;
-  readonly label: string;
+  /** Id en el backend (`mantainer/document-config`); sin id aún no está guardado allí. */
+  readonly id?: Id;
+  /** Posición guardada en el backend (`order_index`, desde 1), si la envía. */
+  readonly order?: number;
+  /** Nombre del documento: se envía y se recibe como `type_document` (con él se reconoce el documento cargado). */
+  readonly name: string;
   /** Valor de `category` (área que lo revisa, ej. SMA). */
   readonly category: string;
   readonly required: boolean;
-  /** Enlace a la plantilla, si la empresa la ofrece. */
-  readonly templateUrl?: string;
 }
 
 /** Tipo de ingreso de la empresa: secciones al crear, quién completa, motivos y requisitos. */
@@ -26,7 +28,7 @@ export interface EntryTypeConfig {
   readonly sections: Readonly<Partial<Record<EntrySection, SectionRule>>>;
   /** Perfil que carga los requisitos y las personas; el otro solo consulta. */
   readonly completedBy: TrayProfile;
-  /** Motivos que se pueden elegir (se envían como `motive_description`). */
+  /** Motivos que se pueden elegir (se envían como `motive_description`); vienen del backend. */
   readonly motives?: readonly string[];
   readonly requirements: readonly EntryRequirement[];
 }

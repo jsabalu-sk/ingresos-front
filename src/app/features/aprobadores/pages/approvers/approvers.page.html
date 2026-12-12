@@ -19,19 +19,13 @@
 >
   <div class="flex flex-wrap items-end justify-between gap-4">
     <h2 class="text-[17px] font-semibold text-ink">Usuarios asociados</h2>
-    <label class="flex flex-col gap-1 text-xs text-ink-muted">
-      Perfil
-      <select
-        class="field-control min-w-48"
-        (change)="filterProfile($any($event.target).value)"
-      >
-        @for (profile of profiles; track profile.value) {
-          <option [value]="profile.value" [selected]="profile.value === query().profile">
-            {{ profile.label }}
-          </option>
-        }
-      </select>
-    </label>
+    <app-select
+      class="min-w-48"
+      label="Perfil"
+      [options]="profiles"
+      [value]="query().profile"
+      (valueChange)="filterProfile($event)"
+    />
   </div>
 
   @if (assignments.error()) {

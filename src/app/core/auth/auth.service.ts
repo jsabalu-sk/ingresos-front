@@ -103,6 +103,7 @@ export class AuthService {
         nombre: usuario.nombre || known.nombre,
         email: usuario.email || known.email,
         roles: usuario.roles.length ? usuario.roles : known.roles,
+        roleNames: usuario.roleNames?.length ? usuario.roleNames : known.roleNames,
         trayProfiles: usuario.trayProfiles?.length ? usuario.trayProfiles : known.trayProfiles,
       })),
       tap((usuario) => this.setSession({ ...session, usuario })),
@@ -170,6 +171,7 @@ export class AuthService {
 
   /** Indica si el perfil del usuario puede usar la función (`HIDDEN_FOR`); no depende de `enforceRoles`. */
   can(access: AccessKey): boolean {
+    if (this.config.unavailable?.includes(access)) return false;
     return canAccess(this.user()?.trayProfiles ?? [], access);
   }
 
@@ -279,7 +281,7 @@ export class AuthService {
   }
 
   private provisionalUser(email: string): User {
-    return { id: email, nombre: email, email, roles: [], trayProfiles: [] };
+    return { id: email, nombre: email, email, roles: [], roleNames: [], trayProfiles: [] };
   }
 
   private noSessionError(): ApiError {

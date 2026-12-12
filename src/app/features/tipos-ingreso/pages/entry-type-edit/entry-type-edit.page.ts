@@ -31,6 +31,7 @@ import {
   REQUIREMENT_CATEGORIES,
 } from '@core/entry-types';
 import { ToastService } from '@core/services/toast.service';
+import { tenantResource } from '@core/tenant/tenant-resource';
 import { controlError } from '@shared/forms/form-errors';
 import {
   BreadcrumbComponent,
@@ -39,30 +40,24 @@ import {
   FormFieldComponent,
   ModalComponent,
   PageTitleComponent,
+  SelectComponent,
   SkeletonComponent,
 } from '@shared/ui';
 import {
   RequirementFormValue,
   SECTION_CHOICES,
   SectionChoice,
-  duplicateKeys,
-  finalKey,
+  duplicateNames,
   toEntryTypeConfig,
   toEntryTypeFormValue,
 } from '../../entry-type-form';
 
 type RequirementForm = FormGroup<{
-  key: FormControl<string>;
-  label: FormControl<string>;
+  name: FormControl<string>;
   category: FormControl<string>;
   required: FormControl<boolean>;
-  templateUrl: FormControl<string>;
   locked: FormControl<boolean>;
 }>;
-
-/** Clave `type_document`: mayúsculas, dígitos y guion bajo. */
-const KEY_PATTERN = /^[A-Za-z0-9_]*$/;
-const URL_PATTERN = /^https?:\/\/\S+$/;
 
 /** P-13 · Editar un tipo de ingreso: secciones, quién completa, motivos y requisitos. */
 @Component({
@@ -77,6 +72,7 @@ const URL_PATTERN = /^https?:\/\/\S+$/;
     ModalComponent,
     PageTitleComponent,
     SkeletonComponent,
+    SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
@@ -86,7 +82,7 @@ export class EntryTypeEditPage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  protected readonly catalog = inject(EntryTypeCatalog);
+  private readonly catalog = inject(EntryTypeCatalog);
 
   /** `type_entry` de la ruta (ya decodificado por el router). */
   readonly tipo = input.required<string>();
@@ -99,9 +95,14 @@ export class EntryTypeEditPage {
   protected readonly motiveOther = MOTIVE_OTHER;
   protected readonly resetTexts = MODAL_TEXTS.resetEntryType;
 
-  protected readonly type = computed(() => this.catalog.find(this.tipo()));
+  /** Solo este tipo, con sus documentos y motivos del backend. */
+  protected readonly typeResource = tenantResource({
+    params: () => this.tipo(),
+    stream: (tipo) => this.catalog.get(tipo),
+  });
+  protected readonly type = computed(() => this.typeResource.value() ?? undefined);
   protected readonly notFound = computed(
-    () => !this.catalog.resource.isLoading() && !!this.catalog.resource.value() && !this.type(),
+    () => this.typeResource.status() === 'resolved' && this.typeResource.value() === null,
   );
   protected readonly breadcrumb = computed(() => [
     { label: 'Solicitudes de ingreso', route: this.listPath },
@@ -111,7 +112,7 @@ export class EntryTypeEditPage {
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);
   protected readonly confirmReset = signal(false);
-  protected readonly keyError = signal<string | null>(null);
+  protected readonly nameError = signal<string | null>(null);
 
   protected readonly form = this.fb.group({
     label: ['', [Validators.required, Validators.maxLength(60)]],
@@ -161,11 +162,9 @@ export class EntryTypeEditPage {
   protected addRequirement(): void {
     this.requirements.push(
       this.requirementGroup({
-        key: '',
-        label: '',
+        name: '',
         category: DOCUMENT_CATEGORY.GESTOR,
         required: true,
-        templateUrl: '',
         locked: false,
       }),
     );
@@ -181,11 +180,6 @@ export class EntryTypeEditPage {
     this.form.markAsDirty();
   }
 
-  /** Clave que se usará (para mostrarla mientras se escribe el nombre). */
-  protected keyPreview(group: RequirementForm): string {
-    return finalKey(group.getRawValue()) || '—';
-  }
-
   protected fieldError(control: AbstractControl): string | null {
     return controlError(control, this.submitted());
   }
@@ -194,9 +188,9 @@ export class EntryTypeEditPage {
     const type = this.type();
     this.submitted.set(true);
     const value = this.form.getRawValue();
-    const duplicated = duplicateKeys(value.requirements);
-    this.keyError.set(
-      duplicated.length ? `Hay requisitos con la misma clave: ${duplicated.join(', ')}.` : null,
+    const duplicated = duplicateNames(value.requirements);
+    this.nameError.set(
+      duplicated.length ? `Hay documentos con el mismo nombre: ${duplicated.join(', ')}.` : null,
     );
     const noMotives =
       value.sections.motive !== 'hidden' && !value.motives.some((m) => m.trim() !== '');
@@ -227,6 +221,7 @@ export class EntryTypeEditPage {
       next: () => {
         this.saving.set(false);
         this.confirmReset.set(false);
+        this.typeResource.reload();
         this.toast.success(this.resetTexts.success);
       },
       error: () => {
@@ -239,7 +234,8 @@ export class EntryTypeEditPage {
   private fill(type: EntryTypeConfig): void {
     const value = toEntryTypeFormValue(type);
     this.motives.clear();
-    value.motives.forEach(() => this.addMotive());
+    // Ya guardados en el backend: no hay servicio para editarlos ni quitarlos.
+    value.motives.forEach((m) => this.motives.push(this.fb.control({ value: m, disabled: true })));
     this.requirements.clear();
     value.requirements.forEach((r) => this.requirements.push(this.requirementGroup(r)));
     this.form.reset({
@@ -248,20 +244,17 @@ export class EntryTypeEditPage {
       requirements: value.requirements.map((r) => ({ ...r })),
     });
     this.submitted.set(false);
-    this.keyError.set(null);
+    this.nameError.set(null);
   }
 
+  // Ya guardado en el backend (`locked`): no hay servicio para editarlo ni quitarlo; solo se reordena.
   private requirementGroup(value: RequirementFormValue): RequirementForm {
+    const locked = value.locked;
     return this.fb.group({
-      key: [
-        { value: value.key, disabled: value.locked },
-        [Validators.maxLength(40), Validators.pattern(KEY_PATTERN)],
-      ],
-      label: [value.label, [Validators.required, Validators.maxLength(80)]],
-      category: [value.category, Validators.required],
-      required: [value.required],
-      templateUrl: [value.templateUrl, Validators.pattern(URL_PATTERN)],
-      locked: [value.locked],
+      name: [{ value: value.name, disabled: locked }, [Validators.required, Validators.maxLength(80)]],
+      category: [{ value: value.category, disabled: locked }, Validators.required],
+      required: [{ value: value.required, disabled: locked }],
+      locked: [locked],
     });
   }
 }

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_ENTRY_TYPES, DOCUMENT_CATEGORY } from '@core/entry-types';
 import {
   EntryTypeFormValue,
-  duplicateKeys,
+  duplicateNames,
   toEntryTypeConfig,
   toEntryTypeFormValue,
 } from './entry-type-form';
 
 const contratista = DEFAULT_ENTRY_TYPES[0];
-const visita = DEFAULT_ENTRY_TYPES[1];
+const visita = { ...DEFAULT_ENTRY_TYPES[1], motives: ['Cotización'] };
 
 describe('entry-type-form', () => {
   it('ida y vuelta sin cambios devuelve el mismo tipo', () => {
@@ -18,21 +18,14 @@ describe('entry-type-form', () => {
     );
   });
 
-  it('quita secciones ocultas, limpia motivos y calcula la clave de los requisitos nuevos', () => {
+  it('quita secciones ocultas y limpia motivos y nombres de documentos', () => {
     const form: EntryTypeFormValue = {
       ...toEntryTypeFormValue(visita),
       label: ' Visita ',
       sections: { provider: 'hidden', order: 'hidden', motive: 'required' },
       motives: [' Reunión ', '', 'Reunión', 'Otros'],
       requirements: [
-        {
-          key: '',
-          label: 'Certificado médico',
-          category: DOCUMENT_CATEGORY.SMA,
-          required: false,
-          templateUrl: ' ',
-          locked: false,
-        },
+        { name: ' Certificado médico ', category: DOCUMENT_CATEGORY.SMA, required: false, locked: false },
       ],
     };
     expect(toEntryTypeConfig(visita.value, form)).toEqual({
@@ -42,9 +35,7 @@ describe('entry-type-form', () => {
       sections: { motive: 'required' },
       completedBy: visita.completedBy,
       motives: ['Reunión', 'Otros'],
-      requirements: [
-        { key: 'CERTIFICADO_MEDICO', label: 'Certificado médico', category: 'SMA', required: false },
-      ],
+      requirements: [{ name: 'Certificado médico', category: 'SMA', required: false }],
     });
   });
 
@@ -56,20 +47,14 @@ describe('entry-type-form', () => {
     expect(toEntryTypeConfig(visita.value, form).motives).toBeUndefined();
   });
 
-  it('detecta claves repetidas', () => {
-    const base = { category: 'SMA', required: true, templateUrl: '', locked: false };
+  it('detecta nombres repetidos sin distinguir mayúsculas', () => {
+    const base = { category: 'SMA', required: true, locked: false };
+    expect(duplicateNames([{ ...base, name: 'Plan de trabajo' }, { ...base, name: 'IPERC' }])).toEqual([]);
     expect(
-      duplicateKeys([
-        { ...base, key: '', label: 'Plan de trabajo' },
-        { ...base, key: 'plan_trabajo', label: 'Otro' },
-        { ...base, key: 'IPERC', label: 'IPERC' },
+      duplicateNames([
+        { ...base, name: 'Plan de trabajo' },
+        { ...base, name: ' plan de  trabajo' },
       ]),
-    ).toEqual([]);
-    expect(
-      duplicateKeys([
-        { ...base, key: '', label: 'Plan de trabajo' },
-        { ...base, key: 'plan_de_trabajo', label: 'Otro' },
-      ]),
-    ).toEqual(['PLAN_DE_TRABAJO']);
+    ).toEqual(['plan de  trabajo']);
   });
 });

@@ -29,6 +29,7 @@ import {
 })
 export class EntryTypesPage {
   private readonly tenants = inject(TenantService);
+  /** Solo datos locales: documentos y motivos se ven (y piden al backend) al editar cada tipo. */
   protected readonly catalog = inject(EntryTypeCatalog);
 
   protected readonly company = computed(() => this.tenants.current()?.nombre ?? '');
@@ -40,7 +41,4 @@ export class EntryTypesPage {
     return `${APP_PATHS.settingsRequestTypes}/${encodeURIComponent(type.value)}`;
   }
 
-  protected count(n: number, one: string, many: string): string {
-    return `${n} ${n === 1 ? one : many}`;
-  }
 }

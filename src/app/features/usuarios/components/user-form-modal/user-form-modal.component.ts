@@ -24,14 +24,14 @@ import { TenantService } from '@core/tenant/tenant.service';
 import { controlError } from '@shared/forms/form-errors';
 import { documentNumber, minTrimmedLength, revalidateOn } from '@shared/forms/validators';
 import { Observable, of, switchMap } from 'rxjs';
-import { FormFieldComponent, ModalComponent } from '@shared/ui';
+import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
 import { UsersRepository } from '../../data/users.repository';
 import { SystemUser, UserDocument } from '../../models/system-user.model';
 
 /** Modal "Nuevo usuario" (con contraseña) o "Editar usuario" (sin contraseña). */
 @Component({
   selector: 'app-user-form-modal',
-  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent],
+  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-form-modal.component.html',
 })
@@ -52,6 +52,9 @@ export class UserFormModalComponent {
   );
   /** Empresas de `systems/companies`; null mientras cargan. */
   protected readonly companyOptions = toSignal(this.companies.list(), { initialValue: null });
+  protected readonly companySelectOptions = computed(() =>
+    toSelectOptions(this.companyOptions() ?? [], (c) => c.id, (c) => c.nombre),
+  );
 
   protected readonly form = this.fb.group({
     empresa: ['', Validators.required],

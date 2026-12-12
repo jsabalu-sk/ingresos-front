@@ -38,6 +38,8 @@ import {
   IconComponent,
   ModalComponent,
   PageTitleComponent,
+  SelectComponent,
+  toSelectOptions,
 } from '@shared/ui';
 import { EntryCatalogRepository } from '../../data/entry-catalog.repository';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
@@ -85,6 +87,7 @@ const positiveAmount: ValidatorFn = (control: AbstractControl): ValidationErrors
     ButtonComponent,
     ModalComponent,
     IconComponent,
+    SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
@@ -107,7 +110,7 @@ export class NewEntryRequestPage {
   private readonly entryTypeCatalog = inject(EntryTypeCatalog);
   protected readonly entryTypes = this.entryTypeCatalog.types;
   protected readonly documentTypes = PROVIDER_DOCUMENT_TYPES;
-  protected readonly currencies = CURRENCIES;
+  protected readonly currencies = toSelectOptions(CURRENCIES, (c) => c, (c) => c);
 
   protected readonly saving = signal(false);
   protected readonly modals = MODAL_TEXTS;
@@ -159,7 +162,16 @@ export class NewEntryRequestPage {
     { initialValue: '' },
   );
   protected readonly config = computed(() => this.entryTypeCatalog.find(this.tipo()));
-  protected readonly motives = computed(() => this.config()?.motives ?? []);
+  /** Motivos del tipo elegido (solo si muestra la sección Motivo). */
+  private readonly motivesResource = tenantResource({
+    params: () => {
+      const config = this.config();
+      return config?.sections.motive ? config.value : undefined;
+    },
+    stream: (tipo) => this.entryTypeCatalog.motives(tipo),
+  });
+  protected readonly motives = computed(() => this.motivesResource.value() ?? []);
+  protected readonly motiveOptions = computed(() => toSelectOptions(this.motives(), (m) => m, (m) => m));
   private readonly motivo = toSignal(this.form.controls.motive.controls.descripcion.valueChanges, {
     initialValue: '',
   });
@@ -188,6 +200,15 @@ export class NewEntryRequestPage {
     (this.catalogResource.value()?.locations ?? []).filter(
       (l) => l.organizationId === this.sociedad(),
     ),
+  );
+  protected readonly organizationOptions = computed(() =>
+    toSelectOptions(this.organizations(), (o) => o.id, (o) => o.nombre),
+  );
+  protected readonly locationOptions = computed(() =>
+    toSelectOptions(this.locations(), (l) => l.id, (l) => l.nombre),
+  );
+  protected readonly responsibleOptions = computed(() =>
+    toSelectOptions(this.responsibles(), (r) => r.id, (r) => `${r.nombre} · ${r.email}`),
   );
 
   constructor() {

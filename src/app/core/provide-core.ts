@@ -20,6 +20,7 @@ import { MockAccountRecoveryRepository } from './auth/data/mock-account-recovery
 import { AppConfig } from './config/app-config.model';
 import { APP_CONFIG } from './config/app-config.token';
 import { DATA_SOURCES } from './config/data-sources';
+import { ApiEntryTypeRepository } from './entry-types/api-entry-type.repository';
 import { EntryTypeRepository } from './entry-types/entry-type.repository';
 import { LocalEntryTypeRepository } from './entry-types/local-entry-type.repository';
 import { SESSION } from './config/session';
@@ -60,8 +61,9 @@ export function provideCore(config: AppConfig): EnvironmentProviders {
     }),
     { provide: CompanyRepository, useClass: ApiCompanyRepository },
     { provide: FileRepository, useClass: ApiFileRepository },
-    // Sin servicio de tipos de ingreso aún: configuración local por empresa.
-    { provide: EntryTypeRepository, useClass: LocalEntryTypeRepository },
+    // Documentos requeridos desde el backend; el resto del tipo de ingreso sigue local por empresa.
+    LocalEntryTypeRepository,
+    { provide: EntryTypeRepository, useClass: ApiEntryTypeRepository },
     // Antes de mostrar pantallas: recupera o renueva la sesión (p. ej. al volver al día siguiente).
     provideAppInitializer(() =>
       firstValueFrom(

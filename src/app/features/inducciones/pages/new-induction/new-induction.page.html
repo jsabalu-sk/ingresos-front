@@ -22,11 +22,11 @@
     [submitted]="submitted()"
   >
     <app-form-field label="Tipo de inducción" for="tipo">
-      <select id="tipo" class="field-control" formControlName="tipo">
-        @for (type of inductionTypes; track type) {
-          <option [value]="type">{{ typeLabels[type] }}</option>
-        }
-      </select>
+      <app-select
+        inputId="tipo"
+        [options]="inductionTypes"
+        formControlName="tipo"
+      />
     </app-form-field>
   </app-person-fields>
 

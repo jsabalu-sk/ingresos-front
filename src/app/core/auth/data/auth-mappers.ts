@@ -9,6 +9,9 @@ const ROLE_ALIASES: Readonly<Record<string, Role>> = {
   admin: ROLES.ADMIN,
   administrador: ROLES.ADMIN,
   administrator: ROLES.ADMIN,
+  // Nombre supuesto: falta confirmarlo con el backend.
+  'administrador de ingresos': ROLES.ENTRY_ADMIN,
+  admin_ingresos: ROLES.ENTRY_ADMIN,
   operador: ROLES.OPERADOR,
   operator: ROLES.OPERADOR,
   consulta: ROLES.CONSULTA,
@@ -94,6 +97,7 @@ export function toUser(body: unknown, fallbackEmail: string): User {
       (fullName || email),
     email,
     roles: names.map(toRole).filter((r): r is Role => r !== null),
+    roleNames: [...new Set(names)],
     trayProfiles: toTrayProfiles(data),
   };
 }

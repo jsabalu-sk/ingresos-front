@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { AccessKey, canAccess } from './access';
 import { TRAY_PROFILE } from './profiles';
 
-const ONLY_RESPONSIBLE: readonly AccessKey[] = ['newRequest', 'settings', 'platform', 'gate'];
+const ONLY_RESPONSIBLE: readonly AccessKey[] = [
+  'newRequest',
+  'settings',
+  'entryAdmin',
+  'platform',
+  'gate',
+];
 
 describe('canAccess', () => {
   it('Nueva solicitud, Configuraciones, Empresas y Garita: solo el Responsable', () => {

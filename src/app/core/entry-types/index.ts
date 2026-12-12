@@ -3,4 +3,7 @@ export * from './default-entry-types';
 export * from './entry-type-rules';
 export * from './entry-type.repository';
 export * from './local-entry-type.repository';
+export * from './api-entry-type.repository';
+export * from './document-config-mappers';
+export * from './reason-mappers';
 export * from './entry-type-catalog.service';

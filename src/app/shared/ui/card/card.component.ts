@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
 @Component({
   selector: 'app-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'card block' },
+  host: { class: 'block rounded-xl border border-slate-200 bg-white shadow-sm' },
   templateUrl: './card.component.html',
 })
 export class CardComponent {

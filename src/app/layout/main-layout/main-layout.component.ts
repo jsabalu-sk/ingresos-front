@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ActiveProfileService } from '@core/auth/active-profile.service';
 import { AuthService } from '@core/auth/auth.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { APP_PATHS } from '@core/config/app-paths';
@@ -22,13 +21,15 @@ import { NavigationService } from '../navigation/navigation.service';
 export class MainLayoutComponent {
   protected readonly navigation = inject(NavigationService);
   protected readonly tenants = inject(TenantService);
-  protected readonly profile = inject(ActiveProfileService);
+  private readonly auth = inject(AuthService);
   protected readonly paths = APP_PATHS;
   protected readonly sidebarOpen = signal(false);
+  /** Rol del usuario tal como lo envía el backend (no el perfil de bandeja activo). */
+  protected readonly roleLabel = computed(() => (this.auth.user()?.roleNames ?? []).join(' · '));
 
   constructor() {
     // Ya dentro del portal: carga el perfil real (GET /auth/me). Un 401 cierra la sesión desde el interceptor.
-    inject(AuthService)
+    this.auth
       .loadProfile()
       .pipe(takeUntilDestroyed())
       .subscribe({ error: () => undefined });

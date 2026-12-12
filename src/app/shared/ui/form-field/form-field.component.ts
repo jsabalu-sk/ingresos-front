@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
+import { FieldLabelComponent } from '../field-label/field-label.component';
 
+/** Campo con etiqueta sobre el borde, pista y error. */
 @Component({
   selector: 'app-form-field',
+  imports: [FieldLabelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-col gap-2' },
+  host: { class: 'flex flex-col gap-1.5' },
   templateUrl: './form-field.component.html',
 })
 export class FormFieldComponent {

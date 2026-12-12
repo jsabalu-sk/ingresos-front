@@ -14,6 +14,7 @@ export const ICON_SIZES = {
   bell: 22,
   upload: 26,
   radio: 16,
+  'chevron-down': 16,
 } as const;
 
 export type IconName = keyof typeof ICON_SIZES;

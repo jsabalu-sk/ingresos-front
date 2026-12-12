@@ -23,6 +23,7 @@ describe('extractToken', () => {
       nombre: 'William Castro',
       email: 'w@x.com',
       roles: [],
+      roleNames: [],
       trayProfiles: [],
     });
   });
@@ -42,6 +43,7 @@ describe('toUser', () => {
       nombre: 'María García',
       email: 'm@x.com',
       roles: [ROLES.ADMIN],
+      roleNames: ['ADMIN'],
       trayProfiles: [],
     });
   });
@@ -56,6 +58,7 @@ describe('toUser', () => {
       nombre: 'Ana Ruiz',
       email: 'a@x.com',
       roles: [],
+      roleNames: ['x'],
       trayProfiles: [],
     });
   });

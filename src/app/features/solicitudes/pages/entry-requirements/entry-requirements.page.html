@@ -54,10 +54,10 @@
       </div>
 
       <ul class="flex flex-col gap-4">
-        @for (row of rows(); track row.requirement.key) {
+        @for (row of rows(); track row.requirement.name) {
           <li class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div class="flex min-w-0 flex-col sm:w-[42%]">
-              <span class="text-sm font-semibold text-ink">{{ row.requirement.label }}</span>
+              <span class="text-sm font-semibold text-ink">{{ row.requirement.name }}</span>
               <span class="text-xs text-ink-muted">
                 {{ row.requirement.required ? 'Obligatorio' : 'Opcional' }} · Según configuración de
                 la empresa
@@ -126,23 +126,11 @@
                     variant="plain"
                     size="action"
                     [disabled]="!!evaluating()"
-                    (click)="openObserve(document, row.requirement.label)"
+                    (click)="openObserve(document, row.requirement.name)"
                   >
                     Observar
                   </button>
                 }
-              }
-              @if (row.requirement.templateUrl && tray.canUpload()) {
-                <a
-                  appButton
-                  variant="plain"
-                  size="action"
-                  [href]="row.requirement.templateUrl"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  Plantilla
-                </a>
               }
             </div>
           </li>

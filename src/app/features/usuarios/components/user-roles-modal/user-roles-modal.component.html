@@ -32,21 +32,14 @@
       </section>
 
       <app-form-field label="Asignar rol" for="userRole" [error]="errorText()">
-        <select
-          id="userRole"
-          class="field-control"
+        <app-select
+          inputId="userRole"
+          [placeholder]="available().length ? 'Seleccionar' : 'No hay más roles para asignar'"
+          [options]="roleOptions()"
           [disabled]="saving() || available().length === 0"
-          (change)="select($any($event.target).value)"
-        >
-          <option value="" [selected]="!selected()" disabled>
-            {{ available().length ? 'Seleccionar' : 'No hay más roles para asignar' }}
-          </option>
-          @for (role of available(); track role.id) {
-            <option [value]="role.id" [selected]="role.id === selected()">
-              {{ role.nombre }}{{ role.descripcion ? ' · ' + role.descripcion : '' }}
-            </option>
-          }
-        </select>
+          [value]="selected()"
+          (valueChange)="select($event)"
+        />
       </app-form-field>
     }
   </div>

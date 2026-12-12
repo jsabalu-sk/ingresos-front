@@ -1,0 +1,28 @@
+@if (label()) {
+  <app-field-label [for]="id()" [invalid]="invalid()">{{ label() }}</app-field-label>
+}
+<select
+  [class]="classes()"
+  [class.is-invalid]="invalid()"
+  [id]="id()"
+  [disabled]="isDisabled()"
+  [attr.aria-label]="label() ? null : ariaLabel()"
+  [attr.aria-invalid]="invalid() || null"
+  (change)="change($any($event.target).value)"
+  (blur)="blur()"
+>
+  @if (placeholder() !== undefined) {
+    <option value="" disabled [selected]="!value()">{{ placeholder() }}</option>
+  }
+  @for (option of options(); track option.value) {
+    <option
+      [value]="option.value"
+      [disabled]="option.disabled"
+      [selected]="option.value === value()"
+    >
+      {{ option.label }}
+    </option>
+  }
+</select>
+<!-- Flecha propia (la nativa queda pegada al borde derecho). -->
+<span [class]="arrowClasses()"><app-icon name="chevron-down" /></span>

@@ -22,6 +22,8 @@ export const HIDDEN_FOR = {
   inductions: REQUESTS_ONLY,
   gate: ONLY_RESPONSIBLE,
   settings: ONLY_RESPONSIBLE,
+  /** Administración → Solicitudes (todas, sin perfil, y cambio de aprobadores). */
+  entryAdmin: ONLY_RESPONSIBLE,
   /** Plataforma → Empresas. */
   platform: ONLY_RESPONSIBLE,
 } as const satisfies Readonly<Record<string, readonly TrayProfile[]>>;

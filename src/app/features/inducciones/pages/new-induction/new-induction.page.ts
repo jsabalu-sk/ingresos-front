@@ -6,7 +6,13 @@ import { ApiError } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
 import { PersonFieldsComponent } from '@shared/forms/person-fields/person-fields.component';
 import { personFormGroup } from '@shared/forms/person-fields/person-form';
-import { ButtonComponent, FormFieldComponent, PageTitleComponent } from '@shared/ui';
+import {
+  ButtonComponent,
+  FormFieldComponent,
+  PageTitleComponent,
+  SelectComponent,
+  toSelectOptions,
+} from '@shared/ui';
 import { InductionRepository } from '../../data/induction.repository';
 import {
   INDUCTION_TYPES,
@@ -23,6 +29,7 @@ import {
     FormFieldComponent,
     PersonFieldsComponent,
     ButtonComponent,
+    SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
@@ -35,8 +42,11 @@ export class NewInductionPage {
   private readonly toast = inject(ToastService);
 
   protected readonly paths = APP_PATHS;
-  protected readonly inductionTypes = Object.values(INDUCTION_TYPES);
-  protected readonly typeLabels = INDUCTION_TYPE_LABELS;
+  protected readonly inductionTypes = toSelectOptions(
+    Object.values(INDUCTION_TYPES),
+    (type) => type,
+    (type) => INDUCTION_TYPE_LABELS[type],
+  );
 
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);

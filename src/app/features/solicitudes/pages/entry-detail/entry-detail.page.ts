@@ -11,7 +11,6 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { filter, map } from 'rxjs';
 import { APP_PATHS } from '@core/config/app-paths';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
-import { FormatService } from '@core/format/format.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import {
   BadgeComponent,
@@ -20,6 +19,7 @@ import {
   TabItem,
   TabsComponent,
 } from '@shared/ui';
+import { EntrySummaryComponent } from '../../components/entry-summary/entry-summary.component';
 import { EntrySubmitComponent } from '../../components/entry-submit/entry-submit.component';
 import { EntryTrayErrorComponent } from '../../components/entry-tray-error/entry-tray-error.component';
 import { EntryTrayContext } from '../../data/entry-tray-context';
@@ -49,6 +49,7 @@ const TABS: readonly TabItem<EntrySection>[] = [
     SkeletonComponent,
     EntryTrayErrorComponent,
     EntrySubmitComponent,
+    EntrySummaryComponent,
   ],
   providers: [EntryTrayContext],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,7 +59,6 @@ const TABS: readonly TabItem<EntrySection>[] = [
 export class EntryDetailPage {
   private readonly router = inject(Router);
   protected readonly ctx = inject(EntryTrayContext);
-  protected readonly format = inject(FormatService);
   protected readonly tenants = inject(TenantService);
 
   protected readonly paths = APP_PATHS;
@@ -104,9 +104,5 @@ export class EntryDetailPage {
       queryParamsHandling: 'preserve',
       replaceUrl,
     });
-  }
-
-  protected date(value: string | null): string {
-    return this.format.date(value) || '—';
   }
 }

@@ -1,0 +1,38 @@
+<app-modal
+  size="sm"
+  [texts]="texts()"
+  [open]="!!approver()"
+  [busy]="saving()"
+  (openChange)="$event ? null : close()"
+  (primary)="save()"
+>
+  <div class="flex flex-col gap-5 leading-[1.45]">
+    <p class="text-sm text-ink">
+      Aprobador actual: <strong>{{ approver()?.nombre || 'Sin asignar' }}</strong>
+    </p>
+
+    @if (users.error()) {
+      <p class="form-error" role="alert">
+        No pudimos cargar los aprobadores.
+        <button type="button" class="font-semibold underline" (click)="users.reload()">
+          Reintentar
+        </button>
+      </p>
+    } @else {
+      <app-form-field label="Nuevo aprobador" for="caUsuario" required [error]="fieldError()">
+        <app-select
+          inputId="caUsuario"
+          [placeholder]="placeholder()"
+          [options]="options()"
+          [invalid]="!!fieldError()"
+          [disabled]="saving()"
+          [(value)]="userId"
+        />
+      </app-form-field>
+    }
+
+    @if (errorText()) {
+      <p class="form-error" role="alert">{{ errorText() }}</p>
+    }
+  </div>
+</app-modal>

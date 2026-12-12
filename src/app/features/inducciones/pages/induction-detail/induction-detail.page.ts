@@ -16,7 +16,13 @@ import { ApiError } from '@core/models';
 import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
 import { controlError } from '@shared/forms/form-errors';
-import { ButtonComponent, IconComponent, PageTitleComponent, SpinnerComponent } from '@shared/ui';
+import {
+  ButtonComponent,
+  FormFieldComponent,
+  IconComponent,
+  PageTitleComponent,
+  SpinnerComponent,
+} from '@shared/ui';
 import { InductionStatusComponent } from '../../components/induction-status/induction-status.component';
 import { InductionRepository } from '../../data/induction.repository';
 import {
@@ -40,6 +46,7 @@ const RESULTS: readonly { value: InductionResult; label: string }[] = [
     RouterLink,
     PageTitleComponent,
     ButtonComponent,
+    FormFieldComponent,
     IconComponent,
     SpinnerComponent,
     InductionStatusComponent,

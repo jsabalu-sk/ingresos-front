@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { TRAY_PROFILE } from '@core/config/profiles';
 import { DEFAULT_ENTRY_TYPES } from './default-entry-types';
-import { mergeEntryTypes, requirementKey } from './entry-type-rules';
+import { mergeEntryTypes } from './entry-type-rules';
 
 describe('entry-type-rules', () => {
-  it('arma la clave del requisito sin tildes ni espacios', () => {
-    expect(requirementKey(' Seguro Vida Ley ')).toBe('SEGURO_VIDA_LEY');
-    expect(requirementKey('Certificado de aptitud (médica)')).toBe('CERTIFICADO_DE_APTITUD_MEDICA');
-  });
-
   it('sin nada guardado devuelve los tipos iniciales', () => {
     expect(mergeEntryTypes(DEFAULT_ENTRY_TYPES, null)).toEqual(DEFAULT_ENTRY_TYPES);
   });

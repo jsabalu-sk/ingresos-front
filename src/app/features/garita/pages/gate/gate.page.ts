@@ -15,6 +15,7 @@ import {
   FormFieldComponent,
   ModalComponent,
   PageTitleComponent,
+  SelectComponent,
 } from '@shared/ui';
 import { GateMarksListComponent } from '../../components/gate-marks-list/gate-marks-list.component';
 import { GatePlannedListComponent } from '../../components/gate-planned-list/gate-planned-list.component';
@@ -40,6 +41,7 @@ type SearchState =
     ModalComponent,
     GatePlannedListComponent,
     GateMarksListComponent,
+    SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },

@@ -28,6 +28,12 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     items: [{ label: 'Garita', route: APP_PATHS.accessGate }],
   },
   {
+    label: 'Administración',
+    roles: [ROLES.ADMIN, ROLES.ENTRY_ADMIN],
+    access: 'entryAdmin',
+    items: [{ label: 'Todas las solicitudes', route: APP_PATHS.requestAdmin }],
+  },
+  {
     label: 'Configuraciones',
     roles: [ROLES.ADMIN],
     access: 'settings',

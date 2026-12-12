@@ -7,8 +7,8 @@
 />
 
 <p class="rounded-md bg-surface-soft px-4 py-3 text-[13px] leading-[1.45] text-ink-muted">
-  Los cambios se guardan solo en este navegador hasta que el sistema permita guardarlos para toda la
-  empresa.
+  Los documentos y motivos se guardan para toda la empresa. El nombre, la descripción, las secciones y
+  quién completa se guardan solo en este navegador hasta que el sistema permita guardarlos.
 </p>
 
 <section
@@ -59,16 +59,6 @@
               <dt class="text-xs text-ink-muted">Completa la solicitud</dt>
               <dd class="text-ink">{{ profileLabel(type.completedBy) }}</dd>
             </div>
-            <div>
-              <dt class="text-xs text-ink-muted">Documentos requeridos</dt>
-              <dd class="text-ink">{{ count(type.requirements.length, 'documento', 'documentos') }}</dd>
-            </div>
-            @if (type.sections.motive) {
-              <div>
-                <dt class="text-xs text-ink-muted">Motivos</dt>
-                <dd class="text-ink">{{ count(type.motives?.length ?? 0, 'motivo', 'motivos') }}</dd>
-              </div>
-            }
           </dl>
         </li>
       }

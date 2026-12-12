@@ -33,7 +33,9 @@
           <span class="truncate text-[13px] font-semibold tracking-[0.6px] text-white uppercase">{{
             tenant.nombre
           }}</span>
-          <span class="text-xs text-banner-accent">{{ profile.label() }}</span>
+          @if (roleLabel()) {
+            <span class="text-xs text-banner-accent">{{ roleLabel() }}</span>
+          }
         </div>
       }
       @for (section of navigation.sections(); track $index) {

@@ -1,0 +1,30 @@
+<form
+  class="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:p-6"
+  [formGroup]="filters"
+  (ngSubmit)="apply()"
+>
+  <app-form-field class="flex-1" label="Nº de pedido" for="filterPedido">
+    <input
+      id="filterPedido"
+      class="field-control"
+      formControlName="pedido"
+      placeholder="Ej. OC-2026-0148"
+      autocomplete="off"
+    />
+  </app-form-field>
+  <app-form-field class="flex-1" label="Documento del proveedor" for="filterDocumento">
+    <input
+      id="filterDocumento"
+      class="field-control"
+      formControlName="documento"
+      placeholder="Ej. 20512345678"
+      inputmode="numeric"
+      autocomplete="off"
+      (input)="onlyDigits($event)"
+    />
+  </app-form-field>
+  <div class="flex gap-3">
+    <button appButton type="submit" size="action">Filtrar</button>
+    <button appButton type="button" variant="plain" size="action" (click)="clear()">Limpiar</button>
+  </div>
+</form>

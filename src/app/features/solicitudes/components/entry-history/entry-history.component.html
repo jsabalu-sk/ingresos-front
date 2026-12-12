@@ -1,8 +1,6 @@
-@if (simulated) {
-  <p class="mb-5 rounded-lg bg-surface-soft px-4 py-3 text-xs text-ink-muted" role="note">
-    Datos de ejemplo: el historial real se mostrará cuando el servicio esté disponible.
-  </p>
-}
+<app-sample-data-note class="mb-5" [source]="source">
+  el historial real se mostrará cuando el servicio esté disponible.
+</app-sample-data-note>
 <ol class="flex flex-col" aria-label="Historial de la solicitud">
   @for (event of events(); track $index; let last = $last) {
     <li class="relative flex gap-4 pb-6 leading-[1.45] last:pb-0">

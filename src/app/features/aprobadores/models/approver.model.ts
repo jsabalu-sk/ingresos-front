@@ -30,10 +30,3 @@ export interface ApproverQuery {
   readonly page: number;
   readonly pageSize: number;
 }
-
-/** Usuario elegible en el modal "Asociar usuario". */
-export interface ApproverUserOption {
-  readonly id: Id;
-  readonly nombre: string;
-  readonly email: string;
-}

@@ -18,17 +18,13 @@
         [hint]="config()?.description"
         [error]="fieldError('tipo')"
       >
-        <select
-          id="tipo"
-          class="field-control"
-          [class.is-invalid]="fieldError('tipo')"
+        <app-select
+          inputId="tipo"
+          [placeholder]="entryTypes().length ? 'Seleccionar' : 'Cargando…'"
+          [options]="entryTypes()"
+          [invalid]="!!fieldError('tipo')"
           formControlName="tipo"
-        >
-          <option value="" disabled>{{ entryTypes().length ? 'Seleccionar' : 'Cargando…' }}</option>
-          @for (type of entryTypes(); track type.value) {
-            <option [value]="type.value">{{ type.label }}</option>
-          }
-        </select>
+        />
       </app-form-field>
     </div>
 
@@ -67,39 +63,29 @@
           required
           [error]="fieldError('ubicacion.sociedad')"
         >
-          <select
-            id="sociedad"
-            class="field-control"
-            [class.is-invalid]="fieldError('ubicacion.sociedad')"
+          <app-select
+            inputId="sociedad"
+            [placeholder]="loadingCatalogs() ? 'Cargando…' : 'Seleccionar'"
+            [options]="organizationOptions()"
+            [invalid]="!!fieldError('ubicacion.sociedad')"
             formControlName="sociedad"
-          >
-            <option value="" disabled>{{ loadingCatalogs() ? 'Cargando…' : 'Seleccionar' }}</option>
-            @for (org of organizations(); track org.id) {
-              <option [value]="org.id">{{ org.nombre }}</option>
-            }
-          </select>
+          />
         </app-form-field>
 
         <app-form-field label="Sede" for="sede" required [error]="fieldError('ubicacion.sede')">
-          <select
-            id="sede"
-            class="field-control"
-            [class.is-invalid]="fieldError('ubicacion.sede')"
+          <app-select
+            inputId="sede"
+            [placeholder]="
+              loadingCatalogs()
+                ? 'Cargando…'
+                : form.controls.ubicacion.controls.sede.disabled
+                  ? 'Primero elige la sociedad'
+                  : 'Seleccionar'
+            "
+            [options]="locationOptions()"
+            [invalid]="!!fieldError('ubicacion.sede')"
             formControlName="sede"
-          >
-            <option value="" disabled>
-              {{
-                loadingCatalogs()
-                  ? 'Cargando…'
-                  : form.controls.ubicacion.controls.sede.disabled
-                    ? 'Primero elige la sociedad'
-                    : 'Seleccionar'
-              }}
-            </option>
-            @for (loc of locations(); track loc.id) {
-              <option [value]="loc.id">{{ loc.nombre }}</option>
-            }
-          </select>
+          />
         </app-form-field>
 
         <app-form-field
@@ -108,17 +94,13 @@
           required
           [error]="fieldError('ubicacion.responsable')"
         >
-          <select
-            id="responsable"
-            class="field-control"
-            [class.is-invalid]="fieldError('ubicacion.responsable')"
+          <app-select
+            inputId="responsable"
+            [placeholder]="loadingCatalogs() ? 'Cargando…' : 'Seleccionar'"
+            [options]="responsibleOptions()"
+            [invalid]="!!fieldError('ubicacion.responsable')"
             formControlName="responsable"
-          >
-            <option value="" disabled>{{ loadingCatalogs() ? 'Cargando…' : 'Seleccionar' }}</option>
-            @for (person of responsibles(); track person.id) {
-              <option [value]="person.id">{{ person.nombre }} · {{ person.email }}</option>
-            }
-          </select>
+          />
         </app-form-field>
 
         <app-form-field
@@ -177,11 +159,11 @@
         </div>
         <div class="grid gap-6 sm:grid-cols-3">
           <app-form-field label="Tipo de documento" for="provTipo">
-            <select id="provTipo" class="field-control" formControlName="tipoDocumento">
-              @for (doc of documentTypes; track doc.value) {
-                <option [value]="doc.value">{{ doc.label }}</option>
-              }
-            </select>
+            <app-select
+              inputId="provTipo"
+              [options]="documentTypes"
+              formControlName="tipoDocumento"
+            />
           </app-form-field>
           <app-form-field
             label="Número de documento"
@@ -255,11 +237,11 @@
             />
           </app-form-field>
           <app-form-field label="Moneda" for="ordMoneda">
-            <select id="ordMoneda" class="field-control" formControlName="moneda">
-              @for (currency of currencies; track currency) {
-                <option [value]="currency">{{ currency }}</option>
-              }
-            </select>
+            <app-select
+              inputId="ordMoneda"
+              [options]="currencies"
+              formControlName="moneda"
+            />
           </app-form-field>
           <app-form-field label="Monto" for="ordMonto" [error]="fieldError('order.monto')">
             <input
@@ -309,17 +291,13 @@
             for="motDescripcion"
             [error]="fieldError('motive.descripcion')"
           >
-            <select
-              id="motDescripcion"
-              class="field-control"
-              [class.is-invalid]="fieldError('motive.descripcion')"
+            <app-select
+              inputId="motDescripcion"
+              placeholder="Seleccionar"
+              [options]="motiveOptions()"
+              [invalid]="!!fieldError('motive.descripcion')"
               formControlName="descripcion"
-            >
-              <option value="" disabled>Seleccionar</option>
-              @for (m of motives(); track m) {
-                <option [value]="m">{{ m }}</option>
-              }
-            </select>
+            />
           </app-form-field>
           @if (showMotiveDetail()) {
             <app-form-field

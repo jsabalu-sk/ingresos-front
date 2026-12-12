@@ -6,10 +6,10 @@
   />
 </div>
 
-@if (catalog.resource.error()) {
+@if (typeResource.error()) {
   <section class="panel p-5 sm:p-6">
     <app-empty-state align="start" tone="error" title="No pudimos cargar el tipo de ingreso">
-      <button appButton type="button" size="action" (click)="catalog.resource.reload()">
+      <button appButton type="button" size="action" (click)="typeResource.reload()">
         Reintentar
       </button>
     </app-empty-state>
@@ -70,11 +70,11 @@
             for="typeCompletedBy"
             hint="Carga los requisitos y las personas; los demás solo consultan."
           >
-            <select id="typeCompletedBy" class="field-control" formControlName="completedBy">
-              @for (option of completedByOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
+            <app-select
+              inputId="typeCompletedBy"
+              [options]="completedByOptions"
+              formControlName="completedBy"
+            />
           </app-form-field>
         </div>
       </section>
@@ -93,15 +93,11 @@
         <div class="grid gap-5 md:grid-cols-3" formGroupName="sections">
           @for (section of sections; track section.value) {
             <app-form-field [label]="section.label" [for]="'section-' + section.value">
-              <select
-                class="field-control"
-                [id]="'section-' + section.value"
+              <app-select
+                [inputId]="'section-' + section.value"
+                [options]="sectionChoices"
                 [formControlName]="section.value"
-              >
-                @for (choice of sectionChoices; track choice.value) {
-                  <option [value]="choice.value">{{ choice.label }}</option>
-                }
-              </select>
+              />
             </app-form-field>
           }
         </div>
@@ -113,7 +109,8 @@
           <div class="flex flex-col gap-1">
             <h2 id="motives-title" class="text-[17px] font-semibold text-ink">Motivos</h2>
             <p class="text-[13px] text-ink-muted">
-              Opciones para elegir el motivo. "{{ motiveOther }}" pide escribir el detalle.
+              Opciones para elegir el motivo. "{{ motiveOther }}" pide escribir el detalle. Un motivo
+              ya guardado no se puede cambiar ni quitar.
             </p>
           </div>
           <ul class="flex flex-col gap-3" formArrayName="motives">
@@ -133,17 +130,19 @@
                     autocomplete="off"
                   />
                 </app-form-field>
-                <button
-                  appButton
-                  type="button"
-                  variant="plain"
-                  size="sm"
-                  class="mt-7"
-                  [attr.aria-label]="'Quitar motivo ' + (i + 1)"
-                  (click)="motives.removeAt(i); form.markAsDirty()"
-                >
-                  Quitar
-                </button>
+                @if (motive.enabled) {
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    class="mt-2"
+                    [attr.aria-label]="'Quitar motivo ' + (i + 1)"
+                    (click)="motives.removeAt(i); form.markAsDirty()"
+                  >
+                    Quitar
+                  </button>
+                }
               </li>
             } @empty {
               <li class="text-sm text-ink-muted">Sin motivos. Agrega al menos uno.</li>
@@ -165,7 +164,8 @@
           </h2>
           <p class="text-[13px] text-ink-muted">
             Se piden en Requisitos de la solicitud, en este orden. La categoría define quién lo
-            revisa.
+            revisa. Un documento ya guardado no se puede quitar ni cambiar (el sistema aún no lo
+            permite); sí su orden.
           </p>
         </div>
 
@@ -200,72 +200,41 @@
                   >
                     ↓
                   </button>
-                  <button
-                    appButton
-                    type="button"
-                    variant="plain"
-                    size="sm"
-                    (click)="requirements.removeAt(i); form.markAsDirty()"
-                  >
-                    Quitar
-                  </button>
+                  @if (!group.controls.locked.value) {
+                    <button
+                      appButton
+                      type="button"
+                      variant="plain"
+                      size="sm"
+                      (click)="requirements.removeAt(i); form.markAsDirty()"
+                    >
+                      Quitar
+                    </button>
+                  }
                 </div>
               </div>
 
               <div class="grid gap-4 md:grid-cols-2">
                 <app-form-field
-                  label="Nombre"
+                  label="Nombre del documento"
                   required
-                  [for]="'req-label-' + i"
-                  [error]="fieldError(group.controls.label)"
+                  [for]="'req-name-' + i"
+                  [error]="fieldError(group.controls.name)"
                 >
                   <input
                     class="field-control"
-                    [id]="'req-label-' + i"
-                    [class.is-invalid]="fieldError(group.controls.label)"
-                    formControlName="label"
+                    [id]="'req-name-' + i"
+                    [class.is-invalid]="fieldError(group.controls.name)"
+                    formControlName="name"
                     autocomplete="off"
-                  />
-                </app-form-field>
-                <app-form-field
-                  label="Clave del documento"
-                  [for]="'req-key-' + i"
-                  [hint]="
-                    group.controls.locked.value
-                      ? 'No se cambia: ya puede haber documentos cargados con ella.'
-                      : 'Se usará: ' + keyPreview(group)
-                  "
-                  [error]="fieldError(group.controls.key)"
-                >
-                  <input
-                    class="field-control uppercase"
-                    [id]="'req-key-' + i"
-                    [class.is-invalid]="fieldError(group.controls.key)"
-                    formControlName="key"
-                    autocomplete="off"
-                    placeholder="Se genera del nombre"
+                    placeholder="Ej. SCTR Salud"
                   />
                 </app-form-field>
                 <app-form-field label="Categoría (quién revisa)" [for]="'req-category-' + i">
-                  <select class="field-control" [id]="'req-category-' + i" formControlName="category">
-                    @for (category of categories; track category.value) {
-                      <option [value]="category.value">{{ category.label }}</option>
-                    }
-                  </select>
-                </app-form-field>
-                <app-form-field
-                  label="Plantilla (enlace)"
-                  [for]="'req-template-' + i"
-                  hint="Opcional. Debe empezar con http:// o https://."
-                  [error]="fieldError(group.controls.templateUrl)"
-                >
-                  <input
-                    class="field-control"
-                    type="url"
-                    [id]="'req-template-' + i"
-                    [class.is-invalid]="fieldError(group.controls.templateUrl)"
-                    formControlName="templateUrl"
-                    autocomplete="off"
+                  <app-select
+                    [inputId]="'req-category-' + i"
+                    [options]="categories"
+                    formControlName="category"
                   />
                 </app-form-field>
               </div>
@@ -279,8 +248,8 @@
           }
         </ul>
 
-        @if (keyError()) {
-          <p class="text-sm text-red-600" role="alert">{{ keyError() }}</p>
+        @if (nameError()) {
+          <p class="text-sm text-red-600" role="alert">{{ nameError() }}</p>
         }
         <div>
           <button appButton type="button" variant="plain" size="sm" (click)="addRequirement()">

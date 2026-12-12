@@ -1,0 +1,66 @@
+<div class="flex flex-col gap-2">
+  <app-breadcrumb [items]="breadcrumb" />
+  <app-page-title
+    title="Todas las solicitudes"
+    description="Consulta todas las solicitudes de la empresa y cambia a sus aprobadores."
+  />
+</div>
+
+<app-sample-data-note [source]="source">
+  las solicitudes reales se mostrarán cuando el servicio esté disponible.
+</app-sample-data-note>
+
+<app-entry-filters
+  [orderNumber]="query().orderNumber ?? ''"
+  [providerDocument]="query().providerDocument ?? ''"
+  (applied)="list.filter($event)"
+  (cleared)="list.clear()"
+/>
+
+<section
+  class="panel flex flex-col gap-4 p-5 sm:p-7"
+  aria-label="Solicitudes"
+  [attr.aria-busy]="entries.isLoading()"
+>
+  @if (entries.error()) {
+    <app-empty-state
+      align="start"
+      tone="error"
+      title="No pudimos cargar las solicitudes"
+      message="Inténtalo nuevamente. Tus filtros se conservarán."
+    >
+      <button appButton type="button" size="action" (click)="entries.reload()">Reintentar</button>
+    </app-empty-state>
+  } @else if (entries.isLoading()) {
+    <app-skeleton [rows]="5" text="Cargando solicitudes…" />
+  } @else if (rows().length === 0) {
+    <app-empty-state
+      align="start"
+      title="No encontramos solicitudes"
+      [message]="
+        list.hasFilters()
+          ? 'Prueba con otro pedido o documento del proveedor.'
+          : 'Cuando se registren solicitudes aparecerán aquí.'
+      "
+    >
+      @if (list.hasFilters()) {
+        <button appButton type="button" size="action" (click)="list.clear()">
+          Limpiar filtros
+        </button>
+      }
+    </app-empty-state>
+  } @else {
+    <app-entry-list [rows]="rows()" [basePath]="detailPath" />
+
+    <app-paginator
+      class="px-0! pb-0!"
+      itemLabel="solicitudes"
+      [page]="query().page"
+      [pageSize]="query().limit"
+      [total]="total()"
+      [pageSizeOptions]="pageSizes"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.changePageSize($event)"
+    />
+  }
+</section>

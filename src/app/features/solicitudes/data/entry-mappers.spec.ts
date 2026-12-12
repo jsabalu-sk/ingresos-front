@@ -81,7 +81,7 @@ describe('entry-mappers', () => {
         ],
         pagination: { limit: 5, page: 2, total: 6, totalPages: 2 },
       },
-      { profile: TRAY_PROFILE.PROFILE_RESPONSIBLE, page: 1, limit: 10 },
+      { page: 1, limit: 10 },
     );
     expect(page.total).toBe(6);
     expect(page.page).toBe(2);
@@ -226,7 +226,9 @@ describe('entry-mappers', () => {
 
   it('reconoce a una persona deshabilitada', () => {
     expect(toEntryPerson({ entry_customer_id: 'a', disabled_cus: true }).deshabilitada).toBe(true);
-    expect(toEntryPerson({ entry_customer_id: 'a', disabled_cus: false }).deshabilitada).toBe(false);
+    expect(toEntryPerson({ entry_customer_id: 'a', disabled_cus: false }).deshabilitada).toBe(
+      false,
+    );
   });
 
   it('arma el cuerpo de POST /entry-customers', () => {

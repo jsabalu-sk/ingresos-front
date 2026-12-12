@@ -183,7 +183,7 @@ export class EntryRequirementsPage {
   protected readonly observationsView = computed<readonly OutcomeObservation[]>(() => {
     const labels = new Map<string, string>();
     for (const row of this.progress.rows()) {
-      if (row.document) labels.set(row.document.id, row.requirement.label);
+      if (row.document) labels.set(row.document.id, row.requirement.name);
     }
     return this.review.observations().map((o) => ({
       label: o.documentId ? (labels.get(o.documentId) ?? 'Documento') : 'Solicitud',
@@ -229,7 +229,7 @@ export class EntryRequirementsPage {
   protected readonly uploadReplacing = signal<EntryDocument | null>(null);
   protected readonly uploadSubject = computed(() => {
     const req = this.uploadRequirement();
-    return req ? `${req.label} · ${req.required ? 'Obligatorio' : 'Opcional'} · de solicitud` : '';
+    return req ? `${req.name} · ${req.required ? 'Obligatorio' : 'Opcional'} · de solicitud` : '';
   });
   /** Registra el archivo como documento del requisito; si reemplaza, quita el anterior. */
   protected readonly saveRequirementFile = (file: StoredFile): Observable<unknown> => {
@@ -240,7 +240,7 @@ export class EntryRequirementsPage {
       .addDocument({
         trayId: this.id(),
         category: requirement.category,
-        typeDocument: requirement.key,
+        typeDocument: requirement.name,
         fileId: file.id,
       })
       .pipe(

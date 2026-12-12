@@ -16,7 +16,7 @@ import { ApiError } from '@core/models';
 import { TenantService } from '@core/tenant/tenant.service';
 import { controlError } from '@shared/forms/form-errors';
 import { minTrimmedLength } from '@shared/forms/validators';
-import { FormFieldComponent, ModalComponent } from '@shared/ui';
+import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
 
 /** Qué se crea: una sociedad o una sede de una sociedad. */
 export type LocationFormKind = 'organization' | 'location';
@@ -24,7 +24,7 @@ export type LocationFormKind = 'organization' | 'location';
 /** Modal "Nueva sociedad" / "Nueva sede" (POST /locations). */
 @Component({
   selector: 'app-location-form-modal',
-  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent],
+  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './location-form-modal.component.html',
 })
@@ -36,6 +36,9 @@ export class LocationFormModalComponent {
   readonly open = model(false);
   readonly kind = input.required<LocationFormKind>();
   readonly organizations = input<readonly Organization[]>([]);
+  protected readonly organizationOptions = computed(() =>
+    toSelectOptions(this.organizations(), (o) => o.id, (o) => o.nombre),
+  );
   /** Sociedad preseleccionada al crear una sede. */
   readonly organizationId = input<string | null>(null);
   readonly saved = output<LocationFormKind>();

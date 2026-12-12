@@ -18,7 +18,9 @@ import {
   EmptyStateComponent,
   FormFieldComponent,
   ModalComponent,
+  SelectComponent,
   SkeletonComponent,
+  toSelectOptions,
 } from '@shared/ui';
 import { forkJoin } from 'rxjs';
 import { UsersRepository } from '../../data/users.repository';
@@ -34,6 +36,7 @@ import { SystemUser, UserRole } from '../../models/system-user.model';
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-roles-modal.component.html',
@@ -59,6 +62,13 @@ export class UserRolesModalComponent {
     const owned = new Set(this.assigned().map((r) => r.id));
     return this.catalog().filter((r) => !owned.has(r.id));
   });
+  protected readonly roleOptions = computed(() =>
+    toSelectOptions(
+      this.available(),
+      (r) => r.id,
+      (r) => (r.descripcion ? `${r.nombre} · ${r.descripcion}` : r.nombre),
+    ),
+  );
   protected readonly selected = signal('');
   protected readonly saving = signal(false);
   protected readonly errorText = signal<string | null>(null);

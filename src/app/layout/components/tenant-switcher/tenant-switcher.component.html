@@ -1,10 +1,12 @@
 @if (tenants.hasMultiple()) {
   <label class="sr-only" for="tenant-select">Empresa</label>
-  <select id="tenant-select" class="form-control max-w-xs" (change)="onChange($event)">
-    @for (t of tenants.available(); track t.id) {
-      <option [value]="t.id" [selected]="t.id === tenants.currentId()">{{ t.nombre }}</option>
-    }
-  </select>
+  <app-select
+    class="max-w-xs"
+    inputId="tenant-select"
+    [options]="tenantOptions()"
+    [value]="'' + (tenants.currentId() ?? '')"
+    (valueChange)="onChange($event)"
+  />
 } @else {
   <span class="block truncate text-sm font-medium text-slate-700">{{
     tenants.current()?.nombre
