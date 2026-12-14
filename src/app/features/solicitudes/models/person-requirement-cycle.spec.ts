@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { personRequirementInCycle } from './entry-request.model';
+import { personRequirementInCycle } from './entry-review.model';
 
 describe('personRequirementInCycle', () => {
   it('quita el CAMO si el ciclo no tiene Salud Ocupacional (Visita Técnica, SOL-0015)', () => {

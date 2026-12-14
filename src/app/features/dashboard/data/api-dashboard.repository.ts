@@ -4,7 +4,7 @@ import { ApiService } from '@core/api/api.service';
 import { TrayProfile } from '@core/config/profiles';
 import { asList } from '@core/data/json-utils';
 import { toEntryTray } from '@features/solicitudes/data/entry-mappers';
-import { EntryTray } from '@features/solicitudes/models/entry-request.model';
+import { EntryTray } from '@features/solicitudes/models';
 import { DashboardSummary } from '../models/dashboard.model';
 import { toDashboardSummary } from './dashboard-mappers';
 import { DashboardRepository } from './dashboard.repository';

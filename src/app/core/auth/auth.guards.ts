@@ -6,6 +6,7 @@ import { FeatureKey } from '@core/config/features';
 import { Role } from '@core/config/roles';
 import { CompanyService } from '@core/tenant/company.service';
 import { TenantService } from '@core/tenant/tenant.service';
+import { ActiveProfileService } from './active-profile.service';
 import { AuthService } from './auth.service';
 
 /** Permite el paso solo con sesión iniciada. */
@@ -44,6 +45,11 @@ export const accessGuard =
   (access: AccessKey): CanActivateFn =>
   () =>
     inject(AuthService).can(access) || inject(Router).parseUrl(APP_PATHS.home);
+
+/** Permite abrir la Bandeja solo si el usuario puede ver solicitudes y tiene alguna bandeja. */
+export const traysGuard: CanActivateFn = () =>
+  (inject(AuthService).can('requests') && inject(ActiveProfileService).hasTrays()) ||
+  inject(Router).parseUrl(APP_PATHS.home);
 
 /** Permite el paso solo si la empresa activa tiene el módulo habilitado. */
 export const featureGuard =

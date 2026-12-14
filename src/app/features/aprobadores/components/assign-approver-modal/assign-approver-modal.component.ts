@@ -15,8 +15,8 @@ import { ApproverUserOption } from '@core/approvers';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { APPROVER_PROFILES, ApproverProfile } from '@core/config/profiles';
 import { Location, Organization } from '@core/locations';
-import { ApiError } from '@core/models';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
 import { ApproversRepository } from '../../data/approvers.repository';
 
@@ -79,8 +79,7 @@ export class AssignApproverModalComponent {
   );
 
   protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly errorText = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
 
   constructor() {
     // Cada vez que se abre empieza vacío.
@@ -88,8 +87,7 @@ export class AssignApproverModalComponent {
       if (!this.open()) return;
       this.form.reset({ usuarioId: '', organizationId: '', locationId: '', profile: '' });
       this.submitted.set(false);
-      this.saving.set(false);
-      this.errorText.set(null);
+      this.submission.reset();
     });
     // Al cambiar de sociedad, la sede elegida deja de valer.
     this.form.controls.organizationId.valueChanges
@@ -102,29 +100,20 @@ export class AssignApproverModalComponent {
   }
 
   protected close(): void {
-    if (!this.saving()) this.open.set(false);
+    if (!this.submission.saving()) this.open.set(false);
   }
 
   protected save(): void {
     this.submitted.set(true);
     const { usuarioId, locationId, profile } = this.form.getRawValue();
-    if (this.saving() || this.form.invalid || !profile) return;
+    if (this.form.invalid || !profile) return;
 
-    this.saving.set(true);
-    this.errorText.set(null);
-    this.repository.create({ usuarioId, locationId, profile }).subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(this.repository.create({ usuarioId, locationId, profile }), {
+      fallbackError: this.texts.error,
+      backendStatuses: [400, 409, 422],
+      onSuccess: () => {
         this.open.set(false);
         this.saved.emit(profile);
-      },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.errorText.set(
-          [400, 409, 422].includes(error.status) && error.message
-            ? error.message
-            : (this.texts.error ?? null),
-        );
       },
     });
   }

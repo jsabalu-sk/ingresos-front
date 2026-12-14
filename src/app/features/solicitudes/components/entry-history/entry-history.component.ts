@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { DATA_SOURCES } from '@core/config/data-sources';
 import { FormatService } from '@core/format/format.service';
-import { EntryHistoryEvent } from '../../models/entry-request.model';
+import { EntryHistoryEvent } from '../../models';
 import { SampleDataNoteComponent } from '../sample-data-note/sample-data-note.component';
 
 /** Línea de tiempo de la solicitud: acción, usuario · fecha y hora, y comentario si existe. */

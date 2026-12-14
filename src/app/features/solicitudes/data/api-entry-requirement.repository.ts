@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
 import { toEntryRequirements } from '@core/entry-types/document-config-mappers';
-import { EntryRequirement } from '../models/entry-request.model';
+import { EntryRequirement } from '../models';
 import { EntryRequirementQuery, EntryRequirementRepository } from './entry-requirement.repository';
 
 @Injectable()

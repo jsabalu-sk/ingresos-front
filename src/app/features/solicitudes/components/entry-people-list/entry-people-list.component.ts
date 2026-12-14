@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import { fullName } from '@core/people';
 import { RouterLink } from '@angular/router';
 import { BadgeComponent, ButtonComponent } from '@shared/ui';
-import { EntryPerson, personProgress } from '../../models/entry-request.model';
+import { EntryPerson, personProgress } from '../../models';
 
 /** Personas de una solicitud con el avance de sus requisitos: tabla en escritorio, tarjetas en móvil. */
 @Component({

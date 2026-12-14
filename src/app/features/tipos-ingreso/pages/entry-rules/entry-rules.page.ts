@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Observable } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { APP_PATHS } from '@core/config/app-paths';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
@@ -7,6 +6,7 @@ import { EntryRule, EntryRuleRepository, EntryTypeCatalog, newEntryRule } from '
 import { LocationRepository } from '@core/locations';
 import { ToastService } from '@core/services/toast.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
+import { SubmitOptions, SubmitState } from '@shared/forms/submit-state';
 import {
   BreadcrumbComponent,
   ButtonComponent,
@@ -103,7 +103,7 @@ export class EntryRulesPage {
   /** Regla que se crea o edita; null con el modal cerrado. */
   protected readonly editing = signal<EntryRule | null>(null);
   protected readonly deleting = signal<EntryRule | null>(null);
-  protected readonly saving = signal(false);
+  protected readonly submission = new SubmitState();
   protected readonly deleteTexts = computed<ModalTexts>(() => ({
     ...MODAL_TEXTS.deleteEntryRule,
     title: `¿Eliminar la regla "${this.deleting()?.name ?? ''}"?`,
@@ -114,38 +114,33 @@ export class EntryRulesPage {
   }
 
   protected save(rule: EntryRule): void {
-    this.run(this.repository.save(this.tipo(), rule), MODAL_TEXTS.entryRule, () =>
-      this.editing.set(null),
+    this.submission.run(
+      this.repository.save(this.tipo(), rule),
+      this.feedback(MODAL_TEXTS.entryRule, () => this.editing.set(null)),
     );
   }
 
   protected remove(): void {
     const rule = this.deleting();
     if (!rule) return;
-    this.run(this.repository.remove(this.tipo(), rule.id), MODAL_TEXTS.deleteEntryRule, () =>
-      this.deleting.set(null),
+    this.submission.run(
+      this.repository.remove(this.tipo(), rule.id),
+      this.feedback(MODAL_TEXTS.deleteEntryRule, () => this.deleting.set(null)),
     );
   }
 
-  /** Ejecuta el cambio, avisa el resultado y recarga la lista. */
-  private run(
-    action: Observable<void>,
+  /** Al terminar: avisa el resultado con un toast y, si funcionó, cierra el modal y recarga la lista. */
+  private feedback(
     texts: { readonly success: string; readonly error: string },
     done: () => void,
-  ): void {
-    if (this.saving()) return;
-    this.saving.set(true);
-    action.subscribe({
-      next: () => {
-        this.saving.set(false);
+  ): SubmitOptions<void> {
+    return {
+      onSuccess: () => {
         done();
         this.toast.success(texts.success);
         this.rulesResource.reload();
       },
-      error: () => {
-        this.saving.set(false);
-        this.toast.error(texts.error);
-      },
-    });
+      onError: () => this.toast.error(texts.error),
+    };
   }
 }

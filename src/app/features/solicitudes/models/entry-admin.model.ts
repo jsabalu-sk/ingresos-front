@@ -1,5 +1,6 @@
 import { Id } from '@core/models';
-import { EntryRequestDetail, isClosedStatus } from './entry-request.model';
+import { EntryRequestDetail } from './entry-request.model';
+import { isClosedStatus } from './entry-review.model';
 
 /** Persona que aprueba una etapa de la solicitud. */
 export interface EntryApprover {

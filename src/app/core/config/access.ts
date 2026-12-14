@@ -1,4 +1,5 @@
 import { TRAY_PROFILE, TrayProfile } from './profiles';
+import { ROLES, Role } from './roles';
 
 /** Perfiles que solo atienden sus solicitudes: no crean ni usan otros módulos. */
 const REQUESTS_ONLY: readonly TrayProfile[] = [
@@ -18,6 +19,8 @@ const ONLY_RESPONSIBLE: readonly TrayProfile[] = [
  * usuario están en la lista: un Proveedor o Salud que además es Responsable las sigue viendo.
  */
 export const HIDDEN_FOR = {
+  /** Bandeja y detalle de solicitudes. */
+  requests: [],
   newRequest: ONLY_RESPONSIBLE,
   inductions: REQUESTS_ONLY,
   gate: ONLY_RESPONSIBLE,
@@ -36,4 +39,28 @@ export type AccessKey = keyof typeof HIDDEN_FOR;
 export function canAccess(trayProfiles: readonly TrayProfile[], access: AccessKey): boolean {
   const hidden: readonly TrayProfile[] = HIDDEN_FOR[access];
   return trayProfiles.length === 0 || trayProfiles.some((p) => !hidden.includes(p));
+}
+
+/** Roles que pueden usar cada función (además de Developer, que ve todo). Se aplica con `enforceRoles`. */
+export const ROLE_ACCESS = {
+  requests: [ROLES.ADMIN, ROLES.APPROVER, ROLES.PROVIDER, ROLES.USER],
+  newRequest: [ROLES.ADMIN, ROLES.USER],
+  inductions: [ROLES.ADMIN, ROLES.INDUCTION],
+  gate: [ROLES.ADMIN, ROLES.GATE],
+  settings: [ROLES.ADMIN],
+  entryAdmin: [ROLES.ADMIN],
+  entryRules: [ROLES.ADMIN],
+  platform: [],
+} as const satisfies Readonly<Record<AccessKey, readonly Role[]>>;
+
+/** Indica si alguno de los roles permite la función; Developer siempre puede. */
+export function roleAllows(roles: readonly Role[], access: AccessKey): boolean {
+  if (roles.includes(ROLES.DEVELOPER)) return true;
+  const allowed: readonly Role[] = ROLE_ACCESS[access];
+  return roles.some((r) => allowed.includes(r));
+}
+
+/** Developer y Administrador ven las cinco bandejas, tengan o no `profiles`. */
+export function seesAllTrays(roles: readonly Role[]): boolean {
+  return roles.includes(ROLES.DEVELOPER) || roles.includes(ROLES.ADMIN);
 }

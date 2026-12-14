@@ -1,5 +1,5 @@
 import { computed } from '@angular/core';
-import { reviewsDocument, reviewsPersonRequirement } from '../models/entry-request.model';
+import { reviewsDocument, reviewsPersonRequirement } from '../models';
 import { EntryPeopleState } from './entry-people-state';
 import { EntryRequirementsProgress } from './entry-requirements-progress';
 import { EntryReviewState } from './entry-review-state';

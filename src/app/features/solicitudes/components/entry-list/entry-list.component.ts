@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { FormatService } from '@core/format/format.service';
 import { BadgeComponent, ButtonComponent } from '@shared/ui';
-import { EntryTray, entryStatusView } from '../../models/entry-request.model';
+import { EntryTray, entryStatusView } from '../../models';
 
 /** Lista de solicitudes (tarjetas en móvil, tabla desde sm) con enlace al detalle. */
 @Component({

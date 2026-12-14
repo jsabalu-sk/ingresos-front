@@ -4,9 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { APP_PATHS } from '@core/config/app-paths';
-import { ApiError } from '@core/models';
 import { CompanyService } from '@core/tenant/company.service';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import {
   ButtonComponent,
   FormFieldComponent,
@@ -50,8 +50,7 @@ export class LoginPage {
     { label: 'Tu cuenta', state: 'current' },
   ];
 
-  protected readonly loading = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
   protected readonly showPassword = signal(false);
   private readonly submitted = signal(false);
 
@@ -73,7 +72,7 @@ export class LoginPage {
   /** Valida las credenciales e inicia sesión en la empresa elegida. */
   protected submit(): void {
     this.submitted.set(true);
-    if (this.form.invalid || this.loading()) return;
+    if (this.form.invalid) return;
 
     this.startLogin(this.auth.login(this.form.getRawValue()), {
       401: 'Usuario o contraseña incorrectos.',
@@ -82,7 +81,7 @@ export class LoginPage {
 
   /** Inicia sesión con el ID token de Google (la cuenta debe estar vinculada desde el menú de usuario). */
   protected loginWithGoogle(credential: string): void {
-    if (this.loading()) return;
+    if (this.submission.saving()) return;
     const notLinked =
       'Tu cuenta de Google no está vinculada a esta empresa. Entra con tu correo y contraseña y vincúlala desde tu menú de usuario.';
     this.startLogin(this.auth.loginWithGoogle(credential), { 401: notLinked, 403: notLinked });
@@ -93,17 +92,9 @@ export class LoginPage {
     login$: Observable<void>,
     messages: Readonly<Partial<Record<number, string>>>,
   ): void {
-    this.loading.set(true);
-    this.errorMessage.set(null);
-    login$.subscribe({
-      next: () => {
-        this.loading.set(false);
-        void this.router.navigateByUrl(APP_PATHS.home);
-      },
-      error: (error: ApiError) => {
-        this.loading.set(false);
-        this.errorMessage.set(messages[error.status] ?? error.message);
-      },
+    this.submission.run(login$, {
+      errorMessage: (error) => messages[error.status] ?? error.message,
+      onSuccess: () => void this.router.navigateByUrl(APP_PATHS.home),
     });
   }
 }

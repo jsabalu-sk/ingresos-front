@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { ReviewTarget } from '../models/entry-request.model';
+import { ReviewTarget } from '../models';
 
 /**
  * Envío de la solicitud. El estado y las etapas se leen siempre del backend (`entry-trays/info`, `entry-trays/cicle`).

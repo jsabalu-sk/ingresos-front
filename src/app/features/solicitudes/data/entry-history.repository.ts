@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { EntryHistoryEvent, ReviewTarget } from '../models/entry-request.model';
+import { EntryHistoryEvent, ReviewTarget } from '../models';
 
 export abstract class EntryHistoryRepository {
   /** Eventos de la solicitud, del más reciente al más antiguo. */

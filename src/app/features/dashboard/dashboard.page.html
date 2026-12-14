@@ -1,32 +1,38 @@
 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
   <div class="flex flex-col gap-1 leading-[1.4]">
     <h1 class="text-2xl font-semibold text-ink">Hola, {{ auth.user()?.nombre }}</h1>
-    <!-- Perfil con el que se piden los indicadores y las últimas solicitudes -->
-    <app-select
-      class="mt-3 w-full sm:w-64"
-      label="Perfil"
-      [options]="activeProfile.options()"
-      [value]="activeProfile.profile()"
-      (valueChange)="activeProfile.setValue($event)"
-    />
+    @if (activeProfile.hasTrays()) {
+      <!-- Perfil con el que se piden los indicadores y las últimas solicitudes -->
+      <app-select
+        class="mt-3 w-full sm:w-64"
+        label="Perfil"
+        [options]="activeProfile.options()"
+        [value]="activeProfile.profile()"
+        (valueChange)="activeProfile.setValue($event)"
+      />
+    }
   </div>
   <div class="flex flex-wrap gap-3">
     @if (isResponsible()) {
       <a appButton size="action" [routerLink]="paths.requestNew">Nueva solicitud</a>
     }
-    <a
-      appButton
-      variant="plain"
-      size="action"
-      [routerLink]="paths.requestInbox"
-      [queryParams]="{ perfil: activeProfile.profile() }"
-    >
-      Ir a la bandeja
-    </a>
+    @if (activeProfile.hasTrays()) {
+      <a
+        appButton
+        variant="plain"
+        size="action"
+        [routerLink]="paths.requestInbox"
+        [queryParams]="{ perfil: activeProfile.profile() }"
+      >
+        Ir a la bandeja
+      </a>
+    }
   </div>
 </div>
 
-@if (trays.error()) {
+@if (!activeProfile.hasTrays()) {
+  <!-- Roles sin bandejas (Garita, Inducción): solo el saludo y el menú -->
+} @else if (trays.error()) {
   <section class="panel p-5 sm:p-6">
     <app-empty-state align="start" tone="error" title="No pudimos cargar tus solicitudes">
       <button appButton type="button" size="action" (click)="trays.reload()">Reintentar</button>

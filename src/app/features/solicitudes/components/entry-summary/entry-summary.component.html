@@ -53,20 +53,23 @@
           </div>
         }
         @if (data.pedido; as order) {
-          <div>
-            <dt class="text-xs text-ink-muted">Pedido</dt>
-            <dd class="text-ink">{{ order.numero || '—' }} · {{ order.descripcion || '—' }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-ink-muted">Monto</dt>
-            <dd class="text-ink">{{ format.amount(order.monto, order.moneda) }}</dd>
-          </div>
+          <!-- Contrato y monto arriba; el pedido (con su descripción) abajo, a todo el ancho -->
           @if (order.contrato) {
             <div>
               <dt class="text-xs text-ink-muted">Contrato</dt>
               <dd class="text-ink">{{ order.contrato }}</dd>
             </div>
           }
+          <div>
+            <dt class="text-xs text-ink-muted">Monto</dt>
+            <dd class="text-ink">{{ format.amount(order.monto, order.moneda) }}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs text-ink-muted">Pedido</dt>
+            <dd class="break-words text-ink">
+              {{ order.numero || '—' }} · {{ order.descripcion || '—' }}
+            </dd>
+          </div>
         }
         @if (data.motivo; as motive) {
           <div>

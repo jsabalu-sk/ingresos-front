@@ -4,7 +4,7 @@ import { ApiService } from '@core/api/api.service';
 import { ApproverUserOption } from '@core/approvers';
 import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail } from '../models/entry-admin.model';
-import { EntryListQuery, EntryTray } from '../models/entry-request.model';
+import { EntryListQuery, EntryTray } from '../models';
 import { ChangeApproverDto, toAdminEntry, toEntryAdminDetail } from './entry-admin-mappers';
 import { EntryAdminRepository } from './entry-admin.repository';
 import { toEntryTrayPage } from './entry-mappers';

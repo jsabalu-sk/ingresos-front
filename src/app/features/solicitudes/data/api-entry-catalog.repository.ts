@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
 import { asList } from '@core/data/json-utils';
-import { Location, Organization, Responsible } from '../models/entry-request.model';
+import { Location, Organization, Responsible } from '../models';
 import { EntryCatalogRepository } from './entry-catalog.repository';
 import { toLocation, toOrganization } from '@core/locations';
 import { toResponsible } from './entry-mappers';

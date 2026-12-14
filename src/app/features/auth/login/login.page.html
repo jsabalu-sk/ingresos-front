@@ -65,12 +65,12 @@
       </app-form-field>
     </div>
 
-    @if (errorMessage()) {
-      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
 
     <div class="w-full max-w-90 self-center">
-      <button appButton type="submit" size="lg" block [loading]="loading()">
+      <button appButton type="submit" size="lg" block [loading]="submission.saving()">
         <span class="flex-1 text-center">Iniciar sesión</span>
         <app-icon name="arrow-right-inverse" />
       </button>

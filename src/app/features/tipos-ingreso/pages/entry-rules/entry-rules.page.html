@@ -131,7 +131,7 @@
 
 <app-entry-rule-modal
   [(rule)]="editing"
-  [busy]="saving()"
+  [busy]="submission.saving()"
   [usesMotives]="usesMotives()"
   [motives]="motiveOptions()"
   [locations]="locationOptions()"
@@ -144,7 +144,7 @@
   size="sm"
   [texts]="deleteTexts()"
   [open]="!!deleting()"
-  [busy]="saving()"
-  (openChange)="!$event && !saving() && deleting.set(null)"
+  [busy]="submission.saving()"
+  (openChange)="!$event && !submission.saving() && deleting.set(null)"
   (primary)="remove()"
 />

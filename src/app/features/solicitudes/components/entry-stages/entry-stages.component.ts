@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BadgeComponent } from '@shared/ui';
-import { EntryStage, stageStatusView } from '../../models/entry-request.model';
+import { EntryStage, stageStatusView } from '../../models';
 
 /** Etapas del ciclo de aprobación en orden: una tarjeta por etapa (en columnas desde tablet). */
 @Component({

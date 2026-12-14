@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ReviewTarget } from '../models/entry-request.model';
+import { ReviewTarget } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 import { EntryReviewRepository } from './entry-review.repository';
 

@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { EntryListQuery } from '../models/entry-request.model';
+import { EntryListQuery } from '../models';
 
 export const ENTRY_PAGE_SIZES = [5, 10, 20] as const;
 const DEFAULT_PAGE_SIZE = 5;

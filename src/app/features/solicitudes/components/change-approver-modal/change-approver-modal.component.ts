@@ -11,7 +11,7 @@ import {
 import { ApproverUserRepository } from '@core/approvers';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
 import { isTrayProfile, trayProfileLabel } from '@core/config/profiles';
-import { ApiError } from '@core/models';
+import { SubmitState } from '@shared/forms/submit-state';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
 import { EntryAdminRepository } from '../../data/entry-admin.repository';
@@ -65,8 +65,7 @@ export class ChangeApproverModalComponent {
 
   protected readonly userId = signal('');
   protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly errorText = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
   protected readonly fieldError = computed(() =>
     this.submitted() && !this.userId() ? 'Elige al nuevo aprobador.' : null,
   );
@@ -77,35 +76,26 @@ export class ChangeApproverModalComponent {
       if (!this.approver()) return;
       this.userId.set('');
       this.submitted.set(false);
-      this.errorText.set(null);
+      this.submission.reset();
     });
   }
 
   protected close(): void {
-    if (!this.saving()) this.approver.set(null);
+    if (!this.submission.saving()) this.approver.set(null);
   }
 
   protected save(): void {
     this.submitted.set(true);
     const approver = this.approver();
     const user = this.candidates().find((u) => String(u.id) === this.userId());
-    if (this.saving() || !approver || !user) return;
+    if (!approver || !user) return;
 
-    this.saving.set(true);
-    this.errorText.set(null);
-    this.repository.changeApprover(approver.id, user).subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(this.repository.changeApprover(approver.id, user), {
+      fallbackError: MODAL_TEXTS.changeApprover.error,
+      backendStatuses: [400, 409, 422],
+      onSuccess: () => {
         this.approver.set(null);
         this.saved.emit();
-      },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.errorText.set(
-          [400, 409, 422].includes(error.status) && error.message
-            ? error.message
-            : MODAL_TEXTS.changeApprover.error,
-        );
       },
     });
   }

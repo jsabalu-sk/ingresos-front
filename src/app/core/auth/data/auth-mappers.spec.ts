@@ -79,7 +79,7 @@ describe('toUser', () => {
       TRAY_PROFILE.PROFILE_PROVIDER,
       TRAY_PROFILE.PROFILE_SALUD,
     ]);
-    expect(user.roles).toEqual([]);
+    expect(user.roles).toEqual([ROLES.PROVIDER]);
   });
 
   it('usa `profiles` (login y /auth/me) y descarta códigos desconocidos', () => {
@@ -118,5 +118,26 @@ describe('toUser', () => {
     const user = toUser({ roles: [{ rol_nombre: 'Administrador' }] }, 'a@x.com');
     expect(user.roles).toEqual([ROLES.ADMIN]);
     expect(user.trayProfiles).toEqual([]);
+  });
+
+  it('reconoce los 7 roles reales de GET /users/roles (con o sin tilde)', () => {
+    const names = ['Administrador', 'Aprobador', 'Developer', 'Garita', 'Inducción', 'Proveedor', 'Usuario'];
+    const user = toUser({ roles: names.map((rol_nombre) => ({ rol_nombre })) }, 'a@x.com');
+    expect(user.roles).toEqual([
+      ROLES.ADMIN,
+      ROLES.APPROVER,
+      ROLES.DEVELOPER,
+      ROLES.GATE,
+      ROLES.INDUCTION,
+      ROLES.PROVIDER,
+      ROLES.USER,
+    ]);
+  });
+
+  it('reconoce el rol developer en texto u objeto', () => {
+    expect(toUser({ roles: ['developer'] }, 'a@x.com').roles).toEqual([ROLES.DEVELOPER]);
+    expect(toUser({ roles: [{ rol_nombre: 'Developer' }] }, 'a@x.com').roles).toEqual([
+      ROLES.DEVELOPER,
+    ]);
   });
 });

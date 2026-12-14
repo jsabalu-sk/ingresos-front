@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { APP_PATHS } from '@core/config/app-paths';
-import { ApiError } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
 import { PersonFieldsComponent } from '@shared/forms/person-fields/person-fields.component';
 import { personFormGroup } from '@shared/forms/person-fields/person-form';
+import { SubmitState } from '@shared/forms/submit-state';
 import {
   ButtonComponent,
   FormFieldComponent,
@@ -48,8 +48,7 @@ export class NewInductionPage {
     (type) => INDUCTION_TYPE_LABELS[type],
   );
 
-  protected readonly saving = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
   protected readonly submitted = signal(false);
 
   protected readonly form = this.fb.group({
@@ -60,20 +59,14 @@ export class NewInductionPage {
   /** Registra la inducción y vuelve al listado. */
   protected submit(): void {
     this.submitted.set(true);
-    if (this.form.invalid || this.saving()) return;
+    if (this.form.invalid) return;
 
     const { tipo, persona } = this.form.getRawValue();
-    this.saving.set(true);
-    this.errorMessage.set(null);
-    this.repository.create({ tipo, persona }).subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(this.repository.create({ tipo, persona }), {
+      backendStatuses: 'all',
+      onSuccess: () => {
         this.toast.success('Inducción creada.');
         void this.router.navigateByUrl(APP_PATHS.inductions);
-      },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.errorMessage.set(error.message);
       },
     });
   }

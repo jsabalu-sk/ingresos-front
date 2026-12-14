@@ -1,4 +1,5 @@
-import { isObservedDocument, isReviewedDocument, requestOutcome } from './entry-request.model';
+import { isObservedDocument, isReviewedDocument } from './entry-document.model';
+import { requestOutcome } from './entry-review.model';
 
 describe('requestOutcome', () => {
   it('sin resultado mientras está por completar', () => {

@@ -1,0 +1,69 @@
+import { Id } from '@core/models';
+import { StatusView, StatusViewMap, statusViewFrom } from '@core/entries';
+
+/** Documento cargado en la solicitud (GET /entry-documents/{entry_tray_id}); el estado depende del perfil. */
+export interface EntryDocument {
+  readonly id: Id;
+  readonly categoria: string;
+  readonly tipo: string;
+  /** Estado para este perfil (ej. uploaded, pending). */
+  readonly estado: string;
+  readonly archivo: string | null;
+  /** Clave del archivo para GET /files/download/{url_storage}. */
+  readonly storageKey: string | null;
+  /** `is_send`: el documento ya se envió a revisión (el revisor puede evaluarlo). */
+  readonly enviado: boolean;
+}
+
+/** Estados de documento del backend → etiqueta y color. */
+export const DOCUMENT_STATUS_VIEW: StatusViewMap = {
+  UPLOADED: { label: 'Cargado', color: 'success' },
+  PENDING: { label: 'Pendiente de revisión', color: 'slate' },
+  APPROVED: { label: 'Aprobado', color: 'success' },
+  OBSERVED: { label: 'Observado', color: 'danger' },
+  // Observar = REJECTED; Revertir (REVERT) deshace la revisión y el documento vuelve a quedar por revisar.
+  REJECTED: { label: 'Observado', color: 'danger' },
+  REVERT: { label: 'Cargado', color: 'success' },
+  REVERTED: { label: 'Cargado', color: 'success' },
+};
+
+/**
+ * `evaluation_result` de `entry-documents/evaluate` y `entry-customers/evaluate` (APPROVED | REVERT | REJECTED):
+ * aprobar, observar (REJECTED) y revertir la revisión (REVERT).
+ */
+export const DOCUMENT_EVALUATION = {
+  APPROVE: 'APPROVED',
+  OBSERVE: 'REJECTED',
+  REVERT: 'REVERT',
+} as const;
+
+export type DocumentEvaluation = (typeof DOCUMENT_EVALUATION)[keyof typeof DOCUMENT_EVALUATION];
+
+/** Indica si el documento quedó observado (debe corregirse). */
+export function isObservedDocument(estado: string | undefined): boolean {
+  return ['OBSERVED', 'REJECTED'].includes((estado ?? '').toUpperCase());
+}
+
+/** Ya revisado (aprobado u observado): solo se puede revertir. */
+export function isReviewedDocument(estado: string | undefined): boolean {
+  return (estado ?? '').toUpperCase() === 'APPROVED' || isObservedDocument(estado);
+}
+
+/** Etiqueta y color del estado de un documento. */
+export function documentStatusView(estado: string): StatusView {
+  return statusViewFrom(DOCUMENT_STATUS_VIEW, estado);
+}
+
+/** Documento a registrar en la solicitud (POST /entry-documents). */
+export interface NewEntryDocument {
+  readonly trayId: Id;
+  readonly category: string;
+  readonly typeDocument: string;
+  readonly fileId: Id;
+}
+
+/** Reglas al cargar un requisito: se acepta cualquier tipo de archivo (`accept` vacío) hasta el tamaño máximo. */
+export const DOCUMENT_UPLOAD_RULES = {
+  accept: '',
+  maxBytes: 50 * 1024 * 1024,
+} as const;

@@ -6,16 +6,15 @@ import { AuthToken, User } from '@core/models';
 const TOKEN_KEYS = ['access_token', 'accessToken', 'token', 'jwt'] as const;
 
 const ROLE_ALIASES: Readonly<Record<string, Role>> = {
-  admin: ROLES.ADMIN,
+  developer: ROLES.DEVELOPER,
+  desarrollador: ROLES.DEVELOPER,
   administrador: ROLES.ADMIN,
-  administrator: ROLES.ADMIN,
-  // Nombre supuesto: falta confirmarlo con el backend.
-  'administrador de ingresos': ROLES.ENTRY_ADMIN,
-  admin_ingresos: ROLES.ENTRY_ADMIN,
-  operador: ROLES.OPERADOR,
-  operator: ROLES.OPERADOR,
-  consulta: ROLES.CONSULTA,
-  viewer: ROLES.CONSULTA,
+  admin: ROLES.ADMIN,
+  aprobador: ROLES.APPROVER,
+  proveedor: ROLES.PROVIDER,
+  usuario: ROLES.USER,
+  garita: ROLES.GATE,
+  induccion: ROLES.INDUCTION,
 };
 
 /** Lugares donde el backend puede dejar el token: raíz, `data` o el objeto `token` ({ accessToken, refreshToken, expiresIn }). */
@@ -58,7 +57,8 @@ function roleName(value: unknown): string | undefined {
 
 /** Convierte un nombre de rol del backend a un rol conocido del front. */
 function toRole(name: string): Role | null {
-  return ROLE_ALIASES[name.toLowerCase()] ?? null;
+  const key = name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return ROLE_ALIASES[key] ?? null;
 }
 
 /** Código de un elemento de `profiles` (ej. `"user_salud"`); null si no es de `TRAY_PROFILE`. */

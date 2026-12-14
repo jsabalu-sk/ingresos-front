@@ -3,7 +3,7 @@ import { ApproverUserOption } from '@core/approvers';
 import { TRAY_PROFILE, TrayProfile } from '@core/config/profiles';
 import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail, EntryApprover } from '../models/entry-admin.model';
-import { EntryListQuery, EntryRequestDetail, EntryTray } from '../models/entry-request.model';
+import { EntryListQuery, EntryRequestDetail, EntryTray } from '../models';
 import { EntryAdminRepository } from './entry-admin.repository';
 
 const DELAY = 300;

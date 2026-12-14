@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Location, Organization, Responsible } from '../models/entry-request.model';
+import { Location, Organization, Responsible } from '../models';
 
 /** Listas que usa el formulario de solicitud: sociedades, sedes y responsables de la empresa activa. */
 export abstract class EntryCatalogRepository {

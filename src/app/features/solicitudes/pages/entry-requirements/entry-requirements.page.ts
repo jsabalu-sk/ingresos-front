@@ -43,7 +43,7 @@ import {
   isReviewedDocument,
   requestOutcome,
   reviewsDocument,
-} from '../../models/entry-request.model';
+} from '../../models';
 
 /**
  * P-09 · Requisitos (cargar, reemplazar, enviar) y P-13 · Revisión (aprobar u observar documentos y decidir)

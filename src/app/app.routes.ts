@@ -1,7 +1,6 @@
 import { Route, Routes } from '@angular/router';
-import { accessGuard, authGuard, roleGuard, tenantGuard } from '@core/auth/auth.guards';
+import { accessGuard, authGuard, tenantGuard } from '@core/auth/auth.guards';
 import { APP_PATHS, AppPath } from '@core/config/app-paths';
-import { ROLES } from '@core/config/roles';
 import { ApiDashboardRepository } from '@features/dashboard/data/api-dashboard.repository';
 import { DashboardRepository } from '@features/dashboard/data/dashboard.repository';
 import { AuthLayoutComponent } from '@layout/auth-layout/auth-layout.component';
@@ -20,11 +19,11 @@ function comingSoon(path: AppPath, heading: string, extra: Partial<Route> = {}):
 }
 
 const adminOnly: Partial<Route> = {
-  canActivate: [roleGuard(ROLES.ADMIN), accessGuard('settings')],
+  canActivate: [accessGuard('settings')],
 };
 const inductionsAccess: Partial<Route> = { canActivate: [accessGuard('inductions')] };
 const superadminOnly: Partial<Route> = {
-  canActivate: [roleGuard(ROLES.SUPERADMIN), accessGuard('platform')],
+  canActivate: [accessGuard('platform')],
 };
 
 export const routes: Routes = [
@@ -46,11 +45,6 @@ export const routes: Routes = [
         providers: [{ provide: DashboardRepository, useClass: ApiDashboardRepository }],
         loadComponent: () =>
           import('@features/dashboard/dashboard.page').then((m) => m.DashboardPage),
-      },
-      {
-        path: 'ingresos',
-        loadChildren: () =>
-          import('@features/ingresos/ingresos.routes').then((m) => m.INGRESOS_ROUTES),
       },
       // Va antes de 'inducciones' para que no la capture la ruta ':id' del módulo.
       comingSoon(APP_PATHS.inductionCollaborators, 'Colaboradores', inductionsAccess),

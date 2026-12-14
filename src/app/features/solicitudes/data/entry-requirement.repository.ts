@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Id } from '@core/models';
-import { EntryRequirement } from '../models/entry-request.model';
+import { EntryRequirement } from '../models';
 
 /** Solicitud de la que se piden los requisitos (su bandeja). */
 export interface EntryRequirementQuery {

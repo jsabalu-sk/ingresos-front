@@ -17,11 +17,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
-import { ApiError, Company } from '@core/models';
+import { Company } from '@core/models';
 import { USER_DOCUMENT_TYPES, documentRule } from '@core/people';
 import { CompanyService } from '@core/tenant/company.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import { documentNumber, minTrimmedLength, revalidateOn } from '@shared/forms/validators';
 import { Observable, of, switchMap } from 'rxjs';
 import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
@@ -77,8 +78,7 @@ export class UserFormModalComponent {
   });
   protected readonly rule = computed(() => documentRule(USER_DOCUMENT_TYPES, this.tipo()));
   protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly errorText = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
 
   constructor() {
     revalidateOn(this.form.controls.tipoDocumento, this.form.controls.numeroDocumento);
@@ -106,8 +106,7 @@ export class UserFormModalComponent {
         password: '',
       });
       this.submitted.set(false);
-      this.saving.set(false);
-      this.errorText.set(null);
+      this.submission.reset();
     });
   }
 
@@ -126,12 +125,12 @@ export class UserFormModalComponent {
   }
 
   protected close(): void {
-    if (!this.saving()) this.open.set(false);
+    if (!this.submission.saving()) this.open.set(false);
   }
 
   protected save(): void {
     this.submitted.set(true);
-    if (this.saving() || this.form.invalid) return;
+    if (this.form.invalid) return;
 
     const { empresa, nombre, email, password, tipoDocumento, numeroDocumento } =
       this.form.getRawValue();
@@ -148,19 +147,11 @@ export class UserFormModalComponent {
           )
       : this.repository.create({ nombre, email, password }, schemaOf(company!));
 
-    this.saving.set(true);
-    this.errorText.set(null);
-    request.subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(request, {
+      fallbackError: this.texts().error,
+      onSuccess: () => {
         this.open.set(false);
         this.saved.emit();
-      },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.errorText.set(
-          error.status === 400 && error.message ? error.message : (this.texts().error ?? null),
-        );
       },
     });
   }

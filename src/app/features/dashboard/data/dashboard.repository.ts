@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { TrayProfile } from '@core/config/profiles';
-import { EntryTray } from '@features/solicitudes/models/entry-request.model';
+import { EntryTray } from '@features/solicitudes/models';
 import { DashboardSummary } from '../models/dashboard.model';
 
 /** Datos del Inicio (P-01) por perfil de bandeja. */

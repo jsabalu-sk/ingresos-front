@@ -3,9 +3,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { APP_PATHS } from '@core/config/app-paths';
-import { ApiError } from '@core/models';
 import { CompanyService } from '@core/tenant/company.service';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import {
   ButtonComponent,
   FormFieldComponent,
@@ -41,8 +41,7 @@ export class RecoverAccountPage {
       'Te enviaremos las instrucciones para recuperar el acceso.',
   );
 
-  protected readonly loading = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
   private readonly submitted = signal(false);
 
   protected readonly form = this.fb.group({
@@ -60,20 +59,14 @@ export class RecoverAccountPage {
   /** Pide al backend el envío de instrucciones y pasa a la confirmación. */
   protected submit(): void {
     this.submitted.set(true);
-    if (this.form.invalid || this.loading()) return;
+    if (this.form.invalid) return;
 
     const email = this.form.controls.email.value.trim();
-    this.loading.set(true);
-    this.errorMessage.set(null);
-    this.auth.requestPasswordReset(email).subscribe({
-      next: () => {
-        this.loading.set(false);
+    this.submission.run(this.auth.requestPasswordReset(email), {
+      backendStatuses: 'all',
+      onSuccess: () => {
         const state: RecoverySentState = { email };
         void this.router.navigateByUrl(APP_PATHS.recoverySent, { state });
-      },
-      error: (error: ApiError) => {
-        this.loading.set(false);
-        this.errorMessage.set(error.message);
       },
     });
   }

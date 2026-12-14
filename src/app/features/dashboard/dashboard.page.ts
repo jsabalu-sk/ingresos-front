@@ -51,7 +51,7 @@ export class DashboardPage {
 
   /** Conteos (`stack`) y últimas solicitudes (`last-entries`) del perfil activo. */
   protected readonly trays = tenantResource({
-    params: () => this.activeProfile.profile(),
+    params: () => (this.activeProfile.hasTrays() ? this.activeProfile.profile() : undefined),
     stream: (profile) =>
       forkJoin({
         summary: this.repository.summary(profile),

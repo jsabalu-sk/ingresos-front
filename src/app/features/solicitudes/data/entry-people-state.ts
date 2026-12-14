@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { tenantResource } from '@core/tenant/tenant-resource';
-import { personProgress, personRequirementInCycle } from '../models/entry-request.model';
+import { personProgress, personRequirementInCycle } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 
 /**

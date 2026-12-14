@@ -23,7 +23,7 @@ import { EntrySummaryComponent } from '../../components/entry-summary/entry-summ
 import { EntrySubmitComponent } from '../../components/entry-submit/entry-submit.component';
 import { EntryTrayErrorComponent } from '../../components/entry-tray-error/entry-tray-error.component';
 import { EntryTrayContext } from '../../data/entry-tray-context';
-import { entryStatusView } from '../../models/entry-request.model';
+import { entryStatusView } from '../../models';
 
 export type EntrySection = 'requisitos' | 'personas' | 'etapas' | 'historial';
 

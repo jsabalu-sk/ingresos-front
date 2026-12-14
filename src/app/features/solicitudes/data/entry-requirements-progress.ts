@@ -6,7 +6,7 @@ import {
   StatusView,
   documentStatusView,
   isObservedDocument,
-} from '../models/entry-request.model';
+} from '../models';
 import { EntryRequirementRepository } from './entry-requirement.repository';
 import { EntryTrayState } from './entry-tray-state';
 

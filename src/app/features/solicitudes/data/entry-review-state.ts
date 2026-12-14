@@ -6,7 +6,7 @@ import {
   ReviewTarget,
   STAGE_BY_PROFILE,
   isClosedStatus,
-} from '../models/entry-request.model';
+} from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 import { EntryReviewRepository } from './entry-review.repository';
 import { EntryTrayState } from './entry-tray-state';

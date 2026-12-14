@@ -2,7 +2,7 @@ import { Observable } from 'rxjs';
 import { ApproverUserOption } from '@core/approvers';
 import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail } from '../models/entry-admin.model';
-import { EntryListQuery, EntryTray } from '../models/entry-request.model';
+import { EntryListQuery, EntryTray } from '../models';
 
 /** Administración de solicitudes: todas las de la empresa, sin perfil de bandeja. */
 export abstract class EntryAdminRepository {

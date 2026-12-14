@@ -33,6 +33,7 @@ import {
 import { ToastService } from '@core/services/toast.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import {
   BreadcrumbComponent,
   ButtonComponent,
@@ -110,7 +111,7 @@ export class EntryTypeEditPage {
   ]);
 
   protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
+  protected readonly submission = new SubmitState();
   protected readonly confirmReset = signal(false);
   protected readonly nameError = signal<string | null>(null);
 
@@ -199,35 +200,25 @@ export class EntryTypeEditPage {
       this.toast.error(noMotives ? 'Agrega al menos un motivo.' : 'Revisa los campos marcados.');
       return;
     }
-    this.saving.set(true);
-    this.catalog.save(toEntryTypeConfig(type.value, value)).subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(this.catalog.save(toEntryTypeConfig(type.value, value)), {
+      onSuccess: () => {
         this.toast.success('Tipo de ingreso guardado.');
         void this.router.navigateByUrl(this.listPath);
       },
-      error: () => {
-        this.saving.set(false);
-        this.toast.error('No se pudo guardar el tipo de ingreso. Inténtalo de nuevo.');
-      },
+      onError: () => this.toast.error('No se pudo guardar el tipo de ingreso. Inténtalo de nuevo.'),
     });
   }
 
   protected reset(): void {
     const type = this.type();
     if (!type) return;
-    this.saving.set(true);
-    this.catalog.reset(type.value).subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(this.catalog.reset(type.value), {
+      onSuccess: () => {
         this.confirmReset.set(false);
         this.typeResource.reload();
         this.toast.success(this.resetTexts.success);
       },
-      error: () => {
-        this.saving.set(false);
-        this.toast.error(this.resetTexts.error);
-      },
+      onError: () => this.toast.error(this.resetTexts.error),
     });
   }
 

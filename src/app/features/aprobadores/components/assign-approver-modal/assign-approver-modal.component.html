@@ -3,7 +3,7 @@
   primaryForm="assign-approver-form"
   [texts]="texts"
   [open]="open()"
-  [busy]="saving()"
+  [busy]="submission.saving()"
   (openChange)="$event ? null : close()"
 >
   <form
@@ -60,8 +60,8 @@
       />
     </app-form-field>
 
-    @if (errorText()) {
-      <p class="form-error" role="alert">{{ errorText() }}</p>
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
   </form>
 </app-modal>

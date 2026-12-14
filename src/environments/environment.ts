@@ -9,7 +9,7 @@ export const environment: AppConfig = {
   // Sin servicio en el backend (pendientes 59 y 60): quitar cada una cuando exista.
   unavailable: ['entryAdmin', 'entryRules'],
   // Roles y permisos aún no definidos: todo visible.
-  enforceRoles: false,
+  enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
   googleClientId: publicEnv.googleClientId,
   refreshInCookie: publicEnv.refreshInCookie,

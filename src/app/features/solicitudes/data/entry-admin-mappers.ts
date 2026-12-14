@@ -1,6 +1,6 @@
 import { asJson, asList, text } from '@core/data/json-utils';
 import { EntryAdminDetail, EntryApprover } from '../models/entry-admin.model';
-import { EntryTray } from '../models/entry-request.model';
+import { EntryTray } from '../models';
 import { toEntryRequestDetail, toEntryTray } from './entry-mappers';
 
 /** Cuerpo provisional de PUT /entry-admin/approver. */

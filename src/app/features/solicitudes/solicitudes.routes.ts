@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
 import { ApiApproverUserRepository, ApproverUserRepository } from '@core/approvers';
-import { accessGuard, roleGuard } from '@core/auth/auth.guards';
+import { accessGuard, traysGuard } from '@core/auth/auth.guards';
 import { DATA_SOURCES } from '@core/config/data-sources';
-import { ROLES } from '@core/config/roles';
 import { provideRepository } from '@core/data';
 import { ApiEntryAdminRepository } from './data/api-entry-admin.repository';
 import { EntryAdminRepository } from './data/entry-admin.repository';
@@ -45,6 +44,7 @@ export const SOLICITUDES_ROUTES: Routes = [
     children: [
       {
         path: 'bandeja',
+        canActivate: [traysGuard],
         title: 'Bandeja de solicitudes · ingresa',
         loadComponent: () =>
           import('./pages/entry-inbox/entry-inbox.page').then((m) => m.EntryInboxPage),
@@ -61,7 +61,7 @@ export const SOLICITUDES_ROUTES: Routes = [
       // Antes de ':id' para que no la capture. Aquí :id es el entry_request_id (no hay perfil de bandeja).
       {
         path: 'administracion',
-        canActivate: [roleGuard(ROLES.ADMIN, ROLES.ENTRY_ADMIN), accessGuard('entryAdmin')],
+        canActivate: [accessGuard('entryAdmin')],
         children: [
           {
             path: '',
@@ -85,6 +85,7 @@ export const SOLICITUDES_ROUTES: Routes = [
       // hijas que se muestran debajo de la cabecera, para poder compartir el enlace directo (p. ej. /etapas).
       {
         path: ':id',
+        canActivate: [accessGuard('requests')],
         loadComponent: () =>
           import('./pages/entry-detail/entry-detail.page').then((m) => m.EntryDetailPage),
         children: [

@@ -16,7 +16,7 @@ import {
   NewEntryDocument,
   NewEntryPerson,
   NewEntryRequest,
-} from '../models/entry-request.model';
+} from '../models';
 import {
   AddCustomerToEntryDto,
   CreateEntryDocumentDto,

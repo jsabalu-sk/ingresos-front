@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { FormatService } from '@core/format/format.service';
-import { EntryRequestDetail } from '../../models/entry-request.model';
+import { EntryRequestDetail } from '../../models';
 
 /** Datos de la solicitud: generales y proveedor, pedido o motivo. */
 @Component({

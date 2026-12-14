@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
-import { ApiError } from '@core/models';
+import { SubmitState } from '@shared/forms/submit-state';
 import { ToastService } from '@core/services/toast.service';
 import {
   BadgeComponent,
@@ -70,8 +70,7 @@ export class UserRolesModalComponent {
     ),
   );
   protected readonly selected = signal('');
-  protected readonly saving = signal(false);
-  protected readonly errorText = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
 
   constructor() {
     // Cada vez que se abre: carga el catálogo y los roles del usuario.
@@ -86,7 +85,7 @@ export class UserRolesModalComponent {
     this.loading.set(true);
     this.loadError.set(false);
     this.selected.set('');
-    this.errorText.set(null);
+    this.submission.setError(null);
     forkJoin({ catalog: this.repository.roles(), assigned: this.repository.rolesOf(id) }).subscribe({
       next: ({ catalog, assigned }) => {
         this.catalog.set(catalog);
@@ -102,32 +101,24 @@ export class UserRolesModalComponent {
 
   protected select(value: string): void {
     this.selected.set(value);
-    this.errorText.set(null);
+    this.submission.setError(null);
   }
 
   protected close(): void {
-    if (!this.saving()) this.open.set(false);
+    if (!this.submission.saving()) this.open.set(false);
   }
 
   /** Asigna el rol elegido y vuelve a leer los roles del usuario. */
   protected assign(): void {
     const id = this.user()?.id;
     const roleId = this.selected();
-    if (!id || !roleId || this.saving()) return;
+    if (!id || !roleId) return;
 
-    this.saving.set(true);
-    this.errorText.set(null);
-    this.repository.assignRole(id, roleId).subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(this.repository.assignRole(id, roleId), {
+      fallbackError: MODAL_TEXTS.userRoles.error,
+      onSuccess: () => {
         this.toast.success(MODAL_TEXTS.userRoles.success);
         this.load();
-      },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.errorText.set(
-          error.status === 400 && error.message ? error.message : MODAL_TEXTS.userRoles.error,
-        );
       },
     });
   }

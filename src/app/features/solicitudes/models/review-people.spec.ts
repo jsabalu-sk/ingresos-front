@@ -1,6 +1,6 @@
 import { TRAY_PROFILE } from '@core/config/profiles';
 import { describe, expect, it } from 'vitest';
-import { reviewsDocuments, reviewsPeople } from './entry-request.model';
+import { reviewsDocuments, reviewsPeople } from './entry-review.model';
 
 describe('reviewsPeople', () => {
   it('SMA solo ve documentos; Gestor y Salud revisan personas', () => {

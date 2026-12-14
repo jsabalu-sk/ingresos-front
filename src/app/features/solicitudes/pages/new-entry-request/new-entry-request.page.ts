@@ -10,27 +10,18 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  FormGroup,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { APP_PATHS } from '@core/config/app-paths';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { EntryTypeCatalog } from '@core/entry-types/entry-type-catalog.service';
-import { ApiError } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { controlError } from '@shared/forms/form-errors';
-import { documentNumber } from '@shared/forms/validators';
+import { SubmitState } from '@shared/forms/submit-state';
 import {
   BreadcrumbComponent,
   ButtonComponent,
@@ -48,34 +39,16 @@ import {
   CreatedEntryRequest,
   EntrySection,
   MOTIVE_OTHER,
-  NewEntryRequest,
   PROVIDER_DOCUMENT_TYPES,
   SectionRule,
-} from '../../models/entry-request.model';
-
-const isFilled = (value: unknown): boolean =>
-  value !== null && value !== undefined && String(value).trim() !== '';
-
-/** Error con mensaje propio (lo muestra controlError). */
-const message = (text: string): ValidationErrors => ({ message: text });
-
-/** El fin no puede ser anterior al inicio (yyyy-MM-dd, se comparan como texto; mismo día permitido). */
-const dateRangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
-  const inicio = group.get('inicio')?.value as string;
-  const fin = group.get('fin')?.value as string;
-  if (!inicio || !fin) return null;
-  return fin >= inicio ? null : { dateRange: true };
-};
-
-/** Fecha yyyy-MM-dd a ISO sin hora (medianoche UTC, igual a como la muestra FormatService.date). */
-function toIsoDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toISOString();
-}
-
-const positiveAmount: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
-  control.value === null || control.value === '' || Number(control.value) > 0
-    ? null
-    : message('Debe ser mayor que 0.');
+} from '../../models';
+import {
+  FindEntryType,
+  buildEntryRequestForm,
+  resetEntryRequestForm,
+  revalidateSections,
+  toEntryRequest,
+} from './new-entry-request.form';
 
 @Component({
   selector: 'app-new-entry-request-page',
@@ -112,46 +85,18 @@ export class NewEntryRequestPage {
   protected readonly documentTypes = PROVIDER_DOCUMENT_TYPES;
   protected readonly currencies = toSelectOptions(CURRENCIES, (c) => c, (c) => c);
 
-  protected readonly saving = signal(false);
+  protected readonly submission = new SubmitState();
   protected readonly modals = MODAL_TEXTS;
   protected readonly confirmCancel = signal(false);
-  protected readonly serverError = signal<string | null>(null);
   /** Solicitud recién creada: abre el modal "Solicitud creada" (P-04). */
   protected readonly created = signal<CreatedEntryRequest | null>(null);
   protected readonly paths = APP_PATHS;
   protected readonly submitted = signal(false);
 
-  protected readonly form = this.fb.group({
-    tipo: ['', Validators.required],
-    ubicacion: this.fb.group(
-      {
-        sociedad: ['', Validators.required],
-        sede: [{ value: '', disabled: true }, Validators.required],
-        inicio: ['', Validators.required],
-        fin: ['', Validators.required],
-        responsable: ['', Validators.required],
-      },
-      { validators: dateRangeValidator },
-    ),
-    provider: this.fb.group({
-      tipoDocumento: [PROVIDER_DOCUMENT_TYPES[0].value],
-      numeroDocumento: [
-        '',
-        [this.requiredWhen('provider'), documentNumber(PROVIDER_DOCUMENT_TYPES)],
-      ],
-      nombre: ['', this.requiredWhen('provider')],
-    }),
-    order: this.fb.group({
-      numero: ['', this.requiredWhen('order')],
-      descripcion: ['', this.requiredWhen('order')],
-      moneda: [inject(TenantService).currency() as string],
-      monto: [null as number | null, [this.requiredWhen('order'), positiveAmount]],
-      contrato: ['', this.requiredWhen('order')],
-    }),
-    motive: this.fb.group({
-      descripcion: ['', this.requiredWhen('motive')],
-      detalle: ['', (c: AbstractControl) => (this.motiveIsOther() ? Validators.required(c) : null)],
-    }),
+  private readonly findType: FindEntryType = (value) => this.entryTypeCatalog.find(value);
+  protected readonly form = buildEntryRequestForm(this.fb, {
+    currency: inject(TenantService).currency(),
+    findType: this.findType,
   });
 
   private readonly tipo = toSignal(this.form.controls.tipo.valueChanges, {
@@ -225,15 +170,7 @@ export class NewEntryRequestPage {
     this.form.controls.tipo.valueChanges.subscribe(() => this.form.controls.motive.reset());
 
     // Las secciones se vuelven a validar cuando cambia el tipo o lo escrito en ellas.
-    this.form.valueChanges.subscribe(() => {
-      for (const section of ['provider', 'order', 'motive'] as const) {
-        const group = this.form.controls[section] as FormGroup;
-        Object.values(group.controls).forEach((c) =>
-          c.updateValueAndValidity({ emitEvent: false }),
-        );
-        group.updateValueAndValidity({ emitEvent: false });
-      }
-    });
+    this.form.valueChanges.subscribe(() => revalidateSections(this.form));
 
     // Elige el primer tipo de ingreso cuando llega la configuración de la empresa.
     effect(() => {
@@ -290,79 +227,23 @@ export class NewEntryRequestPage {
     void this.router.navigateByUrl(url);
   }
 
-  /** Deja el formulario como al entrar, listo para otra solicitud. */
-  private resetForm(): void {
-    const responsable = this.form.controls.ubicacion.controls.responsable.value;
-    const moneda = this.form.controls.order.controls.moneda.value;
-    this.form.reset();
-    this.form.controls.ubicacion.controls.responsable.setValue(responsable);
-    this.form.controls.order.controls.moneda.setValue(moneda);
-    this.form.markAsPristine();
-  }
-
   /** Valida, crea la solicitud y muestra el resultado. */
   protected submit(): void {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.saving()) {
+    if (this.form.invalid || this.submission.saving()) {
       this.scrollToFirstError();
       return;
     }
 
-    this.saving.set(true);
-    this.serverError.set(null);
-    this.requests.create(this.toRequest()).subscribe({
-      next: (created) => {
-        this.saving.set(false);
+    this.submission.run(this.requests.create(toEntryRequest(this.form, this.findType)), {
+      onSuccess: (created) => {
         this.submitted.set(false);
-        this.resetForm();
+        resetEntryRequestForm(this.form);
         this.created.set(created);
       },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.serverError.set(error.status === 400 ? error.message : null);
-        this.toast.error('No se pudo crear la solicitud. Inténtalo de nuevo.');
-      },
+      onError: () => this.toast.error('No se pudo crear la solicitud. Inténtalo de nuevo.'),
     });
-  }
-
-  /** Si el motivo elegido es "Otros" y la sección se envía. */
-  private motiveIsOther(): boolean {
-    return (
-      this.sends('motive') && this.form.controls.motive.controls.descripcion.value === MOTIVE_OTHER
-    );
-  }
-
-  /** Validador obligatorio que solo aplica si la sección se envía. */
-  private requiredWhen(section: EntrySection): ValidatorFn {
-    return (control) => (this.sends(section) ? Validators.required(control) : null);
-  }
-
-  /** Una sección se envía si está visible y es obligatoria, o es opcional y tiene datos. */
-  private sends(section: EntrySection): boolean {
-    const rule = this.entryTypeCatalog.find(this.form?.controls.tipo.value)?.sections[section];
-    if (rule === 'required') return true;
-    if (rule !== 'optional') return false;
-    const value = this.form.controls[section].getRawValue() as Record<string, unknown>;
-    const ignored =
-      section === 'provider' ? ['tipoDocumento'] : section === 'order' ? ['moneda'] : [];
-    return Object.entries(value).some(([key, v]) => !ignored.includes(key) && isFilled(v));
-  }
-
-  private toRequest(): NewEntryRequest {
-    const { tipo, ubicacion, provider, order, motive } = this.form.getRawValue();
-    return {
-      tipo,
-      sedeId: ubicacion.sede,
-      inicio: toIsoDate(ubicacion.inicio),
-      fin: toIsoDate(ubicacion.fin),
-      responsableId: ubicacion.responsable,
-      ...(this.sends('provider') && { proveedor: provider }),
-      ...(this.sends('order') && { pedido: { ...order, monto: Number(order.monto) } }),
-      ...(this.sends('motive') && {
-        motivo: { ...motive, detalle: motive.descripcion === MOTIVE_OTHER ? motive.detalle : '' },
-      }),
-    };
   }
 
   private scrollToFirstError(): void {

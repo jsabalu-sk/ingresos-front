@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { seesAllTrays } from '@core/config/access';
 import {
+  DEFAULT_TRAY_PROFILE,
   TRAY_PROFILES,
   TrayProfile,
   isTrayProfile,
@@ -16,16 +18,25 @@ export class ActiveProfileService {
   private readonly auth = inject(AuthService);
   private readonly chosen = signal<TrayProfile | null>(this.read());
 
-  /** Bandejas del usuario (/auth/me). Sin ningún rol de bandeja (p. ej. administrador) se muestran todas. */
+  /**
+   * Bandejas que puede ver. Con roles: Developer y Administrador, todas; Aprobador, Proveedor y Usuario, las suyas
+   * (`profiles` de /auth/me); los demás, ninguna. Sin roles: las suyas o, si no tiene, todas.
+   */
   readonly available = computed<readonly TrayProfile[]>(() => {
-    const own = this.auth.user()?.trayProfiles ?? [];
-    return own.length ? own : ALL_PROFILES;
+    if (this.auth.isDeveloper()) return ALL_PROFILES;
+    const user = this.auth.user();
+    const own = user?.trayProfiles ?? [];
+    if (!this.auth.rolesEnforced) return own.length ? own : ALL_PROFILES;
+    if (seesAllTrays(user?.roles ?? [])) return ALL_PROFILES;
+    return this.auth.can('requests') ? own : [];
   });
+  /** Si tiene al menos una bandeja (si no, Inicio no muestra indicadores ni la Bandeja abre). */
+  readonly hasTrays = computed(() => this.available().length > 0);
 
   readonly profile = computed<TrayProfile>(() => {
     const chosen = this.chosen();
     const available = this.available();
-    return chosen && available.includes(chosen) ? chosen : available[0];
+    return chosen && available.includes(chosen) ? chosen : (available[0] ?? DEFAULT_TRAY_PROFILE);
   });
   readonly label = computed(() => trayProfileLabel(this.profile()));
   /** Perfiles del usuario con su nombre, para selectores (Inicio, Bandeja). */

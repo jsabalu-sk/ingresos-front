@@ -12,10 +12,10 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { APP_PATHS } from '@core/config/app-paths';
-import { ApiError } from '@core/models';
 import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import {
   ButtonComponent,
   FormFieldComponent,
@@ -97,8 +97,7 @@ export class InductionDetailPage {
     return induction ? fullName(induction.persona) : '';
   });
 
-  protected readonly saving = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
   private readonly submitted = signal(false);
 
   protected readonly form = this.fb.group({
@@ -148,28 +147,21 @@ export class InductionDetailPage {
     const { horas, fechaInicio, fechaFin, resultado } = this.form.getRawValue();
     const rangeOk = !fechaInicio || !fechaFin || fechaInicio <= fechaFin;
     this.form.setErrors(rangeOk ? null : { dateRange: true });
-    if (!evidence || this.form.invalid || !rangeOk || !resultado || this.saving()) return;
+    if (!evidence || this.form.invalid || !rangeOk || !resultado) return;
 
-    this.saving.set(true);
-    this.errorMessage.set(null);
-    this.repository
-      .saveEvaluation(this.id(), {
-        evidencia: evidence,
-        horas,
-        fechaInicio: fechaInicio || undefined,
-        fechaFin: fechaFin || undefined,
-        resultado,
-      })
-      .subscribe({
-        next: (updated) => {
-          this.saving.set(false);
-          this.induction.set(updated);
-          this.toast.success('Evaluación guardada.');
-        },
-        error: (error: ApiError) => {
-          this.saving.set(false);
-          this.errorMessage.set(error.message);
-        },
-      });
+    const request = this.repository.saveEvaluation(this.id(), {
+      evidencia: evidence,
+      horas,
+      fechaInicio: fechaInicio || undefined,
+      fechaFin: fechaFin || undefined,
+      resultado,
+    });
+    this.submission.run(request, {
+      backendStatuses: 'all',
+      onSuccess: (updated) => {
+        this.induction.set(updated);
+        this.toast.success('Evaluación guardada.');
+      },
+    });
   }
 }

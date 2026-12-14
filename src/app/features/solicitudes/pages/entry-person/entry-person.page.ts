@@ -24,7 +24,7 @@ import {
   needsFile,
   reviewsPersonRequirement,
   personRequirementStatus,
-} from '../../models/entry-request.model';
+} from '../../models';
 import { EntryTrayContext } from '../../data/entry-tray-context';
 
 /** P-11 · Requisitos de una persona: el solicitante responde (response-evaluation) y el revisor evalúa (evaluate). */

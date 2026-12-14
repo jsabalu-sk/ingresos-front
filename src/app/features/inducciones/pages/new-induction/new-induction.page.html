@@ -30,12 +30,12 @@
     </app-form-field>
   </app-person-fields>
 
-  @if (errorMessage()) {
-    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+  @if (submission.errorText()) {
+    <p class="form-error" role="alert">{{ submission.errorText() }}</p>
   }
 
   <div class="flex justify-end gap-3 pt-2">
     <a appButton variant="plain" size="action" [routerLink]="paths.inductions">Cancelar</a>
-    <button appButton type="submit" size="action" [loading]="saving()">Crear inducción</button>
+    <button appButton type="submit" size="action" [loading]="submission.saving()">Crear inducción</button>
   </div>
 </form>

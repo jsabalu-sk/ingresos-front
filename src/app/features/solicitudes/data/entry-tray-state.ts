@@ -3,7 +3,7 @@ import { errorStatus } from '@core/api/http-error';
 import { trayProfileLabel } from '@core/config/profiles';
 import { EntryTypeCatalog } from '@core/entry-types/entry-type-catalog.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
-import { reviewsDocuments, reviewsPeople } from '../models/entry-request.model';
+import { reviewsDocuments, reviewsPeople } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 
 /** Solicitud abierta desde una bandeja: detalle, documentos y datos derivados que comparten las pantallas. */

@@ -2,7 +2,7 @@
   size="sm"
   [texts]="texts()"
   [open]="open()"
-  [busy]="saving()"
+  [busy]="submission.saving()"
   [hidePrimary]="loading() || loadError()"
   [primaryDisabled]="!selected()"
   (openChange)="$event ? null : close()"
@@ -31,12 +31,12 @@
         }
       </section>
 
-      <app-form-field label="Asignar rol" for="userRole" [error]="errorText()">
+      <app-form-field label="Asignar rol" for="userRole" [error]="submission.errorText()">
         <app-select
           inputId="userRole"
           [placeholder]="available().length ? 'Seleccionar' : 'No hay más roles para asignar'"
           [options]="roleOptions()"
-          [disabled]="saving() || available().length === 0"
+          [disabled]="submission.saving() || available().length === 0"
           [value]="selected()"
           (valueChange)="select($event)"
         />

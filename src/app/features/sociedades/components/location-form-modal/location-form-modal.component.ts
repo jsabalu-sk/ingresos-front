@@ -12,9 +12,9 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { LocationRepository, Organization } from '@core/locations';
-import { ApiError } from '@core/models';
 import { TenantService } from '@core/tenant/tenant.service';
 import { controlError } from '@shared/forms/form-errors';
+import { SubmitState } from '@shared/forms/submit-state';
 import { minTrimmedLength } from '@shared/forms/validators';
 import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
 
@@ -53,8 +53,7 @@ export class LocationFormModalComponent {
     nombre: ['', [Validators.required, minTrimmedLength(2)]],
   });
   protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly errorText = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
 
   constructor() {
     // Cada vez que se abre empieza vacío; la sociedad solo es obligatoria para una sede.
@@ -64,8 +63,7 @@ export class LocationFormModalComponent {
       organizationId.setValidators(this.kind() === 'location' ? Validators.required : null);
       this.form.reset({ organizationId: this.organizationId() ?? '', nombre: '' });
       this.submitted.set(false);
-      this.saving.set(false);
-      this.errorText.set(null);
+      this.submission.reset();
     });
   }
 
@@ -74,12 +72,12 @@ export class LocationFormModalComponent {
   }
 
   protected close(): void {
-    if (!this.saving()) this.open.set(false);
+    if (!this.submission.saving()) this.open.set(false);
   }
 
   protected save(): void {
     this.submitted.set(true);
-    if (this.saving() || this.form.invalid) return;
+    if (this.form.invalid) return;
 
     const { organizationId, nombre } = this.form.getRawValue();
     const request =
@@ -87,19 +85,11 @@ export class LocationFormModalComponent {
         ? this.repository.createOrganization({ nombre })
         : this.repository.createLocation({ organizationId, nombre });
 
-    this.saving.set(true);
-    this.errorText.set(null);
-    request.subscribe({
-      next: () => {
-        this.saving.set(false);
+    this.submission.run(request, {
+      fallbackError: this.texts().error,
+      onSuccess: () => {
         this.open.set(false);
         this.saved.emit(this.kind());
-      },
-      error: (error: ApiError) => {
-        this.saving.set(false);
-        this.errorText.set(
-          error.status === 400 && error.message ? error.message : (this.texts().error ?? null),
-        );
       },
     });
   }

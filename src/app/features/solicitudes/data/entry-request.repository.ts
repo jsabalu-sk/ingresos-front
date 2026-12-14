@@ -13,7 +13,7 @@ import {
   NewEntryDocument,
   NewEntryPerson,
   NewEntryRequest,
-} from '../models/entry-request.model';
+} from '../models';
 
 export abstract class EntryRequestRepository {
   abstract create(request: NewEntryRequest): Observable<CreatedEntryRequest>;

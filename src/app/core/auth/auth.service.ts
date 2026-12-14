@@ -1,11 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, defer, finalize, map, of, share, tap, throwError } from 'rxjs';
-import { AccessKey, canAccess } from '@core/config/access';
+import { AccessKey, canAccess, roleAllows } from '@core/config/access';
 import { APP_CONFIG } from '@core/config/app-config.token';
 import { APP_PATHS } from '@core/config/app-paths';
 import { FEATURES } from '@core/config/features';
-import { Role } from '@core/config/roles';
+import { ROLES, Role } from '@core/config/roles';
 import { SESSION, isTransientError } from '@core/config/session';
 import {
   ApiError,
@@ -43,6 +43,10 @@ export class AuthService {
   readonly token = computed<string | null>(() => this.session()?.token ?? null);
   readonly user = computed<User | null>(() => this.session()?.usuario ?? null);
   readonly isAuthenticated = computed(() => this.session() !== null);
+  /** Si los roles deciden el acceso (`enforceRoles`); si no, solo los perfiles de bandeja. */
+  readonly rolesEnforced = this.config.enforceRoles;
+  /** El rol developer ve todo: rutas, menú, bandejas y funciones ocultas en producción. */
+  readonly isDeveloper = computed(() => this.user()?.roles.includes(ROLES.DEVELOPER) ?? false);
   /** Momento en que vence el token de acceso (ms), si el backend informó su duración. */
   readonly expiresAt = computed<number | null>(() => this.session()?.expiresAt ?? null);
   /** Si se puede renovar: en modo cookie siempre se intenta (el front no ve la cookie httpOnly). */
@@ -169,15 +173,17 @@ export class AuthService {
     if (notifyTabs && hadSession) this.tabs.post({ type: 'logout' });
   }
 
-  /** Indica si el perfil del usuario puede usar la función (`HIDDEN_FOR`); no depende de `enforceRoles`. */
+  /** Indica si el usuario puede usar la función: por rol (`ROLE_ACCESS`) o, sin `enforceRoles`, por perfil (`HIDDEN_FOR`). */
   can(access: AccessKey): boolean {
+    if (this.isDeveloper()) return true;
     if (this.config.unavailable?.includes(access)) return false;
+    if (this.rolesEnforced) return roleAllows(this.user()?.roles ?? [], access);
     return canAccess(this.user()?.trayProfiles ?? [], access);
   }
 
   /** Indica si el usuario tiene alguno de los roles; sin `enforceRoles` siempre es true. */
   hasRole(...roles: readonly Role[]): boolean {
-    if (!this.config.enforceRoles) return true;
+    if (!this.config.enforceRoles || this.isDeveloper()) return true;
     const userRoles = this.user()?.roles ?? [];
     return roles.some((r) => userRoles.includes(r));
   }

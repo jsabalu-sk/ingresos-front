@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { OutcomeView } from '../../models/entry-request.model';
+import { OutcomeView } from '../../models';
 
 /** Observación lista para mostrar: qué se observó, quién y cuándo, y el comentario. */
 export interface OutcomeObservation {

@@ -5,7 +5,6 @@ export const APP_PATHS = {
   recoverAccount: '/auth/recuperar-cuenta',
   recoverySent: '/auth/correo-enviado',
   home: '/inicio',
-  ingresos: '/ingresos',
   inductions: '/inducciones',
   inductionNew: '/inducciones/nueva',
   inductionCollaborators: '/inducciones/colaboradores',

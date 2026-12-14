@@ -9,9 +9,9 @@ export const environment: AppConfig = {
   apiHeaders: { 'ngrok-skip-browser-warning': 'true' },
   // Todo usa la API; solo se simula lo que aún no tiene servicio en el backend.
   useMock: false,
-  mockOverrides: { accountRecovery: true, ingresos: true, entryHistory: true, entryAdmin: true },
+  mockOverrides: { accountRecovery: true, entryHistory: true, entryAdmin: true },
   // Roles y permisos aún no definidos: todo visible.
-  enforceRoles: false,
+  enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
   googleClientId: publicEnv.googleClientId,
   refreshInCookie: publicEnv.refreshInCookie,

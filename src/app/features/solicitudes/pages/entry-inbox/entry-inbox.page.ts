@@ -26,7 +26,7 @@ import { EntryFiltersComponent } from '../../components/entry-filters/entry-filt
 import { EntryListComponent } from '../../components/entry-list/entry-list.component';
 import { ENTRY_PAGE_SIZES, entryListParams } from '../../data/entry-list-params';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
-import { EntryTrayQuery } from '../../models/entry-request.model';
+import { EntryTrayQuery } from '../../models';
 
 /** Query param del perfil de bandeja. */
 const PROFILE_PARAM = 'perfil';

@@ -1,5 +1,4 @@
 import { APP_PATHS } from '@core/config/app-paths';
-import { ROLES } from '@core/config/roles';
 import { NavSection } from './nav-item.model';
 
 /** Menú lateral del portal (pantalla 07 del diseño). */
@@ -19,7 +18,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: 'Solicitudes',
     items: [
       { label: 'Nueva Solicitud', route: APP_PATHS.requestNew, access: 'newRequest' },
-      { label: 'Bandeja', route: APP_PATHS.requestInbox },
+      { label: 'Bandeja', route: APP_PATHS.requestInbox, access: 'requests' },
     ],
   },
   {
@@ -29,13 +28,11 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   },
   {
     label: 'Administración',
-    roles: [ROLES.ADMIN, ROLES.ENTRY_ADMIN],
     access: 'entryAdmin',
     items: [{ label: 'Todas las solicitudes', route: APP_PATHS.requestAdmin }],
   },
   {
     label: 'Configuraciones',
-    roles: [ROLES.ADMIN],
     access: 'settings',
     items: [
       { label: 'Sociedades y Sedes', route: APP_PATHS.settingsCompanies },
@@ -46,7 +43,6 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   },
   {
     label: 'Plataforma',
-    roles: [ROLES.SUPERADMIN],
     access: 'platform',
     items: [{ label: 'Empresas', route: APP_PATHS.platformCompanies }],
   },

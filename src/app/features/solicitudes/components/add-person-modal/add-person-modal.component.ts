@@ -12,9 +12,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder } from '@angular/forms';
 import { catchError, debounceTime, filter, map, merge, of, switchMap, tap } from 'rxjs';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
-import { ApiError } from '@core/models';
 import { PersonFieldsComponent } from '@shared/forms/person-fields/person-fields.component';
 import { personFormGroup } from '@shared/forms/person-fields/person-form';
+import { SubmitState } from '@shared/forms/submit-state';
 import { ModalComponent } from '@shared/ui';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
 
@@ -36,8 +36,7 @@ export class AddPersonModalComponent {
   protected readonly texts = MODAL_TEXTS.addPerson;
   protected readonly form = personFormGroup(this.fb);
   protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly errorText = signal<string | null>(null);
+  protected readonly submission = new SubmitState();
   /** Búsqueda por documento (POST /entry-customers/search): autocompleta a una persona ya registrada. */
   protected readonly lookup = signal<'idle' | 'searching' | 'found' | 'new'>('idle');
   /** Los nombres actuales vienen de la búsqueda (no los escribió el usuario). */
@@ -91,31 +90,28 @@ export class AddPersonModalComponent {
   }
 
   protected close(): void {
-    if (!this.saving()) this.open.set(false);
+    if (!this.submission.saving()) this.open.set(false);
   }
 
   protected save(): void {
     this.submitted.set(true);
-    if (this.saving()) return;
+    if (this.submission.saving()) return;
     if (this.form.invalid) {
-      this.errorText.set(this.texts.error);
+      this.submission.setError(this.texts.error);
       return;
     }
-    this.saving.set(true);
-    this.errorText.set(null);
-    this.repository
-      .addPerson({ trayId: this.trayId(), persona: this.form.getRawValue() })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.open.set(false);
-          this.saved.emit();
-        },
-        error: (error: ApiError) => {
-          this.saving.set(false);
-          this.errorText.set(error.message || 'No se pudo registrar a la persona.');
-        },
-      });
+    const request = this.repository.addPerson({
+      trayId: this.trayId(),
+      persona: this.form.getRawValue(),
+    });
+    this.submission.run(request, {
+      fallbackError: 'No se pudo registrar a la persona.',
+      backendStatuses: 'all',
+      onSuccess: () => {
+        this.open.set(false);
+        this.saved.emit();
+      },
+    });
   }
 
   private reset(): void {
@@ -123,7 +119,6 @@ export class AddPersonModalComponent {
     this.lookup.set('idle');
     this.autofilled = false;
     this.submitted.set(false);
-    this.saving.set(false);
-    this.errorText.set(null);
+    this.submission.reset();
   }
 }

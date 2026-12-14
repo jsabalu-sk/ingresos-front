@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FileOpenerService } from '@core/files';
 import { BadgeComponent, ButtonComponent } from '@shared/ui';
-import { EntryDocument, documentStatusView } from '../../models/entry-request.model';
+import { EntryDocument, documentStatusView } from '../../models';
 
 /** Fila de un documento cargado: nombre, archivo, estado y "Ver archivo". */
 @Component({

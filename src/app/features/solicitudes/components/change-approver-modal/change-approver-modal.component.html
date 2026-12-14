@@ -2,7 +2,7 @@
   size="sm"
   [texts]="texts()"
   [open]="!!approver()"
-  [busy]="saving()"
+  [busy]="submission.saving()"
   (openChange)="$event ? null : close()"
   (primary)="save()"
 >
@@ -25,14 +25,14 @@
           [placeholder]="placeholder()"
           [options]="options()"
           [invalid]="!!fieldError()"
-          [disabled]="saving()"
+          [disabled]="submission.saving()"
           [(value)]="userId"
         />
       </app-form-field>
     }
 
-    @if (errorText()) {
-      <p class="form-error" role="alert">{{ errorText() }}</p>
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
   </div>
 </app-modal>

@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
 import { asList } from '@core/data/json-utils';
-import { EntryHistoryEvent, ReviewTarget } from '../models/entry-request.model';
+import { EntryHistoryEvent, ReviewTarget } from '../models';
 import { EntryHistoryRepository } from './entry-history.repository';
 import { toEntryHistoryEvent } from './entry-mappers';
 

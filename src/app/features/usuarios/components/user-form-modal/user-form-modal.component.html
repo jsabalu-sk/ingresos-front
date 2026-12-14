@@ -3,7 +3,7 @@
   primaryForm="user-form"
   [texts]="texts()"
   [open]="open()"
-  [busy]="saving()"
+  [busy]="submission.saving()"
   (openChange)="$event ? null : close()"
 >
   <form
@@ -96,8 +96,8 @@
       <p class="text-xs text-ink-muted">La contraseña no se muestra ni se solicita al editar.</p>
     }
 
-    @if (errorText()) {
-      <p class="form-error" role="alert">{{ errorText() }}</p>
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
   </form>
 </app-modal>

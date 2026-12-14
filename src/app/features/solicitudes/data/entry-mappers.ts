@@ -18,7 +18,7 @@ import {
   NewEntryRequest,
   PersonRequirement,
   Responsible,
-} from '../models/entry-request.model';
+} from '../models';
 
 /** Cuerpo de POST /entry-create (CreateEntryDto). */
 export interface CreateEntryDto {

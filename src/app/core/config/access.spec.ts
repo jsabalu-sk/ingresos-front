@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AccessKey, canAccess } from './access';
+import { AccessKey, canAccess, roleAllows, seesAllTrays } from './access';
+import { ROLES } from './roles';
 import { TRAY_PROFILE } from './profiles';
 
 const ONLY_RESPONSIBLE: readonly AccessKey[] = [
@@ -47,5 +48,43 @@ describe('canAccess', () => {
     for (const access of [...ONLY_RESPONSIBLE, 'inductions'] as const) {
       expect(canAccess([], access)).toBe(true);
     }
+  });
+});
+
+describe('roleAllows', () => {
+  it('Developer puede todo, incluso Plataforma', () => {
+    expect(roleAllows([ROLES.DEVELOPER], 'platform')).toBe(true);
+    expect(roleAllows([ROLES.DEVELOPER], 'settings')).toBe(true);
+  });
+
+  it('Administrador puede todo menos Plataforma', () => {
+    for (const access of ['requests', 'newRequest', 'inductions', 'gate', 'settings', 'entryAdmin'] as const) {
+      expect(roleAllows([ROLES.ADMIN], access)).toBe(true);
+    }
+    expect(roleAllows([ROLES.ADMIN], 'platform')).toBe(false);
+  });
+
+  it('Aprobador y Proveedor solo ven solicitudes; Usuario además crea', () => {
+    expect(roleAllows([ROLES.APPROVER], 'requests')).toBe(true);
+    expect(roleAllows([ROLES.APPROVER], 'newRequest')).toBe(false);
+    expect(roleAllows([ROLES.PROVIDER], 'requests')).toBe(true);
+    expect(roleAllows([ROLES.PROVIDER], 'settings')).toBe(false);
+    expect(roleAllows([ROLES.USER], 'newRequest')).toBe(true);
+  });
+
+  it('Garita e Inducción solo su módulo; varios roles suman', () => {
+    expect(roleAllows([ROLES.GATE], 'gate')).toBe(true);
+    expect(roleAllows([ROLES.GATE], 'requests')).toBe(false);
+    expect(roleAllows([ROLES.INDUCTION], 'inductions')).toBe(true);
+    expect(roleAllows([ROLES.GATE, ROLES.INDUCTION], 'inductions')).toBe(true);
+    expect(roleAllows([], 'requests')).toBe(false);
+  });
+});
+
+describe('seesAllTrays', () => {
+  it('solo Developer y Administrador ven las cinco bandejas', () => {
+    expect(seesAllTrays([ROLES.DEVELOPER])).toBe(true);
+    expect(seesAllTrays([ROLES.ADMIN])).toBe(true);
+    expect(seesAllTrays([ROLES.APPROVER, ROLES.PROVIDER])).toBe(false);
   });
 });

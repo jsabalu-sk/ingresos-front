@@ -20,7 +20,7 @@ import {
   ModalComponent,
   ProgressBarComponent,
 } from '@shared/ui';
-import { DOCUMENT_UPLOAD_RULES } from '../../models/entry-request.model';
+import { DOCUMENT_UPLOAD_RULES } from '../../models';
 
 type Phase = 'empty' | 'uploading' | 'uploaded' | 'error' | 'saving';
 

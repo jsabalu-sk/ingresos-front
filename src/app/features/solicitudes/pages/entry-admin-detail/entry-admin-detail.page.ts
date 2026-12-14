@@ -20,7 +20,7 @@ import { EntrySummaryComponent } from '../../components/entry-summary/entry-summ
 import { SampleDataNoteComponent } from '../../components/sample-data-note/sample-data-note.component';
 import { EntryAdminRepository } from '../../data/entry-admin.repository';
 import { EntryApprover, canChangeApprover } from '../../models/entry-admin.model';
-import { entryStatusView, stageStatusView } from '../../models/entry-request.model';
+import { entryStatusView, stageStatusView } from '../../models';
 
 /** Administración · detalle de una solicitud y sus aprobadores, que se pueden cambiar por otra persona. */
 @Component({

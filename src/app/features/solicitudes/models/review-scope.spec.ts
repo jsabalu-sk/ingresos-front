@@ -1,11 +1,7 @@
 import { TRAY_PROFILE } from '@core/config/profiles';
 import { describe, expect, it } from 'vitest';
-import {
-  EntryPerson,
-  personProgress,
-  reviewsDocument,
-  reviewsPersonRequirement,
-} from './entry-request.model';
+import { EntryPerson, personProgress } from './entry-person.model';
+import { reviewsDocument, reviewsPersonRequirement } from './entry-review.model';
 
 describe('qué revisa cada perfil', () => {
   it('Salud ocupacional solo revisa el CAMO', () => {

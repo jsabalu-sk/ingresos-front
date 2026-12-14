@@ -7,7 +7,7 @@
 </div>
 
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <fieldset class="flex flex-col gap-6" [disabled]="saving()">
+  <fieldset class="flex flex-col gap-6" [disabled]="submission.saving()">
     <section class="panel flex flex-col gap-6 p-5 sm:p-7" aria-label="Datos de la solicitud">
     <!-- Tipo de ingreso -->
     <div class="grid gap-6 sm:grid-cols-3">
@@ -320,16 +320,16 @@
     }
     </section>
 
-    @if (serverError()) {
-      <p class="form-error" role="alert">{{ serverError() }}</p>
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
 
     <div class="flex flex-wrap gap-3">
       <button appButton type="button" variant="plain" size="action" (click)="cancel()">
         Cancelar
       </button>
-      <button appButton type="submit" size="action" [loading]="saving()">
-        {{ saving() ? 'Guardando…' : 'Crear solicitud' }}
+      <button appButton type="submit" size="action" [loading]="submission.saving()">
+        {{ submission.saving() ? 'Guardando…' : 'Crear solicitud' }}
       </button>
     </div>
   </fieldset>
