@@ -6,6 +6,10 @@ export abstract class InductionRepository {
   abstract list(): Observable<readonly Induction[]>;
   abstract getById(id: Id): Observable<Induction>;
   abstract create(induction: NewInduction): Observable<void>;
-  /** Guarda la evidencia y la evaluación; devuelve la inducción con su nuevo estado. */
-  abstract saveEvaluation(id: Id, evaluation: InductionEvaluation): Observable<Induction>;
+  /** Asocia a la inducción un archivo ya subido. */
+  abstract addEvidence(id: Id, fileId: Id): Observable<void>;
+  /** Guarda horas, resultado y comentario; la inducción sigue abierta. */
+  abstract saveEvaluation(id: Id, evaluation: InductionEvaluation): Observable<void>;
+  /** Cierra la evaluación guardada: la inducción queda completada. */
+  abstract finishEvaluation(id: Id): Observable<void>;
 }

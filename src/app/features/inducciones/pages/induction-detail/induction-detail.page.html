@@ -4,10 +4,15 @@
   <app-page-title title="Detalle de inducción">
     <a appButton variant="plain" size="action" [routerLink]="paths.inductions">← Inducciones</a>
   </app-page-title>
-  <p class="form-error" role="alert">No se pudo cargar la inducción.</p>
+  <p class="form-error" role="alert">
+    No se pudo cargar la inducción.
+    <button type="button" class="font-semibold underline" (click)="resource.reload()">
+      Reintentar
+    </button>
+  </p>
 } @else if (induction(); as item) {
   <app-page-title title="Detalle de inducción" [description]="personName()">
-    <app-induction-status [status]="status()" />
+    <app-induction-status [status]="item.estado" />
     <a appButton variant="plain" size="action" [routerLink]="paths.inductions">← Inducciones</a>
   </app-page-title>
 
@@ -48,27 +53,32 @@
         class="flex flex-1 flex-col items-center justify-center gap-4 py-4 text-center leading-[1.4]"
       >
         <app-icon name="upload" />
-        @if (evidence(); as fileName) {
-          <p class="text-sm font-medium break-all text-ink">{{ fileName }}</p>
+        @if (evidence(); as file) {
+          <p class="text-sm font-medium break-all text-ink">{{ file.nombre }}</p>
           <p class="text-xs text-ink-muted">Evidencia cargada</p>
+          @if (file.storageKey; as key) {
+            <button
+              appButton
+              type="button"
+              size="action"
+              variant="plain"
+              [loading]="opener.opening() === key"
+              (click)="opener.open(key)"
+            >
+              Ver evidencia
+            </button>
+          }
         } @else {
           <p class="text-sm font-medium text-ink">Carga la evidencia de la inducción</p>
           <p class="text-xs text-ink-muted">Archivo PDF o imagen</p>
         }
         @if (!completed()) {
-          <input
-            #fileInput
-            type="file"
-            class="hidden"
-            [accept]="acceptedFiles"
-            (change)="onFileSelected($event)"
-          />
           <button
             appButton
             type="button"
             size="action"
             [variant]="evidence() ? 'plain' : 'primary'"
-            (click)="fileInput.click()"
+            (click)="uploadOpen.set(true)"
           >
             {{ evidence() ? 'Cambiar evidencia' : 'Cargar evidencia' }}
           </button>
@@ -81,7 +91,7 @@
       [formGroup]="form"
     >
       <h2 class="text-[17px] font-semibold text-ink">2. Evaluación</h2>
-      @if (!evidence()) {
+      @if (!editable() && !completed()) {
         <p class="text-[11px] text-ink-muted">
           Carga primero la evidencia para habilitar estos campos.
         </p>
@@ -97,26 +107,6 @@
           formControlName="horas"
         />
       </app-form-field>
-
-      <div class="grid gap-4 sm:grid-cols-2">
-        <app-form-field label="Fecha de inicio · Opcional" for="fechaInicio">
-          <input
-            id="fechaInicio"
-            type="date"
-            class="field-control h-11 rounded-[7px] px-3 text-[13px]"
-            formControlName="fechaInicio"
-          />
-        </app-form-field>
-        <app-form-field label="Fecha de fin · Opcional" for="fechaFin" [error]="fieldError('fechaFin')">
-          <input
-            id="fechaFin"
-            type="date"
-            class="field-control h-11 rounded-[7px] px-3 text-[13px]"
-            [class.is-invalid]="fieldError('fechaFin')"
-            formControlName="fechaFin"
-          />
-        </app-form-field>
-      </div>
 
       <fieldset class="flex flex-col gap-1.75">
         <legend class="mb-1.75 text-xs font-medium text-ink">Resultado</legend>
@@ -145,6 +135,15 @@
           <p class="form-error" role="alert">{{ error }}</p>
         }
       </fieldset>
+
+      <app-form-field label="Comentario · Opcional" for="comentario">
+        <textarea
+          id="comentario"
+          rows="3"
+          class="field-control h-auto rounded-[7px] px-3 py-2.5 text-[13px]"
+          formControlName="comentario"
+        ></textarea>
+      </app-form-field>
     </section>
   </div>
 
@@ -152,19 +151,53 @@
     <p class="form-error" role="alert">{{ submission.errorText() }}</p>
   }
 
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <p class="flex-1 text-[11px] leading-[1.4] text-ink-muted">Las fechas son opcionales.</p>
-    @if (!completed()) {
+  @if (!completed()) {
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="flex-1 text-[11px] leading-[1.4] text-ink-muted">
+        Guarda la evaluación y luego finalízala para completar la inducción.
+      </p>
       <button
         appButton
         type="button"
         size="action"
+        variant="plain"
         [loading]="submission.saving()"
-        [disabled]="!evidence()"
+        [disabled]="!editable()"
         (click)="save()"
       >
         Guardar cambios
       </button>
+      <button
+        appButton
+        type="button"
+        size="action"
+        [disabled]="!item.evaluacion || form.dirty || submission.saving() || resource.isLoading()"
+        (click)="askFinish()"
+      >
+        Finalizar evaluación
+      </button>
+    </div>
+  }
+
+  <app-upload-document-modal
+    [(open)]="uploadOpen"
+    [subject]="'Evidencia de la inducción · ' + personName()"
+    [replacing]="!!evidence()"
+    [accept]="acceptedFiles"
+    acceptLabel="Archivo PDF o imagen"
+    [save]="registerEvidence"
+    (saved)="onEvidenceSaved()"
+  />
+
+  <app-modal
+    size="sm"
+    [texts]="finishTexts"
+    [(open)]="finishOpen"
+    [busy]="finishing.saving()"
+    (primary)="finish()"
+  >
+    @if (finishing.errorText()) {
+      <p class="form-error" role="alert">{{ finishing.errorText() }}</p>
     }
-  </div>
+  </app-modal>
 }

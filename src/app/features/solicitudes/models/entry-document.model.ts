@@ -61,9 +61,3 @@ export interface NewEntryDocument {
   readonly typeDocument: string;
   readonly fileId: Id;
 }
-
-/** Reglas al cargar un requisito: se acepta cualquier tipo de archivo (`accept` vacío) hasta el tamaño máximo. */
-export const DOCUMENT_UPLOAD_RULES = {
-  accept: '',
-  maxBytes: 50 * 1024 * 1024,
-} as const;

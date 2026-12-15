@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
-import { FileRepository, StoredFile } from '@core/files';
+import { DOCUMENT_UPLOAD_RULES, FileRepository, StoredFile } from '@core/files';
 import { FormatService } from '@core/format/format.service';
 import {
   ButtonComponent,
@@ -20,13 +20,12 @@ import {
   ModalComponent,
   ProgressBarComponent,
 } from '@shared/ui';
-import { DOCUMENT_UPLOAD_RULES } from '../../models';
 
 type Phase = 'empty' | 'uploading' | 'uploaded' | 'error' | 'saving';
 
 /**
  * Carga o reemplazo de un documento: sube el archivo (`/files/upload`) y lo registra con `save`, que decide
- * dónde (requisito de la solicitud o de una persona).
+ * dónde (requisito de la solicitud, de una persona o evidencia de una inducción).
  */
 @Component({
   selector: 'app-upload-document-modal',
@@ -43,6 +42,9 @@ export class UploadDocumentModalComponent {
   readonly subject = input('');
   /** Reemplaza un documento ya cargado (cambia el título del modal). */
   readonly replacing = input(false);
+  /** Tipos que ofrece el selector (vacío = todos) y cómo se nombran en la ayuda. */
+  readonly accept = input<string>(DOCUMENT_UPLOAD_RULES.accept);
+  readonly acceptLabel = input('Cualquier tipo de archivo');
   /** Registra el archivo subido; el modal se cierra cuando termina. */
   readonly save = input.required<(file: StoredFile) => Observable<unknown>>();
   readonly saved = output<void>();

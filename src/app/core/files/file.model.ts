@@ -12,3 +12,9 @@ export interface StoredFile {
 export type FileUploadEvent =
   | { readonly kind: 'progress'; readonly percent: number }
   | { readonly kind: 'done'; readonly file: StoredFile };
+
+/** Reglas al cargar un archivo: se acepta cualquier tipo (`accept` vacío) hasta el tamaño máximo. */
+export const DOCUMENT_UPLOAD_RULES = {
+  accept: '',
+  maxBytes: 50 * 1024 * 1024,
+} as const;

@@ -22,6 +22,7 @@ import {
   ProgressBarComponent,
   SkeletonComponent,
 } from '@shared/ui';
+import { UploadDocumentModalComponent } from '@shared/files/upload-document-modal/upload-document-modal.component';
 import { EntryDocumentItemComponent } from '../../components/entry-document-item/entry-document-item.component';
 import {
   EntryOutcomeComponent,
@@ -29,7 +30,6 @@ import {
 } from '../../components/entry-outcome/entry-outcome.component';
 import { EntrySubmitComponent } from '../../components/entry-submit/entry-submit.component';
 import { ReviewCommentModalComponent } from '../../components/review-comment-modal/review-comment-modal.component';
-import { UploadDocumentModalComponent } from '../../components/upload-document-modal/upload-document-modal.component';
 import { EntryTrayContext } from '../../data/entry-tray-context';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
 import { RequirementRow } from '../../data/entry-requirements-progress';

@@ -11,7 +11,10 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Observable, tap } from 'rxjs';
 import { APP_PATHS } from '@core/config/app-paths';
+import { MODAL_TEXTS } from '@core/config/modal-texts';
+import { FileOpenerService, StoredFile } from '@core/files';
 import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
 import { controlError } from '@shared/forms/form-errors';
@@ -20,16 +23,17 @@ import {
   ButtonComponent,
   FormFieldComponent,
   IconComponent,
+  ModalComponent,
   PageTitleComponent,
   SpinnerComponent,
 } from '@shared/ui';
+import { UploadDocumentModalComponent } from '@shared/files/upload-document-modal/upload-document-modal.component';
 import { InductionStatusComponent } from '../../components/induction-status/induction-status.component';
 import { InductionRepository } from '../../data/induction.repository';
 import {
   INDUCTION_STATUS,
-  Induction,
+  InductionEvidence,
   InductionResult,
-  InductionStatus,
   typeLabel,
 } from '../../models/induction.model';
 
@@ -48,7 +52,9 @@ const RESULTS: readonly { value: InductionResult; label: string }[] = [
     ButtonComponent,
     FormFieldComponent,
     IconComponent,
+    ModalComponent,
     SpinnerComponent,
+    UploadDocumentModalComponent,
     InductionStatusComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +67,7 @@ export class InductionDetailPage {
 
   private readonly repository = inject(InductionRepository);
   private readonly toast = inject(ToastService);
+  protected readonly opener = inject(FileOpenerService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly paths = APP_PATHS;
@@ -72,95 +79,121 @@ export class InductionDetailPage {
     params: () => this.id(),
     stream: ({ params }) => this.repository.getById(params),
   });
-  /** Inducción mostrada; se reemplaza por la respuesta al guardar. */
-  protected readonly induction = linkedSignal<Induction | null>(() =>
+  protected readonly induction = computed(() =>
     this.resource.hasValue() ? this.resource.value() : null,
   );
 
-  /** Nombre del archivo de evidencia elegido (o el ya guardado). */
-  protected readonly evidence = linkedSignal<string | null>(
-    () => this.induction()?.evaluacion?.evidencia ?? null,
+  /** Evidencia subida en esta visita; se olvida al cambiar de inducción. */
+  private readonly uploaded = linkedSignal<string, InductionEvidence | null>({
+    source: this.id,
+    computation: () => null,
+  });
+  protected readonly evidence = computed(
+    () => this.uploaded() ?? this.induction()?.evidencia ?? null,
   );
   protected readonly completed = computed(() => {
     const estado = this.induction()?.estado;
     return estado === INDUCTION_STATUS.APROBADO || estado === INDUCTION_STATUS.DESAPROBADO;
   });
-  /** Estado del ciclo: con evidencia y sin evaluación guardada pasa a "En progreso". */
-  protected readonly status = computed<InductionStatus>(() => {
-    const current = this.induction()?.estado ?? INDUCTION_STATUS.PENDIENTE;
-    return current === INDUCTION_STATUS.PENDIENTE && this.evidence()
-      ? INDUCTION_STATUS.EN_PROGRESO
-      : current;
-  });
+  /** Se evalúa con evidencia cargada (o ya en progreso) y mientras no esté completada. */
+  protected readonly editable = computed(
+    () =>
+      !this.completed() &&
+      (!!this.evidence() || this.induction()?.estado === INDUCTION_STATUS.EN_PROGRESO),
+  );
   protected readonly personName = computed(() => {
     const induction = this.induction();
     return induction ? fullName(induction.persona) : '';
   });
 
+  protected readonly uploadOpen = signal(false);
+  protected readonly finishOpen = signal(false);
+  protected readonly finishTexts = MODAL_TEXTS.finishInduction;
+
   protected readonly submission = new SubmitState();
+  protected readonly finishing = new SubmitState();
   private readonly submitted = signal(false);
 
   protected readonly form = this.fb.group({
     horas: [0, [Validators.required, Validators.min(1), Validators.max(999)]],
-    fechaInicio: [''],
-    fechaFin: [''],
     resultado: this.fb.control<InductionResult | ''>('', Validators.required),
+    comentario: [''],
   });
 
   constructor() {
-    // Los campos de evaluación se habilitan solo con evidencia y mientras la inducción no esté completada.
+    // Los campos de evaluación se habilitan solo cuando la inducción se puede evaluar.
     effect(() => {
-      const editable = !!this.evidence() && !this.completed();
-      if (editable) this.form.enable({ emitEvent: false });
+      if (this.editable()) this.form.enable({ emitEvent: false });
       else this.form.disable({ emitEvent: false });
     });
-    // Al cargar una inducción ya evaluada, muestra sus valores.
+    // Muestra la evaluación guardada sin pisar lo que se esté escribiendo.
     effect(() => {
       const evaluation = this.induction()?.evaluacion;
-      if (!evaluation) return;
+      if (!evaluation || this.form.dirty) return;
       this.form.patchValue({
         horas: evaluation.horas,
-        fechaInicio: evaluation.fechaInicio ?? '',
-        fechaFin: evaluation.fechaFin ?? '',
         resultado: evaluation.resultado,
+        comentario: evaluation.comentario ?? '',
       });
     });
   }
 
   /** Mensaje de error de un campo de la evaluación, o null si no debe mostrarse. */
-  protected fieldError(field: 'horas' | 'resultado' | 'fechaFin'): string | null {
-    if (field === 'fechaFin' && this.form.hasError('dateRange'))
-      return 'La fecha de fin debe ser posterior a la de inicio.';
+  protected fieldError(field: 'horas' | 'resultado'): string | null {
     return controlError(this.form.controls[field], this.submitted());
   }
 
-  /** Toma el archivo elegido como evidencia. */
-  protected onFileSelected(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (file) this.evidence.set(file.name);
+  /** Asocia a la inducción el archivo que subió el modal. */
+  protected readonly registerEvidence = (file: StoredFile): Observable<void> =>
+    this.repository
+      .addEvidence(this.id(), file.id)
+      .pipe(
+        tap(() =>
+          this.uploaded.set({
+            nombre: file.nombre || 'Evidencia',
+            storageKey: file.storageKey || null,
+          }),
+        ),
+      );
+
+  /** Avisa y vuelve a pedir el detalle tras cargar la evidencia. */
+  protected onEvidenceSaved(): void {
+    this.toast.success('Evidencia cargada.');
+    this.resource.reload();
   }
 
-  /** Guarda la evidencia y la evaluación. */
+  /** Guarda horas, resultado y comentario. */
   protected save(): void {
     this.submitted.set(true);
-    const evidence = this.evidence();
-    const { horas, fechaInicio, fechaFin, resultado } = this.form.getRawValue();
-    const rangeOk = !fechaInicio || !fechaFin || fechaInicio <= fechaFin;
-    this.form.setErrors(rangeOk ? null : { dateRange: true });
-    if (!evidence || this.form.invalid || !rangeOk || !resultado) return;
+    const { horas, resultado, comentario } = this.form.getRawValue();
+    if (!this.editable() || this.form.invalid || !resultado) return;
 
-    const request = this.repository.saveEvaluation(this.id(), {
-      evidencia: evidence,
-      horas,
-      fechaInicio: fechaInicio || undefined,
-      fechaFin: fechaFin || undefined,
-      resultado,
-    });
+    const request = this.repository.saveEvaluation(this.id(), { horas, resultado, comentario });
     this.submission.run(request, {
       backendStatuses: 'all',
-      onSuccess: (updated) => {
-        this.induction.set(updated);
+      onSuccess: () => {
+        this.form.markAsPristine();
         this.toast.success('Evaluación guardada.');
+        this.resource.reload();
+      },
+    });
+  }
+
+  /** Abre la confirmación para cerrar la evaluación. */
+  protected askFinish(): void {
+    this.finishing.reset();
+    this.finishOpen.set(true);
+  }
+
+  /** Cierra la evaluación guardada. */
+  protected finish(): void {
+    this.finishing.run(this.repository.finishEvaluation(this.id()), {
+      backendStatuses: 'all',
+      fallbackError: this.finishTexts.error,
+      onSuccess: () => {
+        this.finishOpen.set(false);
+        this.toast.success(this.finishTexts.success);
+        this.resource.reload();
       },
     });
   }

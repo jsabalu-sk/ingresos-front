@@ -1,4 +1,4 @@
-import { Entity, IsoDateString } from '@core/models';
+import { Entity } from '@core/models';
 import { Person } from '@core/people';
 
 export const INDUCTION_TYPES = {
@@ -28,12 +28,16 @@ export type InductionResult =
 /** Persona inducida: es la persona común del sistema. */
 export type InductionPerson = Person;
 
+/** Archivo de evidencia; `storageKey` null si el backend no envía la clave para abrirlo. */
+export interface InductionEvidence {
+  readonly nombre: string;
+  readonly storageKey: string | null;
+}
+
 export interface InductionEvaluation {
-  readonly evidencia: string;
   readonly horas: number;
-  readonly fechaInicio?: IsoDateString;
-  readonly fechaFin?: IsoDateString;
   readonly resultado: InductionResult;
+  readonly comentario?: string;
 }
 
 export interface Induction extends Entity {
@@ -41,6 +45,7 @@ export interface Induction extends Entity {
   /** null cuando el backend no informa el tipo. */
   readonly tipo: InductionType | null;
   readonly estado: InductionStatus;
+  readonly evidencia?: InductionEvidence;
   readonly evaluacion?: InductionEvaluation;
 }
 

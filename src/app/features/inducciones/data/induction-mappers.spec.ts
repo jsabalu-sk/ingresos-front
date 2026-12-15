@@ -1,4 +1,9 @@
-import { toCreateInductionDto, toInduction } from './induction-mappers';
+import {
+  toAddToEvaluationDto,
+  toCreateInductionDto,
+  toInduction,
+  toInductionDetail,
+} from './induction-mappers';
 
 describe('toInduction', () => {
   it('lee la persona desde `customer` y normaliza tipo y estado', () => {
@@ -90,5 +95,43 @@ describe('toCreateInductionDto', () => {
       },
       type_induction: 'GENERAL',
     });
+  });
+});
+
+describe('toInductionDetail', () => {
+  const base = { induction_id: '9f0e', document_number: '72845691', cycle_status: 'in_progress' };
+
+  it('lee evidencia y evaluación; con el ciclo abierto sigue en progreso', () => {
+    const induction = toInductionDetail(
+      {
+        ...base,
+        induction_result: 'approved',
+        hours_induction: 4,
+        comment: 'Bien',
+        evidences: [{ url_storage: 'a.pdf', url_name: 'uno.pdf' }, { url_storage: 'b.pdf' }],
+      },
+      '9f0e',
+    );
+    expect(induction.estado).toBe('en_progreso');
+    expect(induction.evidencia).toEqual({ nombre: 'Evidencia', storageKey: 'b.pdf' });
+    expect(induction.evaluacion).toEqual({ horas: 4, resultado: 'aprobado', comentario: 'Bien' });
+  });
+
+  it('acepta la respuesta dentro de `data`, sin evidencia ni resultado', () => {
+    const induction = toInductionDetail(
+      { data: { ...base, induction_result: 'pending', evidences: [] } },
+      '9f0e',
+    );
+    expect(induction.persona.numeroDocumento).toBe('72845691');
+    expect(induction.evidencia).toBeUndefined();
+    expect(induction.evaluacion).toBeUndefined();
+  });
+});
+
+describe('toAddToEvaluationDto', () => {
+  it('arma el cuerpo y omite el comentario vacío', () => {
+    expect(
+      toAddToEvaluationDto('9f0e', { horas: 8, resultado: 'desaprobado', comentario: ' ' }),
+    ).toEqual({ induction_id: '9f0e', induction_result: 'disapproved', hours_induction: 8 });
   });
 });

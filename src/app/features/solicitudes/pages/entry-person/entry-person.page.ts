@@ -13,9 +13,9 @@ import {
   EmptyStateComponent,
   SkeletonComponent,
 } from '@shared/ui';
+import { UploadDocumentModalComponent } from '@shared/files/upload-document-modal/upload-document-modal.component';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
 import { ReviewCommentModalComponent } from '../../components/review-comment-modal/review-comment-modal.component';
-import { UploadDocumentModalComponent } from '../../components/upload-document-modal/upload-document-modal.component';
 import {
   DOCUMENT_EVALUATION,
   DocumentEvaluation,

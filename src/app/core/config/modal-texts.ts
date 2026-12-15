@@ -263,6 +263,17 @@ export const MODAL_TEXTS = {
     success: 'Usuario eliminado.',
     error: 'No se pudo eliminar el usuario. Inténtalo de nuevo.',
   },
+  /** Inducciones · cerrar la evaluación (send-evaluation): ya no se puede editar. */
+  finishInduction: {
+    title: '¿Finalizar evaluación?',
+    description:
+      'La inducción quedará completada con el resultado guardado y ya no podrás cambiar la evidencia ni la evaluación.',
+    primary: 'Finalizar',
+    secondary: 'Cancelar',
+    busy: 'Finalizando…',
+    success: 'Inducción completada.',
+    error: 'No se pudo finalizar la evaluación. Inténtalo de nuevo.',
+  },
   /** P-16 · Garita: registrar la marca de ingreso. */
   registerEntryMark: {
     title: '¿Registrar ingreso?',

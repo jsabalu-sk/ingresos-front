@@ -13,7 +13,7 @@
     </p>
 
     <app-file-drop
-      [accept]="rules.accept"
+      [accept]="accept()"
       [disabled]="busy()"
       [tone]="phase() === 'error' ? 'error' : 'default'"
       (fileSelected)="start($event)"
@@ -39,7 +39,7 @@
             >Arrastra un archivo o haz clic para seleccionar</span
           >
           <span class="text-xs text-ink-muted"
-            >Cualquier tipo de archivo, hasta {{ maxSize }}.</span
+            >{{ acceptLabel() }}, hasta {{ maxSize }}.</span
           >
         }
         @default {

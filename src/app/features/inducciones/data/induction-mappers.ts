@@ -1,9 +1,13 @@
-import { Json, isJson, text } from '@core/data/json-utils';
+import { Json, asJson, isJson, text } from '@core/data/json-utils';
+import { Id } from '@core/models';
 import { CustomerDto, toCustomerDto, toPerson } from '@core/people';
 import {
   INDUCTION_STATUS,
   INDUCTION_TYPES,
   Induction,
+  InductionEvaluation,
+  InductionEvidence,
+  InductionResult,
   InductionStatus,
   InductionType,
   NewInduction,
@@ -14,6 +18,26 @@ export interface CreateInductionDto {
   readonly customer: CustomerDto;
   readonly type_induction: string;
 }
+
+/** Cuerpo de POST /induction/add-evidence. */
+export interface AddEvidenceDto {
+  readonly induction_id: string;
+  readonly file_id: string;
+}
+
+/** Cuerpo de POST /induction/add-to-evaluation. */
+export interface AddToEvaluationDto {
+  readonly induction_id: string;
+  readonly induction_result: string;
+  readonly hours_induction: number;
+  readonly comment?: string;
+}
+
+/** Valores de `induction_result`, iguales a los que devuelve GET /induction. */
+const RESULT_DTO: Readonly<Record<InductionResult, string>> = {
+  aprobado: 'approved',
+  desaprobado: 'disapproved',
+};
 
 const STATUS_ALIASES: Readonly<Record<string, InductionStatus>> = {
   pendiente: INDUCTION_STATUS.PENDIENTE,
@@ -51,6 +75,29 @@ function toStatus(cycle: unknown, result: unknown): InductionStatus {
   return STATUS_ALIASES[cycleRaw] ?? (done ? resultStatus : INDUCTION_STATUS.PENDIENTE);
 }
 
+/** Evidencia del detalle: objeto, lista (la última) o campos del archivo en la raíz. */
+function toEvidence(data: Json): InductionEvidence | undefined {
+  const raw = data['evidence'] ?? data['evidences'] ?? data['file'] ?? data['files'];
+  const last: unknown = Array.isArray(raw) ? raw.at(-1) : raw;
+  const item = isJson(last) ? last : data;
+  const file = isJson(item['file']) ? item['file'] : item;
+  const storageKey = text(file['url_storage']) ?? null;
+  if (!isJson(last) && !text(last) && !storageKey) return undefined;
+  return { nombre: text(file['url_name']) ?? 'Evidencia', storageKey };
+}
+
+/** Evaluación guardada, o undefined si todavía no hay resultado. */
+function toEvaluation(data: Json): InductionEvaluation | undefined {
+  const resultado = STATUS_ALIASES[(text(data['induction_result']) ?? '').toLowerCase()];
+  if (resultado !== INDUCTION_STATUS.APROBADO && resultado !== INDUCTION_STATUS.DESAPROBADO)
+    return undefined;
+  return {
+    horas: Number(data['hours_induction']) || 0,
+    resultado,
+    comentario: text(data['comment']),
+  };
+}
+
 /** Convierte una inducción de GET /induction al modelo del front. */
 export function toInduction(dto: unknown, index: number): Induction {
   const data: Json = isJson(dto) ? dto : {};
@@ -76,5 +123,28 @@ export function toCreateInductionDto(induction: NewInduction): CreateInductionDt
   return {
     customer: toCustomerDto(induction.persona),
     type_induction: induction.tipo.toUpperCase(),
+  };
+}
+
+/** Convierte GET /induction/{id} (en la raíz o dentro de `data`), con su evidencia y evaluación. */
+export function toInductionDetail(body: unknown, id: Id): Induction {
+  const root = asJson(body);
+  const data = isJson(root['data']) ? root['data'] : root;
+  return {
+    ...toInduction(data, 0),
+    id,
+    evidencia: toEvidence(data),
+    evaluacion: toEvaluation(data),
+  };
+}
+
+/** Arma el cuerpo de POST /induction/add-to-evaluation. */
+export function toAddToEvaluationDto(id: Id, evaluation: InductionEvaluation): AddToEvaluationDto {
+  const comment = evaluation.comentario?.trim();
+  return {
+    induction_id: id,
+    induction_result: RESULT_DTO[evaluation.resultado],
+    hours_induction: evaluation.horas,
+    ...(comment ? { comment } : {}),
   };
 }
