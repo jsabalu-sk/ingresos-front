@@ -29,3 +29,11 @@ export function documentNumber(
 export function revalidateOn(source: AbstractControl, target: AbstractControl): void {
   source.valueChanges.subscribe(() => target.updateValueAndValidity());
 }
+
+/** El fin no puede ser anterior al inicio (yyyy-MM-dd, se comparan como texto; mismo día permitido). */
+export const dateRangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
+  const inicio = group.get('inicio')?.value as string;
+  const fin = group.get('fin')?.value as string;
+  if (!inicio || !fin) return null;
+  return fin >= inicio ? null : { dateRange: true };
+};

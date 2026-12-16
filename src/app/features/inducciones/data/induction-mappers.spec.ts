@@ -107,6 +107,8 @@ describe('toInductionDetail', () => {
         ...base,
         induction_result: 'approved',
         hours_induction: 4,
+        start_validity: '2026-12-14T00:00:00.000Z',
+        end_validity: '2026-12-15T00:00:00.000Z',
         comment: 'Bien',
         evidences: [{ url_storage: 'a.pdf', url_name: 'uno.pdf' }, { url_storage: 'b.pdf' }],
       },
@@ -114,7 +116,13 @@ describe('toInductionDetail', () => {
     );
     expect(induction.estado).toBe('en_progreso');
     expect(induction.evidencia).toEqual({ nombre: 'Evidencia', storageKey: 'b.pdf' });
-    expect(induction.evaluacion).toEqual({ horas: 4, resultado: 'aprobado', comentario: 'Bien' });
+    expect(induction.evaluacion).toEqual({
+      inicio: '2026-12-14',
+      fin: '2026-12-15',
+      horas: 4,
+      resultado: 'aprobado',
+      comentario: 'Bien',
+    });
   });
 
   it('acepta la respuesta dentro de `data`, sin evidencia ni resultado', () => {
@@ -131,7 +139,19 @@ describe('toInductionDetail', () => {
 describe('toAddToEvaluationDto', () => {
   it('arma el cuerpo y omite el comentario vacío', () => {
     expect(
-      toAddToEvaluationDto('9f0e', { horas: 8, resultado: 'desaprobado', comentario: ' ' }),
-    ).toEqual({ induction_id: '9f0e', induction_result: 'disapproved', hours_induction: 8 });
+      toAddToEvaluationDto('9f0e', {
+        inicio: '2026-12-14',
+        fin: '2026-12-15',
+        horas: 8,
+        resultado: 'desaprobado',
+        comentario: ' ',
+      }),
+    ).toEqual({
+      induction_id: '9f0e',
+      start_date: '2026-12-14T00:00:00.000Z',
+      end_date: '2026-12-15T00:00:00.000Z',
+      induction_result: 'disapproved',
+      hours_induction: 8,
+    });
   });
 });

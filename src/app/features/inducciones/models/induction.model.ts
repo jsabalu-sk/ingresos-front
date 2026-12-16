@@ -35,6 +35,9 @@ export interface InductionEvidence {
 }
 
 export interface InductionEvaluation {
+  /** Fechas yyyy-MM-dd; vacías si el backend no las envía. */
+  readonly inicio: string;
+  readonly fin: string;
   readonly horas: number;
   readonly resultado: InductionResult;
   readonly comentario?: string;

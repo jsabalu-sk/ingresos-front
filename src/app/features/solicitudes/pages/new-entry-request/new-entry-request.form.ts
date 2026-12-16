@@ -6,7 +6,8 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { documentNumber } from '@shared/forms/validators';
+import { toIsoDate } from '@core/data/date-utils';
+import { dateRangeValidator, documentNumber } from '@shared/forms/validators';
 import {
   EntrySection,
   EntryTypeConfig,
@@ -34,23 +35,10 @@ const isFilled = (value: unknown): boolean =>
 /** Error con mensaje propio (lo muestra controlError). */
 const message = (text: string): ValidationErrors => ({ message: text });
 
-/** El fin no puede ser anterior al inicio (yyyy-MM-dd, se comparan como texto; mismo día permitido). */
-export const dateRangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
-  const inicio = group.get('inicio')?.value as string;
-  const fin = group.get('fin')?.value as string;
-  if (!inicio || !fin) return null;
-  return fin >= inicio ? null : { dateRange: true };
-};
-
 export const positiveAmount: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   control.value === null || control.value === '' || Number(control.value) > 0
     ? null
     : message('Debe ser mayor que 0.');
-
-/** Fecha yyyy-MM-dd a ISO sin hora (medianoche UTC, igual a como la muestra FormatService.date). */
-export function toIsoDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toISOString();
-}
 
 /** Una sección se envía si está visible y es obligatoria, o es opcional y tiene datos. */
 export function sectionSends(

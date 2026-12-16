@@ -17,8 +17,9 @@ import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { FileOpenerService, StoredFile } from '@core/files';
 import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
-import { controlError } from '@shared/forms/form-errors';
+import { DATE_RANGE_MESSAGE, controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
+import { dateRangeValidator } from '@shared/forms/validators';
 import {
   ButtonComponent,
   FormFieldComponent,
@@ -114,11 +115,16 @@ export class InductionDetailPage {
   protected readonly finishing = new SubmitState();
   private readonly submitted = signal(false);
 
-  protected readonly form = this.fb.group({
-    horas: [0, [Validators.required, Validators.min(1), Validators.max(999)]],
-    resultado: this.fb.control<InductionResult | ''>('', Validators.required),
-    comentario: [''],
-  });
+  protected readonly form = this.fb.group(
+    {
+      inicio: ['', Validators.required],
+      fin: ['', Validators.required],
+      horas: [0, [Validators.required, Validators.min(1), Validators.max(999)]],
+      resultado: this.fb.control<InductionResult | ''>('', Validators.required),
+      comentario: [''],
+    },
+    { validators: dateRangeValidator },
+  );
 
   constructor() {
     // Los campos de evaluación se habilitan solo cuando la inducción se puede evaluar.
@@ -131,6 +137,9 @@ export class InductionDetailPage {
       const evaluation = this.induction()?.evaluacion;
       if (!evaluation || this.form.dirty) return;
       this.form.patchValue({
+        // Si el detalle no trae las fechas, se conservan las escritas.
+        ...(evaluation.inicio && { inicio: evaluation.inicio }),
+        ...(evaluation.fin && { fin: evaluation.fin }),
         horas: evaluation.horas,
         resultado: evaluation.resultado,
         comentario: evaluation.comentario ?? '',
@@ -139,8 +148,11 @@ export class InductionDetailPage {
   }
 
   /** Mensaje de error de un campo de la evaluación, o null si no debe mostrarse. */
-  protected fieldError(field: 'horas' | 'resultado'): string | null {
-    return controlError(this.form.controls[field], this.submitted());
+  protected fieldError(field: 'inicio' | 'fin' | 'horas' | 'resultado'): string | null {
+    const control = this.form.controls[field];
+    if (field === 'fin' && !control.errors && this.form.hasError('dateRange'))
+      return this.submitted() || control.touched ? DATE_RANGE_MESSAGE : null;
+    return controlError(control, this.submitted());
   }
 
   /** Asocia a la inducción el archivo que subió el modal. */
@@ -162,13 +174,13 @@ export class InductionDetailPage {
     this.resource.reload();
   }
 
-  /** Guarda horas, resultado y comentario. */
+  /** Guarda fechas, horas, resultado y comentario. */
   protected save(): void {
     this.submitted.set(true);
-    const { horas, resultado, comentario } = this.form.getRawValue();
+    const { resultado, ...evaluation } = this.form.getRawValue();
     if (!this.editable() || this.form.invalid || !resultado) return;
 
-    const request = this.repository.saveEvaluation(this.id(), { horas, resultado, comentario });
+    const request = this.repository.saveEvaluation(this.id(), { ...evaluation, resultado });
     this.submission.run(request, {
       backendStatuses: 'all',
       onSuccess: () => {

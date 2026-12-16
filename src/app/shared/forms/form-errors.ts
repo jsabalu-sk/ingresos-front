@@ -16,6 +16,9 @@ export const VALIDATION_MESSAGES: Readonly<Record<string, ErrorMessageFn>> = {
   message: (e) => String(e),
 };
 
+/** Mensaje del error `dateRange` (dateRangeValidator), que está en el grupo y se muestra en el campo fin. */
+export const DATE_RANGE_MESSAGE = 'La fecha de fin no puede ser anterior a la de inicio.';
+
 function firstMessage(errors: ValidationErrors): string {
   const [key, value] = Object.entries(errors)[0];
   return VALIDATION_MESSAGES[key]?.(value) ?? 'Valor inválido.';

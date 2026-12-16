@@ -1,3 +1,4 @@
+import { toIsoDate } from '@core/data/date-utils';
 import { Json, asJson, isJson, text } from '@core/data/json-utils';
 import { Id } from '@core/models';
 import { CustomerDto, toCustomerDto, toPerson } from '@core/people';
@@ -28,6 +29,8 @@ export interface AddEvidenceDto {
 /** Cuerpo de POST /induction/add-to-evaluation. */
 export interface AddToEvaluationDto {
   readonly induction_id: string;
+  readonly start_date: string;
+  readonly end_date: string;
   readonly induction_result: string;
   readonly hours_induction: number;
   readonly comment?: string;
@@ -86,12 +89,14 @@ function toEvidence(data: Json): InductionEvidence | undefined {
   return { nombre: text(file['url_name']) ?? 'Evidencia', storageKey };
 }
 
-/** Evaluación guardada, o undefined si todavía no hay resultado. */
+/** Evaluación guardada, o undefined sin resultado; las fechas se envían como start_date/end_date y vuelven como *_validity. */
 function toEvaluation(data: Json): InductionEvaluation | undefined {
   const resultado = STATUS_ALIASES[(text(data['induction_result']) ?? '').toLowerCase()];
   if (resultado !== INDUCTION_STATUS.APROBADO && resultado !== INDUCTION_STATUS.DESAPROBADO)
     return undefined;
   return {
+    inicio: (text(data['start_validity']) ?? '').slice(0, 10),
+    fin: (text(data['end_validity']) ?? '').slice(0, 10),
     horas: Number(data['hours_induction']) || 0,
     resultado,
     comentario: text(data['comment']),
@@ -143,6 +148,8 @@ export function toAddToEvaluationDto(id: Id, evaluation: InductionEvaluation): A
   const comment = evaluation.comentario?.trim();
   return {
     induction_id: id,
+    start_date: toIsoDate(evaluation.inicio),
+    end_date: toIsoDate(evaluation.fin),
     induction_result: RESULT_DTO[evaluation.resultado],
     hours_induction: evaluation.horas,
     ...(comment ? { comment } : {}),

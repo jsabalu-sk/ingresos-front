@@ -20,7 +20,7 @@ import { EntryTypeCatalog } from '@core/entry-types/entry-type-catalog.service';
 import { ToastService } from '@core/services/toast.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
-import { controlError } from '@shared/forms/form-errors';
+import { DATE_RANGE_MESSAGE, controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
 import {
   BreadcrumbComponent,
@@ -201,7 +201,7 @@ export class NewEntryRequestPage {
       this.form.controls.ubicacion.hasError('dateRange')
     ) {
       return this.submitted() || control?.touched
-        ? 'La fecha de fin no puede ser anterior a la de inicio.'
+        ? DATE_RANGE_MESSAGE
         : null;
     }
     return controlError(control, this.submitted());
