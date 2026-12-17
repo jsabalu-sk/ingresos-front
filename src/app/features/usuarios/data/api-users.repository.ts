@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
 import { asList } from '@core/data/json-utils';
+import { apiLocationAssignments } from '@core/locations';
 import {
   NewSystemUser,
   SystemUser,
@@ -26,6 +27,7 @@ const RESOURCE = 'users';
 
 export class ApiUsersRepository implements UsersRepository {
   private readonly api = inject(ApiService);
+  readonly locations = apiLocationAssignments(this.api, RESOURCE);
 
   // GET /users ya trae fechas y documentos: no hace falta pedir el detalle de cada usuario.
   list(): Observable<readonly SystemUser[]> {

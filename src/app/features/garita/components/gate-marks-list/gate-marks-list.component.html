@@ -5,11 +5,7 @@
 } @else if (loading() && !marks()) {
   <app-skeleton [rows]="3" />
 } @else if (!marks()?.length) {
-  <app-empty-state
-    align="start"
-    title="Sin marcas registradas"
-    message="Aquí aparecerán los ingresos registrados en garita."
-  />
+  <app-empty-state align="start" title="Sin marcas registradas" [message]="emptyMessage()" />
 } @else {
   <div class="overflow-x-auto">
     <table class="w-full min-w-180 border-separate border-spacing-0 text-left">
@@ -18,7 +14,9 @@
           <th class="rounded-l-md bg-table-head p-3 font-semibold">Fecha y hora</th>
           <th class="bg-table-head p-3 font-semibold">Persona</th>
           <th class="bg-table-head p-3 font-semibold">Documento</th>
-          <th class="bg-table-head p-3 font-semibold">Solicitud</th>
+          @if (showEntry()) {
+            <th class="bg-table-head p-3 font-semibold">Solicitud</th>
+          }
           <th class="rounded-r-md bg-table-head p-3 font-semibold">Tipo de marca</th>
         </tr>
       </thead>
@@ -34,9 +32,11 @@
             <td class="border-b border-divider px-3 py-3">
               {{ mark.persona.tipoDocumento }} {{ mark.persona.numeroDocumento }}
             </td>
-            <td class="border-b border-divider px-3 py-3">
-              {{ mark.numero || '—' }} · {{ mark.tipo || '—' }}
-            </td>
+            @if (showEntry()) {
+              <td class="border-b border-divider px-3 py-3">
+                {{ mark.numero || '—' }} · {{ mark.tipo || '—' }}
+              </td>
+            }
             <td class="border-b border-divider px-3 py-3">
               @if (mark.tipoMarca) {
                 <app-badge [color]="mark.tipoMarca === 'INGRESO' ? 'success' : 'gray'">

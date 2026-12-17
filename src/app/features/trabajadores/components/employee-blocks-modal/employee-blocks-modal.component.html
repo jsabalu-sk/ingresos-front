@@ -1,0 +1,126 @@
+<app-modal
+  size="md"
+  primaryForm="employee-block-form"
+  [texts]="texts()"
+  [open]="!!employee()"
+  [busy]="submission.saving()"
+  [hidePrimary]="loading() || loadError()"
+  (openChange)="$event ? null : close()"
+>
+  <div class="flex flex-col gap-6 leading-[1.45]">
+    @if (loading()) {
+      <app-skeleton [rows]="2" />
+    } @else if (loadError()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar los bloqueos">
+        <button appButton type="button" size="action" (click)="load()">Reintentar</button>
+      </app-empty-state>
+    } @else {
+      <section class="flex flex-col gap-2" aria-label="Historial de bloqueos">
+        <p class="text-xs text-ink-muted">Historial</p>
+        <ul class="flex flex-col divide-y divide-divider">
+          @for (row of rows(); track row.block.id || $index) {
+            <li class="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <div class="flex min-w-0 flex-1 basis-56 flex-col">
+                <span class="text-[13px] font-semibold text-ink">
+                  {{ date(row.block.inicio) }} – {{ date(row.block.fin) }}
+                </span>
+                <span class="text-[13px] break-words text-ink-muted">{{
+                  row.block.motivo || 'Sin motivo'
+                }}</span>
+              </div>
+              <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
+              @if (row.canResolve && row.block.id) {
+                @if (confirming() === row.block.id) {
+                  <div
+                    class="flex items-center gap-2"
+                    role="group"
+                    [attr.aria-label]="resolveTexts.title"
+                  >
+                    <span class="text-xs text-ink">{{ resolveTexts.title }}</span>
+                    <button
+                      appButton
+                      type="button"
+                      size="sm"
+                      [disabled]="!!resolving()"
+                      (click)="resolve(row.block)"
+                    >
+                      {{ resolving() === row.block.id ? resolveTexts.busy : 'Sí, levantar' }}
+                    </button>
+                    <button
+                      appButton
+                      type="button"
+                      variant="plain"
+                      size="sm"
+                      [disabled]="!!resolving()"
+                      (click)="confirming.set(null)"
+                    >
+                      No
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="!!resolving()"
+                    (click)="confirming.set(row.block.id)"
+                  >
+                    Levantar
+                  </button>
+                }
+              }
+            </li>
+          } @empty {
+            <li class="text-[13px] text-ink">No tiene bloqueos registrados.</li>
+          }
+        </ul>
+      </section>
+
+      <form
+        id="employee-block-form"
+        class="flex flex-col gap-4 border-t border-divider pt-5"
+        novalidate
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        <h3 class="text-[15px] font-semibold text-ink">Nuevo bloqueo</h3>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <app-form-field label="Desde" for="blockStart" required [error]="fieldError('inicio')">
+            <input
+              id="blockStart"
+              type="date"
+              class="field-control"
+              [class.is-invalid]="fieldError('inicio')"
+              formControlName="inicio"
+            />
+          </app-form-field>
+          <app-form-field label="Hasta" for="blockEnd" required [error]="fieldError('fin')">
+            <input
+              id="blockEnd"
+              type="date"
+              class="field-control"
+              [min]="form.controls.inicio.value"
+              [class.is-invalid]="fieldError('fin')"
+              formControlName="fin"
+            />
+          </app-form-field>
+        </div>
+        <app-form-field label="Motivo" for="blockReason" required [error]="fieldError('motivo')">
+          <textarea
+            id="blockReason"
+            rows="3"
+            class="field-control h-auto rounded-[7px] px-3 py-2.5 text-[13px]"
+            [class.is-invalid]="fieldError('motivo')"
+            formControlName="motivo"
+            placeholder="Ej.: incumplimiento de normas de seguridad"
+          ></textarea>
+        </app-form-field>
+
+        @if (submission.errorText()) {
+          <p class="form-error" role="alert">{{ submission.errorText() }}</p>
+        }
+      </form>
+    }
+  </div>
+</app-modal>

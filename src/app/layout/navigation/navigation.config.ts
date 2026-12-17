@@ -39,6 +39,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       { label: 'Aprobadores', route: APP_PATHS.settingsApprovers },
       { label: 'Solicitudes ingreso', route: APP_PATHS.settingsRequestTypes },
       { label: 'Usuarios y permisos', route: APP_PATHS.settingsUsers },
+      { label: 'Trabajadores', route: APP_PATHS.settingsWorkers },
     ],
   },
   {

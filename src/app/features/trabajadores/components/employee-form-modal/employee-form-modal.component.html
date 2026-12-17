@@ -1,0 +1,27 @@
+<app-modal
+  size="sm"
+  primaryForm="employee-form"
+  [texts]="texts"
+  [open]="open()"
+  [busy]="submission.saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    id="employee-form"
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    (submit)="$event.preventDefault(); save()"
+  >
+    <app-person-fields
+      idPrefix="trabajador"
+      layout="stacked"
+      [group]="form"
+      [submitted]="submitted()"
+    />
+    <p class="text-xs text-ink-muted">El apellido materno es opcional.</p>
+
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
+    }
+  </form>
+</app-modal>

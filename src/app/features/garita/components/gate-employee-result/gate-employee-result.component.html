@@ -1,0 +1,43 @@
+@let item = result();
+<dl class="grid gap-3 text-sm sm:grid-cols-2">
+  <div>
+    <dt class="text-xs text-ink-muted">Trabajador</dt>
+    <dd class="font-medium text-ink">{{ item.persona.nombre || '—' }}</dd>
+  </div>
+  <div>
+    <dt class="text-xs text-ink-muted">Documento</dt>
+    <dd class="font-medium text-ink">
+      {{ item.persona.tipoDocumento }} {{ item.persona.numeroDocumento }}
+    </dd>
+  </div>
+</dl>
+
+<div
+  class="flex flex-col gap-3 rounded-lg border p-4"
+  [class.border-emerald-300]="item.autorizado"
+  [class.bg-emerald-50]="item.autorizado"
+  [class.border-red-300]="!item.autorizado"
+  [class.bg-red-50]="!item.autorizado"
+>
+  <p
+    class="text-[15px] font-semibold"
+    [class.text-emerald-800]="item.autorizado"
+    [class.text-red-800]="!item.autorizado"
+  >
+    {{ item.autorizado ? 'Acceso autorizado' : 'Acceso no autorizado' }}
+  </p>
+  @if (item.mensaje) {
+    <p class="text-sm text-ink-muted">{{ item.mensaje }}</p>
+  }
+  @if (item.autorizado) {
+    <div>
+      @if (marked() !== undefined) {
+        <app-badge color="success">{{ markedLabel() }}</app-badge>
+      } @else {
+        <button appButton type="button" size="action" (click)="register.emit()">
+          Registrar marca
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -46,3 +46,14 @@ export interface GateMark {
   /** Fecha y hora de la marca (ISO), si el backend la envía. */
   readonly fecha: string | null;
 }
+
+/** A quién se busca en garita: visitante con solicitud (`entry-mark`) o trabajador (`employee-marks`). */
+export type GateMode = 'visitor' | 'employee';
+
+/** Resultado de POST /employee-marks/search: el trabajador y si puede marcar hoy. */
+export interface GateEmployeeResult {
+  readonly persona: GatePerson;
+  readonly autorizado: boolean;
+  /** Motivo o aviso del backend (p. ej. bloqueo vigente o sin sede). */
+  readonly mensaje: string;
+}

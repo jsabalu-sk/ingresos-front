@@ -89,6 +89,14 @@ export const routes: Routes = [
           import('@features/usuarios/usuarios.routes').then((m) => m.USUARIOS_ROUTES),
       },
       {
+        path: APP_PATHS.settingsWorkers.slice(1),
+        ...adminOnly,
+        loadChildren: () =>
+          import('@features/trabajadores/trabajadores.routes').then(
+            (m) => m.TRABAJADORES_ROUTES,
+          ),
+      },
+      {
         path: APP_PATHS.platformCompanies.slice(1),
         ...superadminOnly,
         loadChildren: () =>

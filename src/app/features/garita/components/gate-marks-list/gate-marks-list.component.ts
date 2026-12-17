@@ -22,6 +22,9 @@ export class GateMarksListComponent {
   readonly marks = input<readonly GateMark[] | undefined>();
   readonly loading = input(false);
   readonly failed = input(false);
+  /** Columna Solicitud: los trabajadores marcan sin solicitud. */
+  readonly showEntry = input(true);
+  readonly emptyMessage = input('Aquí aparecerán los ingresos registrados en garita.');
   readonly reload = output<void>();
 
   protected readonly format = inject(FormatService);

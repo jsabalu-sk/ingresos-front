@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { map } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { entryStatusView } from '@core/entries';
@@ -7,6 +8,7 @@ import { PERSON_DOCUMENT_TYPES, Person, documentRule } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { controlError } from '@shared/forms/form-errors';
+import { submitErrorMessage } from '@shared/forms/submit-state';
 import { documentNumber, revalidateOn } from '@shared/forms/validators';
 import {
   BadgeComponent,
@@ -16,16 +18,31 @@ import {
   ModalComponent,
   PageTitleComponent,
   SelectComponent,
+  TabItem,
+  TabsComponent,
 } from '@shared/ui';
+import { GateEmployeeResultComponent } from '../../components/gate-employee-result/gate-employee-result.component';
 import { GateMarksListComponent } from '../../components/gate-marks-list/gate-marks-list.component';
 import { GatePlannedListComponent } from '../../components/gate-planned-list/gate-planned-list.component';
 import { GateRepository } from '../../data/gate.repository';
-import { GateEntry, GateSearchResult } from '../../models/gate.model';
+import {
+  GateEmployeeResult,
+  GateEntry,
+  GateMarkType,
+  GateMode,
+  GateSearchResult,
+} from '../../models/gate.model';
+
+const MODES: readonly TabItem<GateMode>[] = [
+  { value: 'visitor', label: 'Visitante' },
+  { value: 'employee', label: 'Trabajador' },
+];
 
 /** Estado de la última búsqueda. */
 type SearchState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'found'; readonly result: GateSearchResult }
+  | { readonly kind: 'employee'; readonly result: GateEmployeeResult }
   | { readonly kind: 'not-found'; readonly documento: string }
   | { readonly kind: 'error' };
 
@@ -41,7 +58,9 @@ type SearchState =
     ModalComponent,
     GatePlannedListComponent,
     GateMarksListComponent,
+    GateEmployeeResultComponent,
     SelectComponent,
+    TabsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
@@ -61,9 +80,23 @@ export class GatePage {
     numeroDocumento: ['', [Validators.required, documentNumber(PERSON_DOCUMENT_TYPES)]],
   });
 
-  /** Personas con ingreso programado y marcas registradas (GET entry-mark/planned y /marks). */
-  protected readonly planned = tenantResource({ stream: () => this.repository.planned() });
-  protected readonly marks = tenantResource({ stream: () => this.repository.marks() });
+  protected readonly modes = MODES;
+  protected readonly mode = signal<GateMode>('visitor');
+  private readonly whenMode = (mode: GateMode) => () => (this.mode() === mode ? true : undefined);
+
+  /** Visitantes: programados y marcas (GET entry-mark/planned y /marks). Trabajadores: marcas de hoy. */
+  protected readonly planned = tenantResource({
+    params: this.whenMode('visitor'),
+    stream: () => this.repository.planned(),
+  });
+  protected readonly marks = tenantResource({
+    params: this.whenMode('visitor'),
+    stream: () => this.repository.marks(),
+  });
+  protected readonly employeeMarks = tenantResource({
+    params: this.whenMode('employee'),
+    stream: () => this.repository.employeeMarks(),
+  });
 
   protected readonly submitted = signal(false);
   protected readonly searching = signal(false);
@@ -74,6 +107,10 @@ export class GatePage {
   protected readonly registering = signal(false);
   /** Solicitudes con marca registrada en esta búsqueda (por `entry_customer_id`). */
   protected readonly registered = signal<ReadonlySet<string>>(new Set());
+
+  /** Trabajador: confirmación abierta y marca registrada en esta búsqueda (undefined: sin marcar). */
+  protected readonly confirmingEmployee = signal(false);
+  protected readonly employeeMarked = signal<GateMarkType | null | undefined>(undefined);
 
   private readonly tipo = signal(this.form.controls.tipoDocumento.value);
   protected readonly rule = computed(() => documentRule(PERSON_DOCUMENT_TYPES, this.tipo()));
@@ -88,18 +125,35 @@ export class GatePage {
     return controlError(this.form.controls.numeroDocumento, this.submitted());
   }
 
-  /** Busca a la persona y sus solicitudes vigentes. */
+  /** Cambia entre visitante y trabajador; el documento escrito se conserva. */
+  protected selectMode(mode: GateMode): void {
+    this.mode.set(mode);
+    this.state.set({ kind: 'idle' });
+    this.registered.set(new Set());
+    this.employeeMarked.set(undefined);
+  }
+
+  /** Busca a la persona: visitante con sus solicitudes vigentes, o trabajador y si puede marcar. */
   protected search(): void {
     this.submitted.set(true);
     if (this.form.invalid || this.searching()) return;
 
     const query = this.form.getRawValue();
+    const employee = this.mode() === 'employee';
     this.searching.set(true);
     this.registered.set(new Set());
-    this.repository.search(query).subscribe({
-      next: (result) => {
+    this.employeeMarked.set(undefined);
+    const request = employee
+      ? this.repository
+          .searchEmployee(query)
+          .pipe(map((result): SearchState => ({ kind: 'employee', result })))
+      : this.repository
+          .search(query)
+          .pipe(map((result): SearchState => ({ kind: 'found', result })));
+    request.subscribe({
+      next: (state) => {
         this.searching.set(false);
-        this.state.set({ kind: 'found', result });
+        this.state.set(state);
       },
       error: (error: ApiError) => {
         this.searching.set(false);
@@ -131,6 +185,7 @@ export class GatePage {
     this.submitted.set(false);
     this.state.set({ kind: 'idle' });
     this.registered.set(new Set());
+    this.employeeMarked.set(undefined);
   }
 
   private textsFor(entry: GateEntry) {
@@ -158,6 +213,29 @@ export class GatePage {
       error: () => {
         this.registering.set(false);
         this.toast.error(this.textsFor(entry).error);
+      },
+    });
+  }
+
+  /** Registra la marca del trabajador buscado; el backend vuelve a validar y decide ingreso o salida. */
+  protected registerEmployee(): void {
+    if (this.registering()) return;
+    const texts = MODAL_TEXTS.registerEmployeeMark;
+    this.registering.set(true);
+    this.repository.registerEmployee(this.form.getRawValue()).subscribe({
+      next: (type) => {
+        this.registering.set(false);
+        this.confirmingEmployee.set(false);
+        this.employeeMarked.set(type);
+        this.toast.success(texts.success);
+        this.employeeMarks.reload();
+      },
+      error: (error: ApiError) => {
+        this.registering.set(false);
+        // El backend valida al registrar: si rechaza, se muestra su motivo.
+        this.toast.error(
+          submitErrorMessage(error, texts.error, [400, 403, 409, 422]) ?? texts.error,
+        );
       },
     });
   }

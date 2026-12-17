@@ -5,6 +5,10 @@ import { ToastService } from '@core/services/toast.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
+  LocationAssignmentsModalComponent,
+  LocationOwner,
+} from '@shared/locations/location-assignments-modal/location-assignments-modal.component';
+import {
   ButtonComponent,
   EmptyStateComponent,
   ModalComponent,
@@ -29,6 +33,7 @@ const NO_ID_HINT = 'El servicio aún no envía el id de este usuario.';
     ModalComponent,
     UserFormModalComponent,
     UserRolesModalComponent,
+    LocationAssignmentsModalComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-5' },
@@ -53,6 +58,10 @@ export class UsersPage {
   /** Usuario cuyos roles se ven/asignan; null con el modal cerrado. */
   protected readonly rolesOf = signal<SystemUser | null>(null);
 
+  /** Sedes del usuario (`users/{id}/locations`) para el modal compartido. */
+  protected readonly locationSource = this.repository.locations;
+  protected readonly locationsOf = signal<LocationOwner | null>(null);
+
   protected readonly deleting = signal<SystemUser | null>(null);
   protected readonly removing = signal(false);
   protected readonly deleteTexts = computed<ModalTexts>(() => ({
@@ -68,6 +77,10 @@ export class UsersPage {
   /** Documentos como "DNI 12345678"; guion si no tiene. */
   protected documents(user: SystemUser): string {
     return user.documentos.map((d) => `${d.tipo} ${d.numero}`.trim()).join(', ') || '—';
+  }
+
+  protected openLocations(user: SystemUser): void {
+    if (user.id) this.locationsOf.set({ id: user.id, nombre: user.nombre });
   }
 
   protected openCreate(): void {

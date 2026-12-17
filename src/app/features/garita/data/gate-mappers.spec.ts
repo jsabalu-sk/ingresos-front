@@ -1,4 +1,9 @@
-import { toGateMarkList, toGateSearchResult, toRegisterMarkDto, toGateSearchDto } from './gate-mappers';
+import {
+  toGateMarkList,
+  toGateSearchResult,
+  toRegisterMarkDto,
+  toGateSearchDto,
+} from './gate-mappers';
 
 const query = { tipoDocumento: 'DNI', numeroDocumento: ' 70000001 ' };
 

@@ -16,6 +16,7 @@ export const APP_PATHS = {
   settingsApprovers: '/configuracion/aprobadores',
   settingsRequestTypes: '/configuracion/solicitudes-ingreso',
   settingsUsers: '/configuracion/usuarios-permisos',
+  settingsWorkers: '/configuracion/trabajadores',
   platformCompanies: '/plataforma/empresas',
 } as const;
 

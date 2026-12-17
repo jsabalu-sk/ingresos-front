@@ -9,6 +9,7 @@ import {
   GateEntry,
   GateMark,
   GateMarkType,
+  GatePerson,
   GateSearchQuery,
   GateSearchResult,
 } from '../models/gate.model';
@@ -35,7 +36,7 @@ export function toRegisterMarkDto(entry: GateEntry): RegisterMarkDto {
 }
 
 /** Lee el mensaje del backend (texto o lista de textos). */
-function message(value: unknown): string {
+export function message(value: unknown): string {
   if (Array.isArray(value)) return value.map(text).filter(Boolean).join(' · ');
   return text(value) ?? '';
 }
@@ -68,7 +69,14 @@ function entriesOf(body: Json, raw: unknown): readonly Json[] {
  */
 export function toGateSearchResult(raw: unknown, query: GateSearchQuery): GateSearchResult {
   const body = asJson(Array.isArray(raw) ? raw[0] : raw);
-  const customer = asJson(body['customer'] ?? body);
+  return {
+    persona: toGatePerson(asJson(body['customer'] ?? body), query),
+    solicitudes: entriesOf(body, raw).map(toGateEntry),
+  };
+}
+
+/** Persona encontrada; si el backend no envía el documento, se usa el buscado. */
+export function toGatePerson(customer: Json, query: GateSearchQuery): GatePerson {
   const nombre = [
     text(customer['first_name']),
     text(customer['paternal_last_name']),
@@ -78,16 +86,13 @@ export function toGateSearchResult(raw: unknown, query: GateSearchQuery): GateSe
     .filter(Boolean)
     .join(' ');
   return {
-    persona: {
-      tipoDocumento: text(customer['type_document']) ?? query.tipoDocumento,
-      numeroDocumento: text(customer['document_number']) ?? query.numeroDocumento.trim(),
-      nombre: nombre || (text(customer['full_name'] ?? customer['name']) ?? ''),
-    },
-    solicitudes: entriesOf(body, raw).map(toGateEntry),
+    tipoDocumento: text(customer['type_document']) ?? query.tipoDocumento,
+    numeroDocumento: text(customer['document_number']) ?? query.numeroDocumento.trim(),
+    nombre: nombre || (text(customer['full_name'] ?? customer['name']) ?? ''),
   };
 }
 
-function toGateMarkType(value: unknown): GateMarkType | null {
+export function toGateMarkType(value: unknown): GateMarkType | null {
   const type = text(value)?.toUpperCase();
   return type === 'INGRESO' || type === 'SALIDA' ? type : null;
 }
@@ -112,7 +117,5 @@ export function toGateMarks(data: Json): readonly GateMark[] {
 
 /** Marcas de todas las personas, la más reciente primero. */
 export function toGateMarkList(raw: readonly Json[]): readonly GateMark[] {
-  return raw
-    .flatMap(toGateMarks)
-    .sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? ''));
+  return raw.flatMap(toGateMarks).sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? ''));
 }

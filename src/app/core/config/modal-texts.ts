@@ -52,7 +52,8 @@ export const MODAL_TEXTS = {
   /** P-11 · el Gestor deshabilita a una persona (no se borra; sigue en la lista). */
   disablePeople: {
     title: '¿Deshabilitar personas?',
-    description: 'Seguirán en la lista como deshabilitadas y no podrán ingresar con esta solicitud.',
+    description:
+      'Seguirán en la lista como deshabilitadas y no podrán ingresar con esta solicitud.',
     primary: 'Deshabilitar',
     secondary: 'Cerrar',
     busy: 'Deshabilitando…',
@@ -208,7 +209,8 @@ export const MODAL_TEXTS = {
   /** P-13 · crear o editar una regla por motivo y sede (el título de edición lo arma el modal). */
   entryRule: {
     title: 'Nueva regla',
-    description: 'Elige cuándo se aplica y qué cambia. Lo que no cambies queda como dice el tipo de ingreso.',
+    description:
+      'Elige cuándo se aplica y qué cambia. Lo que no cambies queda como dice el tipo de ingreso.',
     primary: 'Guardar regla',
     secondary: 'Cancelar',
     busy: 'Guardando…',
@@ -284,6 +286,16 @@ export const MODAL_TEXTS = {
     success: 'Ingreso registrado.',
     error: 'No se pudo registrar el ingreso. Inténtalo de nuevo.',
   },
+  /** P-16 · marca de un trabajador: el backend decide si es ingreso o salida. */
+  registerEmployeeMark: {
+    title: '¿Registrar marca?',
+    description: 'Se registrará la marca del trabajador en garita.',
+    primary: 'Registrar marca',
+    secondary: 'Cancelar',
+    busy: 'Registrando…',
+    success: 'Marca registrada.',
+    error: 'No se pudo registrar la marca. Inténtalo de nuevo.',
+  },
   registerDeniedMark: {
     title: '¿Registrar intento no autorizado?',
     description:
@@ -293,6 +305,55 @@ export const MODAL_TEXTS = {
     busy: 'Registrando…',
     success: 'Intento no autorizado registrado.',
     error: 'No se pudo registrar la marca. Inténtalo de nuevo.',
+  },
+  /** P-20 · registrar un trabajador. */
+  newEmployee: {
+    title: 'Nuevo trabajador',
+    description: 'Registra a una persona del personal de la empresa.',
+    primary: 'Registrar trabajador',
+    secondary: 'Cancelar',
+    busy: 'Registrando…',
+    success: 'Trabajador registrado.',
+    error: 'Revisa los datos marcados.',
+  },
+  /** P-20 · carga masiva desde un archivo CSV. */
+  bulkEmployees: {
+    title: 'Carga masiva de trabajadores',
+    description: 'Sube un archivo CSV con una persona por fila.',
+    primary: 'Registrar trabajadores',
+    secondary: 'Cerrar',
+    busy: 'Registrando…',
+    error: 'No se pudo hacer la carga. Inténtalo de nuevo.',
+  },
+  /** P-20 y P-07 · sedes de un trabajador o usuario (el título lleva el nombre; la frase la da la pantalla). */
+  locationAssignments: {
+    title: 'Sedes',
+    description: 'Sedes en las que puede ingresar.',
+    primary: 'Asignar sede',
+    secondary: 'Cerrar',
+    busy: 'Asignando…',
+    success: 'Sede asignada.',
+    error: 'No se pudo asignar la sede. Inténtalo de nuevo.',
+  },
+  /** P-20 · bloqueos de un trabajador (el título lleva el nombre). */
+  employeeBlocks: {
+    title: 'Bloqueos del trabajador',
+    description: 'Mientras un bloqueo esté vigente, no podrá ingresar.',
+    primary: 'Bloquear',
+    secondary: 'Cerrar',
+    busy: 'Bloqueando…',
+    success: 'Trabajador bloqueado.',
+    error: 'No se pudo registrar el bloqueo. Inténtalo de nuevo.',
+  },
+  /** P-20 · terminar un bloqueo antes de su fecha de fin. */
+  resolveEmployeeBlock: {
+    title: '¿Levantar el bloqueo?',
+    description: 'El trabajador podrá volver a ingresar.',
+    primary: 'Levantar bloqueo',
+    secondary: 'Cancelar',
+    busy: 'Levantando…',
+    success: 'Bloqueo levantado.',
+    error: 'No se pudo levantar el bloqueo. Inténtalo de nuevo.',
   },
   /** Plantilla antigua `ingresos` (sin servicio). */
   newIncome: {

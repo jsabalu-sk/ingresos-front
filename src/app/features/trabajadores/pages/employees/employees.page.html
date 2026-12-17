@@ -1,0 +1,166 @@
+<app-page-title
+  title="Trabajadores"
+  description="Personal propio de la empresa: sedes en las que puede ingresar y bloqueos."
+>
+  <button appButton type="button" variant="plain" size="action" (click)="bulkOpen.set(true)">
+    Carga masiva
+  </button>
+  <button appButton type="button" size="action" (click)="formOpen.set(true)">
+    Nuevo trabajador
+  </button>
+</app-page-title>
+
+<section
+  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
+  aria-label="Trabajadores"
+  [attr.aria-busy]="employees.isLoading()"
+>
+  @if (employees.error()) {
+    <app-empty-state align="start" tone="error" title="No pudimos cargar los trabajadores">
+      <button appButton type="button" size="action" (click)="employees.reload()">Reintentar</button>
+    </app-empty-state>
+  } @else if (employees.isLoading() && !employees.value()) {
+    <app-skeleton [rows]="4" text="Cargando trabajadores…" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      align="start"
+      title="Todavía no hay trabajadores"
+      message="Regístralos uno a uno o con un archivo CSV."
+    >
+      <button appButton type="button" size="action" (click)="formOpen.set(true)">
+        Nuevo trabajador
+      </button>
+      <button appButton type="button" variant="plain" size="action" (click)="bulkOpen.set(true)">
+        Carga masiva
+      </button>
+    </app-empty-state>
+  } @else {
+    <!-- Móvil y tablet: una tarjeta por trabajador -->
+    <ul class="grid gap-4 sm:grid-cols-2 lg:hidden">
+      @for (employee of items(); track employee.id || $index) {
+        <li class="flex flex-col gap-3 rounded-[10px] border border-divider p-4">
+          <div class="flex min-w-0 flex-col">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-[15px] font-semibold text-ink">{{ fullName(employee.persona) }}</p>
+              @if (blockBadge(employee); as badge) {
+                <app-badge [color]="badge.color">{{ badge.label }}</app-badge>
+              }
+            </div>
+            <p class="text-[13px] text-ink-muted">
+              {{ employee.persona.tipoDocumento }} {{ employee.persona.numeroDocumento }}
+            </p>
+          </div>
+          <div class="text-[13px]">
+            <p class="text-xs text-ink-muted">Sedes</p>
+            <p class="text-ink">{{ sedes(employee) }}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [disabled]="!employee.id"
+              [attr.title]="employee.id ? null : noIdHint"
+              (click)="openLocations(employee)"
+            >
+              Sedes
+            </button>
+            <button
+              appButton
+              type="button"
+              variant="plain"
+              size="sm"
+              [disabled]="!employee.id"
+              [attr.title]="employee.id ? null : noIdHint"
+              (click)="blocksOf.set(employee)"
+            >
+              Bloqueos
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="hidden overflow-x-auto lg:block">
+      <table class="w-full min-w-[760px] border-separate border-spacing-0 text-left">
+        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+          <tr>
+            <th class="rounded-l-md bg-table-head p-3 font-semibold">Documento</th>
+            <th class="bg-table-head p-3 font-semibold">Nombre</th>
+            <th class="bg-table-head p-3 font-semibold">Sedes</th>
+            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="text-[13px] text-ink">
+          @for (employee of items(); track employee.id || $index) {
+            <tr>
+              <td class="border-b border-divider px-3 py-4">
+                <span class="block text-[11px] font-medium text-ink-muted">{{
+                  employee.persona.tipoDocumento
+                }}</span>
+                <span class="block font-medium">{{ employee.persona.numeroDocumento }}</span>
+              </td>
+              <td class="border-b border-divider px-3 py-4 font-medium">
+                <div class="flex flex-wrap items-center gap-2">
+                  {{ fullName(employee.persona) }}
+                  @if (blockBadge(employee); as badge) {
+                    <app-badge [color]="badge.color">{{ badge.label }}</app-badge>
+                  }
+                </div>
+              </td>
+              <td class="border-b border-divider px-3 py-4">{{ sedes(employee) }}</td>
+              <td class="border-b border-divider px-3 py-3">
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="!employee.id"
+                    [attr.title]="employee.id ? null : noIdHint"
+                    (click)="openLocations(employee)"
+                  >
+                    Sedes
+                  </button>
+                  <button
+                    appButton
+                    type="button"
+                    variant="plain"
+                    size="sm"
+                    [disabled]="!employee.id"
+                    [attr.title]="employee.id ? null : noIdHint"
+                    (click)="blocksOf.set(employee)"
+                  >
+                    Bloqueos
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginator
+      class="px-0! pb-0!"
+      itemLabel="trabajadores"
+      [page]="page()"
+      [pageSize]="limit()"
+      [total]="total()"
+      [pageSizeOptions]="pageSizes"
+      (pageChange)="page.set($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</section>
+
+<app-employee-form-modal [(open)]="formOpen" (saved)="onCreated()" />
+<app-employee-bulk-modal [(open)]="bulkOpen" (saved)="employees.reload()" />
+<app-location-assignments-modal
+  description="Sedes en las que el trabajador puede ingresar."
+  [source]="locationSource"
+  [(owner)]="locationsOf"
+  (changed)="employees.reload()"
+/>
+<app-employee-blocks-modal [(employee)]="blocksOf" (changed)="activeBlocks.reload()" />

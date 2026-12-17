@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs';
+import { LocationAssignmentSource } from '@core/locations';
 import {
   NewSystemUser,
   SystemUser,
@@ -21,4 +22,6 @@ export abstract class UsersRepository {
   abstract rolesOf(id: string): Observable<readonly UserRole[]>;
   /** Asigna un rol al usuario (POST /users/{id}/roles). */
   abstract assignRole(id: string, roleId: string): Observable<void>;
+  /** Sedes del usuario (`users/{id}/locations`). */
+  abstract readonly locations: LocationAssignmentSource;
 }

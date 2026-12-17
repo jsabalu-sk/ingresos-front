@@ -1,0 +1,54 @@
+<app-modal
+  size="sm"
+  [texts]="texts()"
+  [open]="!!owner()"
+  [busy]="submission.saving()"
+  [hidePrimary]="loading() || loadError()"
+  [primaryDisabled]="!selected()"
+  (openChange)="$event ? null : close()"
+  (primary)="assign()"
+>
+  <div class="flex flex-col gap-5 leading-[1.45]">
+    @if (loading()) {
+      <app-skeleton [rows]="2" />
+    } @else if (loadError()) {
+      <app-empty-state align="start" tone="error" title="No pudimos cargar las sedes">
+        <button appButton type="button" size="action" (click)="load()">Reintentar</button>
+      </app-empty-state>
+    } @else {
+      <section class="flex flex-col gap-2" aria-label="Sedes asignadas">
+        <p class="text-xs text-ink-muted">Sedes asignadas</p>
+        <ul class="flex flex-col divide-y divide-divider">
+          @for (sede of assigned(); track sede.id || sede.locationId) {
+            <li class="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+              <span class="min-w-0 flex-1 text-[13px] text-ink">{{ label(sede) }}</span>
+              <button
+                appButton
+                type="button"
+                variant="plain"
+                size="sm"
+                [disabled]="!sede.id || !!removing()"
+                [attr.aria-label]="'Quitar ' + label(sede)"
+                (click)="remove(sede)"
+              >
+                {{ removing() === sede.id ? 'Quitando…' : 'Quitar' }}
+              </button>
+            </li>
+          } @empty {
+            <li class="text-[13px] text-ink">Sin sedes asignadas.</li>
+          }
+        </ul>
+      </section>
+
+      <app-form-field label="Asignar sede" for="ownerLocation" [error]="submission.errorText()">
+        <app-select
+          inputId="ownerLocation"
+          [placeholder]="options().length ? 'Seleccionar sede' : 'No hay más sedes para asignar'"
+          [options]="options()"
+          [disabled]="submission.saving() || options().length === 0"
+          [(value)]="selected"
+        />
+      </app-form-field>
+    }
+  </div>
+</app-modal>

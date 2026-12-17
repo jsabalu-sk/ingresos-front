@@ -1,0 +1,106 @@
+<app-modal
+  size="md"
+  [texts]="texts()"
+  [open]="open()"
+  [busy]="submission.saving()"
+  [hidePrimary]="!!result()"
+  [primaryDisabled]="valid().length === 0"
+  (openChange)="$event ? null : close()"
+  (primary)="send()"
+>
+  <div class="flex flex-col gap-5 leading-[1.45]">
+    @if (result(); as done) {
+      <!-- Resultado del envío -->
+      <p class="text-sm text-ink" role="status">
+        <strong>{{ done.creados }}</strong>
+        {{ done.creados === 1 ? 'trabajador registrado' : 'trabajadores registrados' }}.
+        @if (done.errores.length) {
+          <strong>{{ done.errores.length }}</strong>
+          {{ done.errores.length === 1 ? 'fila no se registró' : 'filas no se registraron' }}.
+        }
+      </p>
+      @if (done.errores.length) {
+        <ul class="flex max-h-60 flex-col gap-2 overflow-y-auto text-[13px]">
+          @for (error of done.errores; track $index) {
+            <li class="rounded-md bg-table-head px-3 py-2">
+              @if (error.fila) {
+                <span class="font-semibold text-ink">Fila {{ error.fila }}</span> ·
+              }
+              @if (error.documento) {
+                <span class="text-ink">{{ error.documento }}</span> ·
+              }
+              <span class="text-red-700">{{ error.mensaje }}</span>
+            </li>
+          }
+        </ul>
+      }
+      <div>
+        <button appButton type="button" variant="plain" size="action" (click)="clear()">
+          Cargar otro archivo
+        </button>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-1 text-[13px] text-ink-muted">
+        <p>
+          Columnas, en este orden: tipo de documento (DNI, CE o Pasaporte), número, nombres,
+          apellido paterno y apellido materno (opcional).
+        </p>
+        <button
+          type="button"
+          class="self-start cursor-pointer font-semibold text-link underline"
+          (click)="downloadTemplate()"
+        >
+          Descargar plantilla
+        </button>
+      </div>
+
+      <app-file-drop
+        accept=".xlsx,.csv,text/csv"
+        [disabled]="submission.saving()"
+        [tone]="fileError() ? 'error' : 'default'"
+        (fileSelected)="read($event)"
+      >
+        @if (fileName()) {
+          <span class="text-[15px] font-semibold text-ink">{{ fileName() }}</span>
+          <span class="text-xs text-ink-muted"
+            >Haz clic o arrastra otro archivo para cambiarlo.</span
+          >
+        } @else {
+          <span class="text-[15px] font-semibold text-ink">Arrastra el archivo CSV aquí</span>
+          <span class="text-xs text-ink-muted">o haz clic para elegirlo · máximo 1 MB</span>
+        }
+      </app-file-drop>
+
+      @if (fileError()) {
+        <p class="form-error" role="alert">{{ fileError() }}</p>
+      }
+
+      @if (rows().length) {
+        <p class="text-sm text-ink" role="status">
+          <strong>{{ valid().length }}</strong> de {{ rows().length }}
+          {{ rows().length === 1 ? 'fila lista' : 'filas listas' }} para registrar.
+          @if (invalid().length) {
+            Las filas con error no se enviarán.
+          }
+        </p>
+        @if (invalid().length) {
+          <ul class="flex max-h-60 flex-col gap-2 overflow-y-auto text-[13px]">
+            @for (row of invalid(); track row.fila) {
+              <li class="rounded-md bg-table-head px-3 py-2">
+                <span class="font-semibold text-ink">Fila {{ row.fila }}</span>
+                @if (row.persona.numeroDocumento) {
+                  · <span class="text-ink">{{ row.persona.numeroDocumento }}</span>
+                }
+                · <span class="text-red-700">{{ row.error }}</span>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      @if (submission.errorText()) {
+        <p class="form-error" role="alert">{{ submission.errorText() }}</p>
+      }
+    }
+  </div>
+</app-modal>
