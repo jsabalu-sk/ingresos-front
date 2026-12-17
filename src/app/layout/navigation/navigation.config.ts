@@ -19,6 +19,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     items: [
       { label: 'Nueva Solicitud', route: APP_PATHS.requestNew, access: 'newRequest' },
       { label: 'Bandeja', route: APP_PATHS.requestInbox, access: 'requests' },
+      { label: 'Ampliaciones', route: APP_PATHS.requestExtensions, access: 'extensionReview' },
     ],
   },
   {

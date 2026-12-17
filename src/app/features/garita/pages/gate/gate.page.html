@@ -76,7 +76,7 @@
         <p class="text-sm text-ink-muted">
           {{
             mode() === 'employee'
-              ? 'Aquí verás al trabajador y si está autorizado para marcar.'
+              ? 'Al buscar se registra la marca del trabajador y verás si está autorizado.'
               : 'Aquí verás a la persona, sus solicitudes vigentes y si está autorizada para ingresar.'
           }}
         </p>
@@ -109,7 +109,9 @@
             <app-gate-employee-result
               [result]="s.result"
               [marked]="employeeMarked()"
-              (register)="confirmingEmployee.set(true)"
+              [marking]="employeeMarking()"
+              [error]="employeeMarkError()"
+              (retry)="registerEmployee()"
             />
           }
         }
@@ -209,6 +211,7 @@
     <app-gate-marks-list
       emptyMessage="Aquí aparecerán las marcas de trabajadores de hoy."
       [showEntry]="false"
+      missingName="No registrado"
       [marks]="employeeMarks.value()"
       [loading]="employeeMarks.isLoading()"
       [failed]="!!employeeMarks.error()"
@@ -257,23 +260,6 @@
     </section>
   </div>
 }
-
-<app-modal
-  size="sm"
-  [texts]="modals.registerEmployeeMark"
-  [open]="confirmingEmployee()"
-  (openChange)="!$event && !registering() && confirmingEmployee.set(false)"
-  [busy]="registering()"
-  (primary)="registerEmployee()"
->
-  @if (state(); as s) {
-    @if (s.kind === 'employee') {
-      <p class="text-sm font-semibold text-ink">
-        {{ s.result.persona.nombre || s.result.persona.numeroDocumento }}
-      </p>
-    }
-  }
-</app-modal>
 
 <app-modal
   size="sm"

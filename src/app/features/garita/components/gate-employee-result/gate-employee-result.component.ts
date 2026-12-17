@@ -7,7 +7,7 @@ const MARKED_LABEL: Record<GateMarkType, string> = {
   SALIDA: 'Salida registrada',
 };
 
-/** Trabajador encontrado en garita: si puede marcar y el botón para registrar su marca. */
+/** Trabajador buscado en garita: si está autorizado y cómo va su marca (se registra sola al buscar). */
 @Component({
   selector: 'app-gate-employee-result',
   imports: [BadgeComponent, ButtonComponent],
@@ -18,7 +18,10 @@ export class GateEmployeeResultComponent {
   readonly result = input.required<GateEmployeeResult>();
   /** Marca ya registrada en esta búsqueda: su tipo, o null si el backend no lo dice. undefined: sin marcar. */
   readonly marked = input<GateMarkType | null | undefined>(undefined);
-  readonly register = output<void>();
+  readonly marking = input(false);
+  /** Motivo si el backend no registró la marca. */
+  readonly error = input<string | null>(null);
+  readonly retry = output<void>();
 
   protected readonly markedLabel = computed(() => {
     const type = this.marked();

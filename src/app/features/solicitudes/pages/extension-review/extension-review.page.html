@@ -1,0 +1,65 @@
+<div class="flex flex-col gap-2">
+  <app-breadcrumb [items]="breadcrumb" />
+  <app-page-title
+    title="Ampliaciones"
+    description="Pedidos para extender la fecha fin de una solicitud. Revísalos y apruébalos o recházalos."
+  />
+</div>
+
+<section
+  class="panel flex flex-col gap-5 p-5 sm:p-7"
+  aria-label="Ampliaciones"
+  [attr.aria-busy]="extensions.isLoading()"
+>
+  <app-tabs
+    label="Estado de la ampliación"
+    [items]="tabs"
+    [value]="status()"
+    (valueChange)="selectStatus($event)"
+  />
+
+  @if (extensions.error()) {
+    <app-empty-state
+      align="start"
+      tone="error"
+      title="No pudimos cargar las ampliaciones"
+      message="Inténtalo nuevamente."
+    >
+      <button appButton type="button" size="action" (click)="extensions.reload()">
+        Reintentar
+      </button>
+    </app-empty-state>
+  } @else if (extensions.isLoading() && !extensions.value()) {
+    <app-skeleton [rows]="4" text="Cargando ampliaciones…" />
+  } @else if (items().length === 0) {
+    <app-empty-state align="start" title="Sin ampliaciones" [message]="emptyMessage()" />
+  } @else {
+    <app-extension-list
+      canDecide
+      [extensions]="items()"
+      [requestPath]="requestPath()"
+      [busyId]="decision.saving() ? (decision.target()?.extension?.id ?? null) : null"
+      (decide)="decision.start($event.extension, $event.decision)"
+    />
+
+    <app-paginator
+      class="px-0! pb-0!"
+      itemLabel="ampliaciones"
+      [page]="page()"
+      [pageSize]="limit()"
+      [total]="total()"
+      [pageSizeOptions]="pageSizes"
+      (pageChange)="page.set($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</section>
+
+<app-review-comment-modal
+  placeholder="Escribe el comentario para el solicitante"
+  [(open)]="decision.open"
+  [texts]="decision.texts()"
+  [subject]="decision.subject()"
+  [busy]="decision.saving()"
+  (confirmed)="decision.confirm($event)"
+/>

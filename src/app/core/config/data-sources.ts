@@ -1,6 +1,5 @@
 /** Fuentes que aún pueden simularse (no tienen servicio en el backend). Lo integrado usa siempre la API. */
 export const DATA_SOURCES = {
-  ACCOUNT_RECOVERY: 'accountRecovery',
   ENTRY_HISTORY: 'entryHistory',
 } as const;
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
+import { localToday } from '@core/data/date-utils';
 import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
@@ -20,7 +21,7 @@ import { EmployeeBlocksModalComponent } from '../../components/employee-blocks-m
 import { EmployeeBulkModalComponent } from '../../components/employee-bulk-modal/employee-bulk-modal.component';
 import { EmployeeFormModalComponent } from '../../components/employee-form-modal/employee-form-modal.component';
 import { EmployeesRepository } from '../../data/employees.repository';
-import { Employee, blockStatusByEmployee, localToday } from '../../models/employee.model';
+import { Employee, blockStatusByEmployee } from '../../models/employee.model';
 
 const PAGE_SIZES = [10, 20, 50] as const;
 

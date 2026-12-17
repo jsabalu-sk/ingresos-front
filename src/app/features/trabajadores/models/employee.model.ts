@@ -55,12 +55,6 @@ export function blockStatus(block: EmployeeBlock, today: string): EmployeeBlockS
   return 'active';
 }
 
-/** Fecha de hoy en hora local, yyyy-MM-dd. */
-export function localToday(now = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /** Estado que se muestra en la lista por trabajador: vigente gana a programado; sin bloqueo, sin entrada. */
 export function blockStatusByEmployee(
   blocks: readonly ActiveEmployeeBlock[],

@@ -26,6 +26,7 @@ export class ReviewCommentModalComponent {
   /** Qué se observa (ej. el nombre del requisito). */
   readonly subject = input('');
   readonly busy = input(false);
+  readonly placeholder = input('Escribe el motivo de la observación');
   readonly confirmed = output<string>();
 
   protected readonly comment = new FormControl('', { nonNullable: true });

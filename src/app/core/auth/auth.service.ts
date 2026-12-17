@@ -148,11 +148,14 @@ export class AuthService {
     return expiresAt !== undefined && expiresAt - Date.now() <= SESSION.refreshAheadMs;
   }
 
-  /** Pide el envío de instrucciones de recuperación para la empresa elegida. */
+  /** Pide el correo de recuperación; el backend busca la cuenta solo por correo. */
   requestPasswordReset(email: string): Observable<void> {
-    const company = this.companies.selected();
-    if (!company) return throwError(() => this.noCompanyError());
-    return this.recovery.requestPasswordReset({ email, empresaId: company.id });
+    return this.recovery.requestPasswordReset({ email });
+  }
+
+  /** Guarda la nueva contraseña con el token que llegó en el correo. */
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.recovery.resetPassword({ token, password });
   }
 
   /** Avisa al backend, cierra la sesión en todas las pestañas y vuelve a la búsqueda de empresa. */

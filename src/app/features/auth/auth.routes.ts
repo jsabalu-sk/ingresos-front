@@ -30,6 +30,14 @@ export const AUTH_ROUTES: Routes = [
     loadComponent: () =>
       import('./recover-account/recover-account.page').then((m) => m.RecoverAccountPage),
   },
+  // Enlace del correo: sin empresa elegida, porque puede abrirse en otro navegador.
+  {
+    path: 'nueva-contrasena',
+    canActivate: [guestGuard],
+    title: 'Nueva contraseña · ingresa',
+    loadComponent: () =>
+      import('./reset-password/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
   {
     path: 'correo-enviado',
     canActivate: [guestGuard, companySelectedGuard],

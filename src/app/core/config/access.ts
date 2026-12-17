@@ -29,6 +29,13 @@ export const HIDDEN_FOR = {
   entryAdmin: ONLY_RESPONSIBLE,
   /** Reglas por motivo y sede de un tipo de ingreso. */
   entryRules: ONLY_RESPONSIBLE,
+  /** Aprobar o rechazar ampliaciones de fecha: Gestor (como Administración en MFINGRESOS). */
+  extensionReview: [
+    TRAY_PROFILE.PROFILE_RESPONSIBLE,
+    TRAY_PROFILE.PROFILE_PROVIDER,
+    TRAY_PROFILE.PROFILE_SMA,
+    TRAY_PROFILE.PROFILE_SALUD,
+  ],
   /** Plataforma → Empresas. */
   platform: ONLY_RESPONSIBLE,
 } as const satisfies Readonly<Record<string, readonly TrayProfile[]>>;
@@ -50,6 +57,7 @@ export const ROLE_ACCESS = {
   settings: [ROLES.ADMIN],
   entryAdmin: [ROLES.ADMIN],
   entryRules: [ROLES.ADMIN],
+  extensionReview: [ROLES.ADMIN, ROLES.APPROVER],
   platform: [],
 } as const satisfies Readonly<Record<AccessKey, readonly Role[]>>;
 

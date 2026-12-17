@@ -25,12 +25,13 @@ import { EntryTrayErrorComponent } from '../../components/entry-tray-error/entry
 import { EntryTrayContext } from '../../data/entry-tray-context';
 import { entryStatusView } from '../../models';
 
-export type EntrySection = 'requisitos' | 'personas' | 'etapas' | 'historial';
+export type EntrySection = 'requisitos' | 'personas' | 'etapas' | 'ampliaciones' | 'historial';
 
 const TABS: readonly TabItem<EntrySection>[] = [
   { value: 'requisitos', label: 'Requisitos' },
   { value: 'personas', label: 'Personas' },
   { value: 'etapas', label: 'Etapas' },
+  { value: 'ampliaciones', label: 'Ampliaciones' },
   { value: 'historial', label: 'Historial' },
 ];
 

@@ -4,6 +4,8 @@ import { DATA_SOURCES } from '@core/config/data-sources';
 import { provideRepository } from '@core/data';
 import { ApiEntryAdminRepository } from './data/api-entry-admin.repository';
 import { EntryAdminRepository } from './data/entry-admin.repository';
+import { ApiEntryExtensionRepository } from './data/api-entry-extension.repository';
+import { EntryExtensionRepository } from './data/entry-extension.repository';
 import { ApiEntryHistoryRepository } from './data/api-entry-history.repository';
 import { EntryHistoryRepository } from './data/entry-history.repository';
 import { MockEntryHistoryRepository } from './data/mock-entry-history.repository';
@@ -32,6 +34,7 @@ export const SOLICITUDES_ROUTES: Routes = [
       { provide: EntryAdminRepository, useClass: ApiEntryAdminRepository },
       // Envío (real) y decisión por etapa (ruta provisional): el estado siempre sale del backend.
       { provide: EntryReviewRepository, useClass: ApiEntryReviewRepository },
+      { provide: EntryExtensionRepository, useClass: ApiEntryExtensionRepository },
     ],
     children: [
       {
@@ -48,6 +51,16 @@ export const SOLICITUDES_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/new-entry-request/new-entry-request.page').then(
             (m) => m.NewEntryRequestPage,
+          ),
+      },
+      // Antes de ':id' para que no la capture. Gestión revisa las ampliaciones de toda la empresa.
+      {
+        path: 'ampliaciones',
+        title: 'Ampliaciones · ingresa',
+        canActivate: [accessGuard('extensionReview')],
+        loadComponent: () =>
+          import('./pages/extension-review/extension-review.page').then(
+            (m) => m.ExtensionReviewPage,
           ),
       },
       // Antes de ':id' para que no la capture. Aquí :id es el entry_request_id (no hay perfil de bandeja).
@@ -107,6 +120,14 @@ export const SOLICITUDES_ROUTES: Routes = [
             title: 'Etapas de aprobación · ingresa',
             loadComponent: () =>
               import('./pages/entry-stages/entry-stages.page').then((m) => m.EntryStagesPage),
+          },
+          {
+            path: 'ampliaciones',
+            title: 'Ampliaciones de la solicitud · ingresa',
+            loadComponent: () =>
+              import('./pages/entry-extensions/entry-extensions.page').then(
+                (m) => m.EntryExtensionsPage,
+              ),
           },
           {
             path: 'historial',

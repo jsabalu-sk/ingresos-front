@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FormatService } from '@core/format/format.service';
 import { fullName } from '@core/people';
 import {
@@ -24,10 +24,16 @@ export class GateMarksListComponent {
   readonly failed = input(false);
   /** Columna Solicitud: los trabajadores marcan sin solicitud. */
   readonly showEntry = input(true);
+  /** Texto si la marca no trae nombre (en trabajadores: documento no registrado). */
+  readonly missingName = input('—');
   readonly emptyMessage = input('Aquí aparecerán los ingresos registrados en garita.');
   readonly reload = output<void>();
 
   protected readonly format = inject(FormatService);
   protected readonly fullName = fullName;
   protected readonly markTypeLabel = MARK_TYPE_LABEL;
+  /** Columna Acceso solo si alguna marca trae `authorized`. */
+  protected readonly showAccess = computed(() =>
+    (this.marks() ?? []).some((mark) => mark.autorizado !== null),
+  );
 }

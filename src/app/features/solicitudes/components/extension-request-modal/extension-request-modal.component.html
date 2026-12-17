@@ -1,0 +1,116 @@
+<app-modal
+  size="md"
+  primaryForm="extension-request-form"
+  [texts]="texts"
+  [open]="open()"
+  [busy]="submission.saving()"
+  (openChange)="$event ? null : close()"
+>
+  <form
+    id="extension-request-form"
+    class="flex flex-col gap-5 leading-[1.45]"
+    novalidate
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <app-form-field label="Fecha fin actual" for="extensionCurrentEnd">
+        <input
+          id="extensionCurrentEnd"
+          type="text"
+          class="field-control"
+          readonly
+          [value]="currentEndLabel()"
+        />
+      </app-form-field>
+      <app-form-field
+        label="Nueva fecha fin"
+        for="extensionEnd"
+        required
+        [error]="fieldError('fin')"
+      >
+        <input
+          id="extensionEnd"
+          type="date"
+          class="field-control"
+          [min]="minDate()"
+          [class.is-invalid]="fieldError('fin')"
+          formControlName="fin"
+        />
+      </app-form-field>
+    </div>
+
+    <app-form-field label="Motivo" for="extensionReason" required [error]="fieldError('motivo')">
+      <textarea
+        id="extensionReason"
+        rows="4"
+        class="field-control h-auto rounded-[7px] px-3 py-2.5 text-[13px]"
+        [attr.maxlength]="maxReason"
+        [class.is-invalid]="fieldError('motivo')"
+        formControlName="motivo"
+        placeholder="Ej.: el servicio se extiende por trabajos adicionales en planta."
+      ></textarea>
+    </app-form-field>
+    <p class="-mt-4 text-right text-xs text-ink-muted">{{ reasonLength() }}/{{ maxReason }}</p>
+
+    <div class="flex flex-col gap-2">
+      <p class="text-[13px] font-semibold text-ink">
+        Documento <span class="font-normal text-ink-muted">(opcional)</span>
+      </p>
+      <app-file-drop
+        [disabled]="submission.saving()"
+        [tone]="phase() === 'error' || fileError() ? 'error' : 'default'"
+        (fileSelected)="attach($event)"
+      >
+        @switch (phase()) {
+          @case ('uploading') {
+            <span class="text-[15px] font-semibold text-ink" role="status"
+              >Subiendo archivo… {{ percent() }} %</span
+            >
+            <app-progress-bar size="sm" [value]="percent()" />
+            <span class="text-xs text-ink-muted">{{ fileLabel() }}</span>
+          }
+          @case ('done') {
+            <span class="text-[15px] font-semibold text-ink">{{ fileLabel() }}</span>
+            <span class="text-xs text-green-700">Archivo cargado. Haz clic para elegir otro.</span>
+          }
+          @case ('error') {
+            <span class="text-[15px] font-semibold text-red-700" role="alert"
+              >No se pudo subir el archivo.</span
+            >
+            <span class="text-xs text-ink-muted">Haz clic para intentarlo de nuevo.</span>
+          }
+          @default {
+            <span class="text-[15px] font-semibold text-ink"
+              >Arrastra un archivo o haz clic para seleccionar</span
+            >
+            <span class="text-xs text-ink-muted"
+              >Por ejemplo, la adenda o el correo de aprobación. Hasta {{ maxSize }}.</span
+            >
+          }
+        }
+      </app-file-drop>
+      @if (fileError()) {
+        <p class="form-error" role="alert">{{ fileError() }}</p>
+      }
+      @if (phase() === 'done' || phase() === 'error') {
+        <div>
+          <button
+            appButton
+            type="button"
+            variant="plain"
+            size="sm"
+            [disabled]="submission.saving()"
+            (click)="removeFile()"
+          >
+            Quitar documento
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (submission.errorText()) {
+      <p class="form-error" role="alert">{{ submission.errorText() }}</p>
+    }
+  </form>
+</app-modal>

@@ -286,16 +286,6 @@ export const MODAL_TEXTS = {
     success: 'Ingreso registrado.',
     error: 'No se pudo registrar el ingreso. Inténtalo de nuevo.',
   },
-  /** P-16 · marca de un trabajador: el backend decide si es ingreso o salida. */
-  registerEmployeeMark: {
-    title: '¿Registrar marca?',
-    description: 'Se registrará la marca del trabajador en garita.',
-    primary: 'Registrar marca',
-    secondary: 'Cancelar',
-    busy: 'Registrando…',
-    success: 'Marca registrada.',
-    error: 'No se pudo registrar la marca. Inténtalo de nuevo.',
-  },
   registerDeniedMark: {
     title: '¿Registrar intento no autorizado?',
     description:
@@ -344,6 +334,36 @@ export const MODAL_TEXTS = {
     busy: 'Bloqueando…',
     success: 'Trabajador bloqueado.',
     error: 'No se pudo registrar el bloqueo. Inténtalo de nuevo.',
+  },
+  /** P-21 · el solicitante pide una nueva fecha fin. */
+  requestExtension: {
+    title: 'Solicitar ampliación',
+    description: 'Pide una nueva fecha fin para la solicitud. Gestión la aprobará o rechazará.',
+    primary: 'Enviar pedido',
+    secondary: 'Cancelar',
+    busy: 'Enviando…',
+    success: 'Ampliación solicitada.',
+    error: 'No se pudo solicitar la ampliación. Inténtalo de nuevo.',
+  },
+  /** P-21 · aprobar una ampliación (comentario obligatorio). */
+  approveExtension: {
+    title: 'Aprobar ampliación',
+    description: 'La solicitud quedará vigente hasta la nueva fecha fin.',
+    primary: 'Aprobar',
+    secondary: 'Cancelar',
+    busy: 'Aprobando…',
+    success: 'Ampliación aprobada.',
+    error: 'Escribe un comentario.',
+  },
+  /** P-21 · rechazar una ampliación (comentario obligatorio). */
+  rejectExtension: {
+    title: 'Rechazar ampliación',
+    description: 'La solicitud mantiene su fecha fin actual.',
+    primary: 'Rechazar',
+    secondary: 'Cancelar',
+    busy: 'Rechazando…',
+    success: 'Ampliación rechazada.',
+    error: 'Escribe el motivo del rechazo.',
   },
   /** P-20 · terminar un bloqueo antes de su fecha de fin. */
   resolveEmployeeBlock: {

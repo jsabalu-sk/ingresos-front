@@ -32,9 +32,15 @@ export interface LoginResult extends AuthToken {
   readonly usuario?: User;
 }
 
+/** Pedido del correo de recuperación: el backend busca la cuenta solo por correo (RecoverPasswordDto). */
 export interface PasswordResetRequest {
   readonly email: string;
-  readonly empresaId: Id;
+}
+
+/** Nueva contraseña con el token que llegó en el correo. */
+export interface NewPasswordRequest {
+  readonly token: string;
+  readonly password: string;
 }
 
 export interface Session {

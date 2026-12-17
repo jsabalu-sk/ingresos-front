@@ -4,6 +4,8 @@ export const APP_PATHS = {
   login: '/auth/login',
   recoverAccount: '/auth/recuperar-cuenta',
   recoverySent: '/auth/correo-enviado',
+  /** Enlace del correo de recuperación: el backend debe apuntar aquí con ?token=… */
+  resetPassword: '/auth/nueva-contrasena',
   home: '/inicio',
   inductions: '/inducciones',
   inductionNew: '/inducciones/nueva',
@@ -11,6 +13,7 @@ export const APP_PATHS = {
   requestNew: '/solicitudes/nueva',
   requestInbox: '/solicitudes/bandeja',
   requestAdmin: '/solicitudes/administracion',
+  requestExtensions: '/solicitudes/ampliaciones',
   accessGate: '/control-acceso/garita',
   settingsCompanies: '/configuracion/sociedades-sedes',
   settingsApprovers: '/configuracion/aprobadores',

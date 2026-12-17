@@ -1,9 +1,14 @@
 import { Json, asJson, isJson, text } from '@core/data/json-utils';
 import { toPerson } from '@core/people';
 import { GateEmployeeResult, GateMark, GateMarkType, GateSearchQuery } from '../models/gate.model';
-import { message, toGateMarkType, toGatePerson } from './gate-mappers';
+import { message, toGateMarkType, toGatePerson, toMarkAuthorized } from './gate-mappers';
 
 // El contrato de employee-marks no documenta las respuestas: se leen varios nombres posibles.
+
+/** Tipo de marca de un trabajador: viene en `type_entry` (respuesta real) o `type_mark`. */
+function markType(data: Json): GateMarkType | null {
+  return toGateMarkType(data['type_entry']) ?? toGateMarkType(data['type_mark']);
+}
 
 /** Lee un sí/no del backend (`true`, `"true"`). */
 function yes(value: unknown): boolean {
@@ -25,7 +30,7 @@ export function toGateEmployeeResult(raw: unknown, query: GateSearchQuery): Gate
 /** POST /employee-marks/register: tipo de la marca registrada, si la respuesta lo trae. */
 export function toEmployeeMarkType(raw: unknown): GateMarkType | null {
   const body = asJson(raw);
-  return toGateMarkType(body['type_mark'] ?? asJson(body['mark'])['type_mark']);
+  return markType(body) ?? markType(asJson(body['mark']));
 }
 
 /** Una marca de trabajador: la persona va plana o en `employee`/`customer`. */
@@ -35,7 +40,8 @@ function toEmployeeMark(data: Json, person: Json): GateMark {
     persona: toPerson(person),
     numero: '',
     tipo: '',
-    tipoMarca: toGateMarkType(data['type_mark']),
+    tipoMarca: markType(data),
+    autorizado: toMarkAuthorized(data['authorized'] ?? data['is_authorized']),
     mensaje: message(data['messages'] ?? data['message']),
     fecha: text(data['date_mark'] ?? data['created_at']) ?? null,
   };

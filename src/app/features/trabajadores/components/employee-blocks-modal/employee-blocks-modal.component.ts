@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
+import { localToday } from '@core/data/date-utils';
 import { FormatService } from '@core/format/format.service';
 import { fullName } from '@core/people';
 import { ToastService } from '@core/services/toast.service';
@@ -26,13 +27,7 @@ import {
   SkeletonComponent,
 } from '@shared/ui';
 import { EmployeesRepository } from '../../data/employees.repository';
-import {
-  Employee,
-  EmployeeBlock,
-  blockStatus,
-  canResolveBlock,
-  localToday,
-} from '../../models/employee.model';
+import { Employee, EmployeeBlock, blockStatus, canResolveBlock } from '../../models/employee.model';
 import { BLOCK_STATUS_VIEW } from '../block-status-view';
 
 /** Modal "Bloqueos": historial de bloqueos del trabajador, bloqueo nuevo y levantar uno vigente. */

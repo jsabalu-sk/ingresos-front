@@ -1,0 +1,105 @@
+<ul class="flex flex-col gap-4">
+  @for (extension of extensions(); track extension.id || $index) {
+    @let status = statusView(extension.estado);
+    <li class="flex flex-col gap-4 rounded-[10px] border border-divider p-5 leading-[1.45]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          @if (requestPath() && extension.requestId) {
+            <a
+              class="text-[15px] font-semibold text-link hover:underline"
+              [routerLink]="[requestPath(), extension.requestId]"
+              >{{ extension.numero || 'Ver solicitud' }}</a
+            >
+          } @else if (extension.numero) {
+            <span class="text-[15px] font-semibold text-ink">{{ extension.numero }}</span>
+          }
+          <app-badge [color]="status.color">{{ status.label }}</app-badge>
+        </div>
+        <span class="text-xs text-ink-muted">
+          Pedida {{ dateTime(extension.solicitadaEl) }}
+          @if (extension.solicitante) {
+            por {{ extension.solicitante }}
+          }
+        </span>
+      </div>
+
+      <dl class="grid gap-3 text-[13px] sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-ink-muted">Nueva fecha fin</dt>
+          <dd class="font-semibold text-ink">{{ date(extension.finSolicitada) }}</dd>
+        </div>
+        @if (extension.finActual) {
+          <div>
+            <dt class="text-xs text-ink-muted">Fecha fin anterior</dt>
+            <dd class="text-ink">{{ date(extension.finActual) }}</dd>
+          </div>
+        }
+        <div class="sm:col-span-2">
+          <dt class="text-xs text-ink-muted">Motivo</dt>
+          <dd class="break-words whitespace-pre-line text-ink">{{ extension.motivo || '—' }}</dd>
+        </div>
+        @if (extension.archivos.length) {
+          <div class="sm:col-span-2">
+            <dt class="text-xs text-ink-muted">Documentos</dt>
+            <dd class="flex flex-wrap gap-x-4 gap-y-1">
+              @for (file of extension.archivos; track file.id || file.storageKey) {
+                @if (file.storageKey) {
+                  <button
+                    type="button"
+                    class="cursor-pointer font-semibold text-link underline disabled:cursor-wait"
+                    [disabled]="opener.opening() === file.storageKey"
+                    (click)="opener.open(file.storageKey)"
+                  >
+                    {{ opener.opening() === file.storageKey ? 'Abriendo…' : file.nombre }}
+                  </button>
+                } @else {
+                  <span class="text-ink">{{ file.nombre }}</span>
+                }
+              }
+            </dd>
+          </div>
+        }
+        @if (!isPending(extension) && (extension.comentario || extension.revisor)) {
+          <div class="rounded-md bg-table-head px-3 py-2.5 sm:col-span-2">
+            <dt class="text-xs text-ink-muted">
+              Revisión
+              @if (extension.revisor) {
+                de {{ extension.revisor }}
+              }
+              @if (extension.revisadaEl) {
+                · {{ dateTime(extension.revisadaEl) }}
+              }
+            </dt>
+            <dd class="break-words whitespace-pre-line text-ink">
+              {{ extension.comentario || 'Sin comentario' }}
+            </dd>
+          </div>
+        }
+      </dl>
+
+      @if (canDecide() && isPending(extension) && extension.id) {
+        <div class="flex flex-wrap justify-end gap-3 border-t border-divider pt-4">
+          <button
+            appButton
+            type="button"
+            variant="plain"
+            size="action"
+            [disabled]="!!busyId()"
+            (click)="decide.emit({ extension, decision: 'REJECTED' })"
+          >
+            Rechazar
+          </button>
+          <button
+            appButton
+            type="button"
+            size="action"
+            [disabled]="!!busyId()"
+            (click)="decide.emit({ extension, decision: 'APPROVED' })"
+          >
+            Aprobar
+          </button>
+        </div>
+      }
+    </li>
+  }
+</ul>

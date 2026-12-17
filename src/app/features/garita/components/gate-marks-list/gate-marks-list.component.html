@@ -17,7 +17,12 @@
           @if (showEntry()) {
             <th class="bg-table-head p-3 font-semibold">Solicitud</th>
           }
-          <th class="rounded-r-md bg-table-head p-3 font-semibold">Tipo de marca</th>
+          <th class="bg-table-head p-3 font-semibold" [class.rounded-r-md]="!showAccess()">
+            Tipo de marca
+          </th>
+          @if (showAccess()) {
+            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acceso</th>
+          }
         </tr>
       </thead>
       <tbody class="text-[13px] text-ink">
@@ -26,8 +31,12 @@
             <td class="border-b border-divider px-3 py-3">
               {{ mark.fecha ? format.dateTime(mark.fecha) : '—' }}
             </td>
-            <td class="border-b border-divider px-3 py-3 font-medium">
-              {{ fullName(mark.persona) || '—' }}
+            <td class="border-b border-divider px-3 py-3">
+              @if (fullName(mark.persona); as name) {
+                <span class="font-medium">{{ name }}</span>
+              } @else {
+                <span class="text-ink-muted">{{ missingName() }}</span>
+              }
             </td>
             <td class="border-b border-divider px-3 py-3">
               {{ mark.persona.tipoDocumento }} {{ mark.persona.numeroDocumento }}
@@ -49,6 +58,21 @@
                 <p class="mt-1 text-xs text-ink-muted">{{ mark.mensaje }}</p>
               }
             </td>
+            @if (showAccess()) {
+              <td class="border-b border-divider px-3 py-3">
+                @switch (mark.autorizado) {
+                  @case (true) {
+                    <app-badge color="success">Autorizado</app-badge>
+                  }
+                  @case (false) {
+                    <app-badge color="danger">No autorizado</app-badge>
+                  }
+                  @default {
+                    —
+                  }
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>

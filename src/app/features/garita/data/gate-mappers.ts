@@ -97,6 +97,13 @@ export function toGateMarkType(value: unknown): GateMarkType | null {
   return type === 'INGRESO' || type === 'SALIDA' ? type : null;
 }
 
+/** `authorized` de una marca (`true`/`false`, también como texto); `null` si no viene. */
+export function toMarkAuthorized(value: unknown): boolean | null {
+  if (value === true || value === 'true') return true;
+  if (value === false || value === 'false') return false;
+  return null;
+}
+
 /**
  * Persona de GET /entry-mark/marks → una marca por cada elemento de su lista `marks` (visto 2026-12-04):
  * `{ type_document, document_number, first_name, …, marks: [{ id, entry_number, type_entry, type_mark, messages, date_mark }] }`.
@@ -110,6 +117,7 @@ export function toGateMarks(data: Json): readonly GateMark[] {
     numero: text(mark['entry_number']) ?? '',
     tipo: text(mark['type_entry']) ?? '',
     tipoMarca: toGateMarkType(mark['type_mark']),
+    autorizado: toMarkAuthorized(mark['authorized']),
     mensaje: message(mark['messages']),
     fecha: text(mark['date_mark']) ?? null,
   }));

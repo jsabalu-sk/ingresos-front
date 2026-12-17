@@ -4,7 +4,6 @@ import {
   blockStatus,
   blockStatusByEmployee,
   canResolveBlock,
-  localToday,
 } from './employee.model';
 
 const block = (changes: Partial<EmployeeBlock> = {}): EmployeeBlock => ({
@@ -38,12 +37,6 @@ describe('canResolveBlock', () => {
     expect(canResolveBlock('scheduled')).toBe(true);
     expect(canResolveBlock('expired')).toBe(false);
     expect(canResolveBlock('resolved')).toBe(false);
-  });
-});
-
-describe('localToday', () => {
-  it('usa la fecha local en yyyy-MM-dd', () => {
-    expect(localToday(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
   });
 });
 

@@ -33,6 +33,9 @@ import {
   GateSearchResult,
 } from '../../models/gate.model';
 
+/** Error al registrar la marca de un trabajador si el backend no da motivo. */
+const EMPLOYEE_MARK_ERROR = 'No se pudo registrar la marca. Inténtalo de nuevo.';
+
 const MODES: readonly TabItem<GateMode>[] = [
   { value: 'visitor', label: 'Visitante' },
   { value: 'employee', label: 'Trabajador' },
@@ -108,9 +111,10 @@ export class GatePage {
   /** Solicitudes con marca registrada en esta búsqueda (por `entry_customer_id`). */
   protected readonly registered = signal<ReadonlySet<string>>(new Set());
 
-  /** Trabajador: confirmación abierta y marca registrada en esta búsqueda (undefined: sin marcar). */
-  protected readonly confirmingEmployee = signal(false);
+  /** Trabajador: la marca se registra sola al buscar. Tipo registrado (undefined: aún no), en curso y error. */
   protected readonly employeeMarked = signal<GateMarkType | null | undefined>(undefined);
+  protected readonly employeeMarking = signal(false);
+  protected readonly employeeMarkError = signal<string | null>(null);
 
   private readonly tipo = signal(this.form.controls.tipoDocumento.value);
   protected readonly rule = computed(() => documentRule(PERSON_DOCUMENT_TYPES, this.tipo()));
@@ -130,7 +134,7 @@ export class GatePage {
     this.mode.set(mode);
     this.state.set({ kind: 'idle' });
     this.registered.set(new Set());
-    this.employeeMarked.set(undefined);
+    this.resetEmployeeMark();
   }
 
   /** Busca a la persona: visitante con sus solicitudes vigentes, o trabajador y si puede marcar. */
@@ -142,7 +146,7 @@ export class GatePage {
     const employee = this.mode() === 'employee';
     this.searching.set(true);
     this.registered.set(new Set());
-    this.employeeMarked.set(undefined);
+    this.resetEmployeeMark();
     const request = employee
       ? this.repository
           .searchEmployee(query)
@@ -154,6 +158,8 @@ export class GatePage {
       next: (state) => {
         this.searching.set(false);
         this.state.set(state);
+        // Trabajador: la marca se registra al buscar, esté autorizado o no (queda el intento en garita).
+        if (state.kind === 'employee') this.registerEmployee();
       },
       error: (error: ApiError) => {
         this.searching.set(false);
@@ -185,7 +191,7 @@ export class GatePage {
     this.submitted.set(false);
     this.state.set({ kind: 'idle' });
     this.registered.set(new Set());
-    this.employeeMarked.set(undefined);
+    this.resetEmployeeMark();
   }
 
   private textsFor(entry: GateEntry) {
@@ -217,26 +223,31 @@ export class GatePage {
     });
   }
 
-  /** Registra la marca del trabajador buscado; el backend vuelve a validar y decide ingreso o salida. */
+  /** Registra la marca del trabajador buscado (también al reintentar); el backend decide ingreso o salida. */
   protected registerEmployee(): void {
-    if (this.registering()) return;
-    const texts = MODAL_TEXTS.registerEmployeeMark;
-    this.registering.set(true);
+    if (this.employeeMarking()) return;
+    this.employeeMarking.set(true);
+    this.employeeMarkError.set(null);
     this.repository.registerEmployee(this.form.getRawValue()).subscribe({
       next: (type) => {
-        this.registering.set(false);
-        this.confirmingEmployee.set(false);
+        this.employeeMarking.set(false);
         this.employeeMarked.set(type);
-        this.toast.success(texts.success);
         this.employeeMarks.reload();
       },
       error: (error: ApiError) => {
-        this.registering.set(false);
-        // El backend valida al registrar: si rechaza, se muestra su motivo.
-        this.toast.error(
-          submitErrorMessage(error, texts.error, [400, 403, 409, 422]) ?? texts.error,
+        this.employeeMarking.set(false);
+        // Si el backend rechaza la marca, se muestra su motivo.
+        this.employeeMarkError.set(
+          submitErrorMessage(error, EMPLOYEE_MARK_ERROR, [400, 403, 404, 409, 422]) ??
+            EMPLOYEE_MARK_ERROR,
         );
       },
     });
+  }
+
+  private resetEmployeeMark(): void {
+    this.employeeMarked.set(undefined);
+    this.employeeMarking.set(false);
+    this.employeeMarkError.set(null);
   }
 }

@@ -29,15 +29,16 @@
   @if (item.mensaje) {
     <p class="text-sm text-ink-muted">{{ item.mensaje }}</p>
   }
-  @if (item.autorizado) {
-    <div>
-      @if (marked() !== undefined) {
-        <app-badge color="success">{{ markedLabel() }}</app-badge>
-      } @else {
-        <button appButton type="button" size="action" (click)="register.emit()">
-          Registrar marca
-        </button>
-      }
-    </div>
-  }
+  <div class="flex flex-wrap items-center gap-3" aria-live="polite">
+    @if (marking()) {
+      <span class="text-sm text-ink-muted" role="status">Registrando marca…</span>
+    } @else if (error()) {
+      <p class="text-sm text-red-700" role="alert">{{ error() }}</p>
+      <button appButton type="button" variant="plain" size="sm" (click)="retry.emit()">
+        Reintentar marca
+      </button>
+    } @else if (marked() !== undefined) {
+      <app-badge [color]="item.autorizado ? 'success' : 'warning'">{{ markedLabel() }}</app-badge>
+    }
+  </div>
 </div>

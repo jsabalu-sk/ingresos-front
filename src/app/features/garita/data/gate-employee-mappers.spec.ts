@@ -42,6 +42,7 @@ describe('toGateEmployeeResult', () => {
 
 describe('toEmployeeMarkType', () => {
   it('lee el tipo en la raíz o en `mark`', () => {
+    expect(toEmployeeMarkType({ type_entry: 'SALIDA' })).toBe('SALIDA');
     expect(toEmployeeMarkType({ type_mark: 'salida' })).toBe('SALIDA');
     expect(toEmployeeMarkType({ mark: { type_mark: 'INGRESO' } })).toBe('INGRESO');
     expect(toEmployeeMarkType({ ok: true })).toBeNull();
@@ -64,10 +65,20 @@ describe('toEmployeeMarkList', () => {
         marks: [{ id: 2, type_mark: 'SALIDA', date_mark: '2026-12-17T09:00:00' }],
       },
     ]);
+    expect(marks.map((m) => m.autorizado)).toEqual(marks.map(() => null));
     expect(marks.map((m) => [m.id, m.tipoMarca, m.persona.nombre])).toEqual([
       ['2', 'SALIDA', 'Luis'],
       ['1', 'INGRESO', 'Ana'],
     ]);
     expect(marks[0].numero).toBe('');
+  });
+
+  it('lee type_entry y authorized de la respuesta real', () => {
+    const [ok, denied] = toEmployeeMarkList([
+      { id: 3, type_entry: 'SALIDA', authorized: true, date_mark: '2026-12-17T10:00:00' },
+      { id: 4, type_entry: 'INGRESO', authorized: false, date_mark: '2026-12-17T09:30:00' },
+    ]);
+    expect([ok.tipoMarca, ok.autorizado]).toEqual(['SALIDA', true]);
+    expect([denied.tipoMarca, denied.autorizado]).toEqual(['INGRESO', false]);
   });
 });

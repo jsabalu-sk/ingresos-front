@@ -42,6 +42,8 @@ export interface GateMark {
   readonly tipo: string;
   /** `type_mark`; `null` si llega un valor desconocido. */
   readonly tipoMarca: GateMarkType | null;
+  /** `authorized` de la marca; `null` si el backend no lo envía. */
+  readonly autorizado: boolean | null;
   readonly mensaje: string;
   /** Fecha y hora de la marca (ISO), si el backend la envía. */
   readonly fecha: string | null;
