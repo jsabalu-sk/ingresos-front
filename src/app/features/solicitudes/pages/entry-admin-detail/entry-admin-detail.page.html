@@ -16,10 +16,6 @@
     </a>
   </div>
 
-  <app-sample-data-note [source]="source">
-    el cambio de aprobador no se guarda en el sistema hasta que el servicio esté disponible.
-  </app-sample-data-note>
-
   <app-entry-summary [request]="data.request" />
 
   <section
@@ -60,7 +56,11 @@
     </ul>
   </section>
 
-  <app-change-approver-modal [(approver)]="changing" (saved)="onSaved()" />
+  <app-change-approver-modal
+    [requestId]="data.request.requestId"
+    [(approver)]="changing"
+    (saved)="onSaved()"
+  />
 } @else if (entry.error()) {
   <section class="panel p-5 sm:p-7">
     <app-empty-state

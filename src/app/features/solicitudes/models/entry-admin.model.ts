@@ -12,6 +12,8 @@ export interface EntryApprover {
   readonly nombre: string;
   readonly email: string;
   readonly estado: string;
+  /** `tray_type`: approver, uploader o viewer. Solo se cambia quien aprueba. */
+  readonly tipo: string;
 }
 
 /** Solicitud completa para el administrador: datos y aprobadores. */
@@ -22,7 +24,9 @@ export interface EntryAdminDetail {
 
 const DECIDED: readonly string[] = ['APPROVED', 'COMPLETED', 'REJECTED'];
 
-/** Solo se cambia al aprobador si la solicitud sigue abierta y su etapa aún no se decidió. */
+/** Solo bandejas de aprobador con la etapa sin decidir; la solicitud bloquea solo si se sabe cerrada. */
 export function canChangeApprover(requestStatus: string, approver: EntryApprover): boolean {
-  return !isClosedStatus(requestStatus) && !DECIDED.includes(approver.estado.toUpperCase());
+  if (!approver.id || !approver.estado || approver.tipo.toLowerCase() !== 'approver') return false;
+  if (requestStatus && isClosedStatus(requestStatus)) return false;
+  return !DECIDED.includes(approver.estado.toUpperCase());
 }

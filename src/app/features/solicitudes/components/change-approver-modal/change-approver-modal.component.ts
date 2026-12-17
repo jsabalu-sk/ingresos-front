@@ -4,13 +4,14 @@ import {
   computed,
   effect,
   inject,
+  input,
   model,
   output,
   signal,
 } from '@angular/core';
-import { ApproverUserRepository } from '@core/approvers';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
 import { isTrayProfile, trayProfileLabel } from '@core/config/profiles';
+import { Id } from '@core/models';
 import { SubmitState } from '@shared/forms/submit-state';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
@@ -26,8 +27,9 @@ import { EntryApprover } from '../../models/entry-admin.model';
 })
 export class ChangeApproverModalComponent {
   private readonly repository = inject(EntryAdminRepository);
-  private readonly approverUsers = inject(ApproverUserRepository);
 
+  /** Solicitud (`entry_request_id`) a la que pertenece la etapa. */
+  readonly requestId = input.required<Id>();
   /** Aprobador a cambiar; null con el modal cerrado. */
   readonly approver = model<EntryApprover | null>(null);
   readonly saved = output<void>();
@@ -44,13 +46,18 @@ export class ChangeApproverModalComponent {
 
   /** Se piden al abrir el modal. */
   protected readonly users = tenantResource({
-    params: () => (this.approver() ? true : undefined),
-    stream: () => this.approverUsers.list(),
+    params: () => (this.approver() ? this.requestId() : undefined),
+    stream: (requestId) => this.repository.candidates(requestId),
   });
-  /** Todos menos quien aprueba ahora. */
-  private readonly candidates = computed(() =>
-    (this.users.value() ?? []).filter((u) => String(u.id) !== String(this.approver()?.usuarioId)),
-  );
+  /** Todos menos quien aprueba ahora (por id o, si no llega, por nombre). */
+  private readonly candidates = computed(() => {
+    const current = this.approver();
+    return (this.users.value() ?? []).filter((u) =>
+      current?.usuarioId
+        ? String(u.id) !== String(current.usuarioId)
+        : u.nombre !== current?.nombre,
+    );
+  });
   protected readonly options = computed(() =>
     toSelectOptions(
       this.candidates(),
@@ -90,7 +97,7 @@ export class ChangeApproverModalComponent {
     const user = this.candidates().find((u) => String(u.id) === this.userId());
     if (!approver || !user) return;
 
-    this.submission.run(this.repository.changeApprover(approver.id, user), {
+    this.submission.run(this.repository.changeApprover(approver.id, user.id), {
       fallbackError: MODAL_TEXTS.changeApprover.error,
       backendStatuses: [400, 409, 422],
       onSuccess: () => {

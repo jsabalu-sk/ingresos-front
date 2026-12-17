@@ -1,41 +1,48 @@
 import { inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, forkJoin, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
-import { ApproverUserOption } from '@core/approvers';
+import { ApproverUserOption, toApproverUserOptions } from '@core/approvers';
 import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail } from '../models/entry-admin.model';
 import { EntryListQuery, EntryTray } from '../models';
-import { ChangeApproverDto, toAdminEntry, toEntryAdminDetail } from './entry-admin-mappers';
+import { ChangeResponsibleDto, toAdminEntryPage, toEntryAdminDetail } from './entry-admin-mappers';
 import { EntryAdminRepository } from './entry-admin.repository';
-import { toEntryTrayPage } from './entry-mappers';
 
-// Endpoints provisionales: el backend aún no los tiene (ver pendientes con backend 59).
+const RESOURCE = 'entry-dashboard/entry-request';
+
 export class ApiEntryAdminRepository implements EntryAdminRepository {
   private readonly api = inject(ApiService);
 
-  list(query: EntryListQuery): Observable<PagedResult<EntryTray>> {
+  list({ page, limit }: EntryListQuery): Observable<PagedResult<EntryTray>> {
     return this.api
-      .get<unknown>('entry-admin/list', {
-        page: query.page,
-        limit: query.limit,
-        order_number: query.orderNumber,
-        document_provider: query.providerDocument,
-      })
-      .pipe(map((body) => toEntryTrayPage(body, query, toAdminEntry)));
+      .get<unknown>(RESOURCE, { page, limit })
+      .pipe(map((body) => toAdminEntryPage(body, { page, limit })));
   }
 
-  detail(requestId: string): Observable<EntryAdminDetail> {
-    return this.api
-      .get<unknown>('entry-admin/info', { entry_request_id: requestId })
-      .pipe(map(toEntryAdminDetail));
+  detail(requestId: Id): Observable<EntryAdminDetail> {
+    const path = this.requestPath(requestId);
+    return forkJoin({
+      info: this.api.get<unknown>(`${path}/info`),
+      approvers: this.api.get<unknown>(`${path}/approvers-asigned`),
+    }).pipe(map(({ info, approvers }) => toEntryAdminDetail(requestId, info, approvers)));
   }
 
-  changeApprover(approverId: Id, user: ApproverUserOption): Observable<void> {
+  candidates(requestId: Id): Observable<readonly ApproverUserOption[]> {
     return this.api
-      .put<unknown, ChangeApproverDto>('entry-admin/approver', {
+      .get<unknown>(`${this.requestPath(requestId)}/approvers`)
+      .pipe(map(toApproverUserOptions));
+  }
+
+  changeApprover(approverId: Id, userId: Id): Observable<void> {
+    return this.api
+      .post<unknown, ChangeResponsibleDto>(`${RESOURCE}/change-responsible`, {
         entry_tray_id: String(approverId),
-        usuario_id: String(user.id),
+        new_responsible_id: String(userId),
       })
       .pipe(map(() => undefined));
+  }
+
+  private requestPath(requestId: Id): string {
+    return `${RESOURCE}/${encodeURIComponent(requestId)}`;
   }
 }

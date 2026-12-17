@@ -1,36 +1,60 @@
-import { asJson, asList, text } from '@core/data/json-utils';
+import { toApproverUserOption } from '@core/approvers';
+import { asJson, findList, isJson, text } from '@core/data/json-utils';
+import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail, EntryApprover } from '../models/entry-admin.model';
-import { EntryTray } from '../models';
-import { toEntryRequestDetail, toEntryTray } from './entry-mappers';
+import { EntryListQuery, EntryTray } from '../models';
+import { toEntryRequestDetail, toEntryTray, toEntryTrayPage } from './entry-mappers';
 
-/** Cuerpo provisional de PUT /entry-admin/approver. */
-export interface ChangeApproverDto {
+// El contrato no documenta estas respuestas: se leen con los nombres de `entry-trays/list` e `info` (pendiente 59).
+
+/** Cuerpo de POST /entry-dashboard/entry-request/change-responsible. */
+export interface ChangeResponsibleDto {
   readonly entry_tray_id: string;
-  readonly usuario_id: string;
+  readonly new_responsible_id: string;
 }
 
 /** Fila del administrador: igual a la de la bandeja, pero identificada por la solicitud. */
-export function toAdminEntry(dto: unknown): EntryTray {
+function toAdminEntry(dto: unknown): EntryTray {
   return { ...toEntryTray(dto), id: text(asJson(dto)['entry_request_id']) ?? '' };
 }
 
-// Provisional: lo de `entry-trays/info` + approvers: [{ entry_tray_id, tray_profile, usuario_id, usuario_nombre,
-// usuario_email, request_status }].
-export function toEntryAdminDetail(body: unknown): EntryAdminDetail {
+/** Página de solicitudes; falla si la respuesta no trae una lista, para no mostrarla como vacía. */
+export function toAdminEntryPage(body: unknown, query: EntryListQuery): PagedResult<EntryTray> {
+  const trays = findList(body);
+  if (!trays) throw new Error('La respuesta de entry-request no trae una lista.');
+  const data = asJson(body);
+  return toEntryTrayPage({ trays, pagination: data['pagination'] ?? data }, query, toAdminEntry);
+}
+
+/** Une `/{id}/info` y `/{id}/approvers-asigned`; los datos de la solicitud van en `entryRequest` o en la raíz. */
+export function toEntryAdminDetail(
+  requestId: Id,
+  info: unknown,
+  approvers: unknown,
+): EntryAdminDetail {
+  const data = asJson(info);
+  const request = isJson(data['entryRequest']) ? data['entryRequest'] : data;
+  const tray = { request_status: request['request_status'], ...asJson(data['tray']) };
   return {
-    request: toEntryRequestDetail(body),
-    approvers: asList(asJson(body)['approvers']).map(toEntryApprover),
+    request: {
+      ...toEntryRequestDetail({ ...data, entryRequest: request, tray }),
+      requestId: String(requestId),
+    },
+    approvers: (findList(approvers) ?? []).map(toEntryApprover),
   };
 }
 
 function toEntryApprover(dto: unknown): EntryApprover {
   const data = asJson(dto);
+  const user = toApproverUserOption(dto);
   return {
     id: text(data['entry_tray_id']) ?? '',
     perfil: text(data['tray_profile']) ?? '',
-    usuarioId: text(data['usuario_id']) ?? '',
-    nombre: text(data['usuario_nombre']) ?? '',
-    email: text(data['usuario_email']) ?? '',
+    usuarioId: user.id,
+    // approvers-asigned trae el nombre en `asigned_name` y no trae id ni correo del usuario.
+    nombre: text(data['asigned_name']) ?? user.nombre,
+    email: user.email,
     estado: text(data['request_status']) ?? '',
+    tipo: text(data['tray_type']) ?? '',
   };
 }

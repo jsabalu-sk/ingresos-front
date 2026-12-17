@@ -6,17 +6,6 @@
   />
 </div>
 
-<app-sample-data-note [source]="source">
-  las solicitudes reales se mostrarán cuando el servicio esté disponible.
-</app-sample-data-note>
-
-<app-entry-filters
-  [orderNumber]="query().orderNumber ?? ''"
-  [providerDocument]="query().providerDocument ?? ''"
-  (applied)="list.filter($event)"
-  (cleared)="list.clear()"
-/>
-
 <section
   class="panel flex flex-col gap-4 p-5 sm:p-7"
   aria-label="Solicitudes"
@@ -27,7 +16,7 @@
       align="start"
       tone="error"
       title="No pudimos cargar las solicitudes"
-      message="Inténtalo nuevamente. Tus filtros se conservarán."
+      message="Inténtalo nuevamente."
     >
       <button appButton type="button" size="action" (click)="entries.reload()">Reintentar</button>
     </app-empty-state>
@@ -37,18 +26,8 @@
     <app-empty-state
       align="start"
       title="No encontramos solicitudes"
-      [message]="
-        list.hasFilters()
-          ? 'Prueba con otro pedido o documento del proveedor.'
-          : 'Cuando se registren solicitudes aparecerán aquí.'
-      "
-    >
-      @if (list.hasFilters()) {
-        <button appButton type="button" size="action" (click)="list.clear()">
-          Limpiar filtros
-        </button>
-      }
-    </app-empty-state>
+      message="Cuando se registren solicitudes aparecerán aquí."
+    />
   } @else {
     <app-entry-list [rows]="rows()" [basePath]="detailPath" />
 

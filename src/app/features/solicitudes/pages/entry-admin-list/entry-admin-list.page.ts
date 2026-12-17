@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { APP_PATHS } from '@core/config/app-paths';
-import { DATA_SOURCES } from '@core/config/data-sources';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
   BreadcrumbComponent,
@@ -10,9 +9,7 @@ import {
   PaginatorComponent,
   SkeletonComponent,
 } from '@shared/ui';
-import { EntryFiltersComponent } from '../../components/entry-filters/entry-filters.component';
 import { EntryListComponent } from '../../components/entry-list/entry-list.component';
-import { SampleDataNoteComponent } from '../../components/sample-data-note/sample-data-note.component';
 import { EntryAdminRepository } from '../../data/entry-admin.repository';
 import { ENTRY_PAGE_SIZES, entryListParams } from '../../data/entry-list-params';
 
@@ -26,9 +23,7 @@ import { ENTRY_PAGE_SIZES, entryListParams } from '../../data/entry-list-params'
     EmptyStateComponent,
     SkeletonComponent,
     PaginatorComponent,
-    EntryFiltersComponent,
     EntryListComponent,
-    SampleDataNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
@@ -39,7 +34,6 @@ export class EntryAdminListPage {
 
   protected readonly breadcrumb = [{ label: 'Administración' }];
   protected readonly detailPath = APP_PATHS.requestAdmin;
-  protected readonly source = DATA_SOURCES.ENTRY_ADMIN;
   protected readonly pageSizes = ENTRY_PAGE_SIZES;
 
   protected readonly list = entryListParams();

@@ -1,4 +1,4 @@
-import { asJson, asList, isJson, text } from '@core/data/json-utils';
+import { asJson, findList, text } from '@core/data/json-utils';
 import { ApproverUserOption } from './approver-user.model';
 
 /** Usuario aprobador para el selector (solo id, nombre y correo). */
@@ -13,12 +13,10 @@ export function toApproverUserOption(dto: unknown): ApproverUserOption {
   };
 }
 
-// GET /mantainer/list-approvers: el swagger no documenta la respuesta. Se acepta la lista en la raíz, en `data`/`items`
+// GET /mantainer/list-approvers y entry-request/{id}/approvers: el swagger no documenta la respuesta. Se acepta la lista en la raíz, en `data`/`items`
 // o en la primera propiedad que sea lista (p. ej. `approvers`); se descartan los usuarios sin id y los repetidos.
 export function toApproverUserOptions(body: unknown): readonly ApproverUserOption[] {
-  const direct = asList(body);
-  const list =
-    direct.length || !isJson(body) ? direct : (Object.values(body).find(Array.isArray) ?? []);
+  const list = findList(body) ?? [];
   const seen = new Set<string>();
   return list.map(toApproverUserOption).filter((u) => {
     const id = String(u.id);

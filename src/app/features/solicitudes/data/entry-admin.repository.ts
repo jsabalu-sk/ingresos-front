@@ -8,7 +8,9 @@ import { EntryListQuery, EntryTray } from '../models';
 export abstract class EntryAdminRepository {
   /** El `id` de cada fila es el de la solicitud (`entry_request_id`), no el de una bandeja. */
   abstract list(query: EntryListQuery): Observable<PagedResult<EntryTray>>;
-  abstract detail(requestId: string): Observable<EntryAdminDetail>;
+  abstract detail(requestId: Id): Observable<EntryAdminDetail>;
+  /** Usuarios que pueden aprobar esa solicitud. */
+  abstract candidates(requestId: Id): Observable<readonly ApproverUserOption[]>;
   /** Cambia a la persona que aprueba una etapa, solo en esa solicitud. */
-  abstract changeApprover(approverId: Id, user: ApproverUserOption): Observable<void>;
+  abstract changeApprover(approverId: Id, userId: Id): Observable<void>;
 }

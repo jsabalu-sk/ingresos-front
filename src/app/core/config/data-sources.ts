@@ -2,7 +2,6 @@
 export const DATA_SOURCES = {
   ACCOUNT_RECOVERY: 'accountRecovery',
   ENTRY_HISTORY: 'entryHistory',
-  ENTRY_ADMIN: 'entryAdmin',
 } as const;
 
 export type DataSource = (typeof DATA_SOURCES)[keyof typeof DATA_SOURCES];

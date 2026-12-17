@@ -26,3 +26,10 @@ export function asList(body: unknown): readonly unknown[] {
 export function asJson(value: unknown): Json {
   return isJson(value) ? value : {};
 }
+
+/** Busca la lista de una respuesta sin documentar: raíz, `data`/`items` o la primera propiedad que sea lista. */
+export function findList(body: unknown): readonly unknown[] | undefined {
+  if (Array.isArray(body)) return body;
+  if (!isJson(body)) return undefined;
+  return [body['data'], body['items'], ...Object.values(body)].find(Array.isArray);
+}

@@ -1,11 +1,9 @@
 import { Routes } from '@angular/router';
-import { ApiApproverUserRepository, ApproverUserRepository } from '@core/approvers';
 import { accessGuard, traysGuard } from '@core/auth/auth.guards';
 import { DATA_SOURCES } from '@core/config/data-sources';
 import { provideRepository } from '@core/data';
 import { ApiEntryAdminRepository } from './data/api-entry-admin.repository';
 import { EntryAdminRepository } from './data/entry-admin.repository';
-import { MockEntryAdminRepository } from './data/mock-entry-admin.repository';
 import { ApiEntryHistoryRepository } from './data/api-entry-history.repository';
 import { EntryHistoryRepository } from './data/entry-history.repository';
 import { MockEntryHistoryRepository } from './data/mock-entry-history.repository';
@@ -31,13 +29,7 @@ export const SOLICITUDES_ROUTES: Routes = [
         api: ApiEntryHistoryRepository,
         mock: MockEntryHistoryRepository,
       }),
-      // Sin servicio de administración aún: simulado en desarrollo (mockOverrides.entryAdmin).
-      provideRepository(EntryAdminRepository, {
-        source: DATA_SOURCES.ENTRY_ADMIN,
-        api: ApiEntryAdminRepository,
-        mock: MockEntryAdminRepository,
-      }),
-      { provide: ApproverUserRepository, useClass: ApiApproverUserRepository },
+      { provide: EntryAdminRepository, useClass: ApiEntryAdminRepository },
       // Envío (real) y decisión por etapa (ruta provisional): el estado siempre sale del backend.
       { provide: EntryReviewRepository, useClass: ApiEntryReviewRepository },
     ],

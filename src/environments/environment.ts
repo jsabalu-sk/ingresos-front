@@ -6,7 +6,7 @@ export const environment: AppConfig = {
   appName: 'ingresa',
   apiUrl: '/api',
   useMock: false,
-  // Sin servicio en el backend (pendientes 59 y 60): quitar cada una cuando exista.
+  // entryAdmin: conectado, falta confirmarlo con datos reales (pendiente 59). entryRules: sin servicio (60).
   unavailable: ['entryAdmin', 'entryRules'],
   // Roles y permisos aún no definidos: todo visible.
   enforceRoles: true,

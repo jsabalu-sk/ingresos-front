@@ -8,6 +8,7 @@ const approver = (estado: string): EntryApprover => ({
   nombre: 'Ana',
   email: 'a@x.pe',
   estado,
+  tipo: 'approver',
 });
 
 describe('canChangeApprover', () => {
@@ -19,5 +20,19 @@ describe('canChangeApprover', () => {
   it('no permite cambiar una etapa decidida ni una solicitud cerrada', () => {
     expect(canChangeApprover('PENDING', approver('approved'))).toBe(false);
     expect(canChangeApprover('APPROVED', approver('PENDING'))).toBe(false);
+  });
+
+  it('permite el cambio aunque no llegue el estado de la solicitud', () => {
+    expect(canChangeApprover('', approver('PENDING'))).toBe(true);
+  });
+
+  it('solo cambia bandejas de aprobador', () => {
+    expect(canChangeApprover('PENDING', { ...approver('PENDING'), tipo: 'uploader' })).toBe(false);
+    expect(canChangeApprover('PENDING', { ...approver('PENDING'), tipo: 'viewer' })).toBe(false);
+  });
+
+  it('no permite el cambio si falta la etapa o su estado', () => {
+    expect(canChangeApprover('PENDING', approver(''))).toBe(false);
+    expect(canChangeApprover('PENDING', { ...approver('PENDING'), id: '' })).toBe(false);
   });
 });
