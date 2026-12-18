@@ -17,7 +17,7 @@ export interface LocationAssignmentSource {
   remove(ownerId: Id, assignmentId: Id): Observable<void>;
 }
 
-// Respuesta real de employees: `{ location_employee_id, location_id, location_name }`; la de users se supone igual.
+// Respuesta real: employees `{ location_employee_id, location_id, location_name }`; users `{ usuario_location_id, location_id }`.
 export function toLocationAssignment(dto: unknown): LocationAssignment {
   const data = asJson(dto);
   const location = asJson(data['location']);
@@ -28,6 +28,7 @@ export function toLocationAssignment(dto: unknown): LocationAssignment {
       pick(
         data,
         'location_employee_id',
+        'usuario_location_id',
         'location_user_id',
         'assignment_id',
         'employee_location_id',

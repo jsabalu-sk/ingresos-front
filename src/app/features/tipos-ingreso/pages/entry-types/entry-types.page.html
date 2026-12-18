@@ -36,11 +36,6 @@
               <p class="text-[13px] text-ink-muted">{{ type.description || '—' }}</p>
             </div>
             <div class="flex shrink-0 gap-2">
-              @if (canEditRules()) {
-                <a appButton variant="plain" size="sm" [routerLink]="[...editLink(type), 'reglas']">
-                  Reglas
-                </a>
-              }
               <a appButton variant="plain" size="sm" [routerLink]="editLink(type)">Editar</a>
             </div>
           </div>

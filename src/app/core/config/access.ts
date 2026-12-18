@@ -27,8 +27,6 @@ export const HIDDEN_FOR = {
   settings: ONLY_RESPONSIBLE,
   /** Administración → Solicitudes (todas, sin perfil, y cambio de aprobadores). */
   entryAdmin: ONLY_RESPONSIBLE,
-  /** Reglas por motivo y sede de un tipo de ingreso. */
-  entryRules: ONLY_RESPONSIBLE,
   /** Aprobar o rechazar ampliaciones de fecha: Gestor (como Administración en MFINGRESOS). */
   extensionReview: [
     TRAY_PROFILE.PROFILE_RESPONSIBLE,
@@ -56,7 +54,6 @@ export const ROLE_ACCESS = {
   gate: [ROLES.ADMIN, ROLES.GATE],
   settings: [ROLES.ADMIN],
   entryAdmin: [ROLES.ADMIN],
-  entryRules: [ROLES.ADMIN],
   extensionReview: [ROLES.ADMIN, ROLES.APPROVER],
   platform: [],
 } as const satisfies Readonly<Record<AccessKey, readonly Role[]>>;

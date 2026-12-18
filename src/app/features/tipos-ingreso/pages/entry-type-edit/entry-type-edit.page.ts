@@ -238,7 +238,7 @@ export class EntryTypeEditPage {
     this.nameError.set(null);
   }
 
-  // Ya guardado en el backend (`locked`): no hay servicio para editarlo ni quitarlo; solo se reordena.
+  // Ya guardado en el backend (`locked`): no hay servicio para editarlo ni quitarlo (el POST duplica); solo se reordena.
   private requirementGroup(value: RequirementFormValue): RequirementForm {
     const locked = value.locked;
     return this.fb.group({
