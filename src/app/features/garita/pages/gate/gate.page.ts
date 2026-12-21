@@ -15,6 +15,7 @@ import {
   ButtonComponent,
   EmptyStateComponent,
   FormFieldComponent,
+  IconComponent,
   ModalComponent,
   PageTitleComponent,
   SelectComponent,
@@ -24,6 +25,7 @@ import {
 import { GateEmployeeResultComponent } from '../../components/gate-employee-result/gate-employee-result.component';
 import { GateMarksListComponent } from '../../components/gate-marks-list/gate-marks-list.component';
 import { GatePlannedListComponent } from '../../components/gate-planned-list/gate-planned-list.component';
+import { GateScannerModalComponent } from '../../components/gate-scanner-modal/gate-scanner-modal.component';
 import { GateRepository } from '../../data/gate.repository';
 import {
   GateEmployeeResult,
@@ -58,10 +60,12 @@ type SearchState =
     ButtonComponent,
     BadgeComponent,
     EmptyStateComponent,
+    IconComponent,
     ModalComponent,
     GatePlannedListComponent,
     GateMarksListComponent,
     GateEmployeeResultComponent,
+    GateScannerModalComponent,
     SelectComponent,
     TabsComponent,
   ],
@@ -115,6 +119,9 @@ export class GatePage {
   protected readonly employeeMarked = signal<GateMarkType | null | undefined>(undefined);
   protected readonly employeeMarking = signal(false);
   protected readonly employeeMarkError = signal<string | null>(null);
+
+  /** Escáner del DNI abierto (solo trabajadores). */
+  protected readonly scanning = signal(false);
 
   private readonly tipo = signal(this.form.controls.tipoDocumento.value);
   protected readonly rule = computed(() => documentRule(PERSON_DOCUMENT_TYPES, this.tipo()));
@@ -170,6 +177,13 @@ export class GatePage {
         );
       },
     });
+  }
+
+  /** DNI leído con la cámara: busca al trabajador y registra su marca, como al escribirlo. */
+  protected onScanned(dni: string): void {
+    this.scanning.set(false);
+    this.form.setValue({ tipoDocumento: 'DNI', numeroDocumento: dni });
+    this.search();
   }
 
   /** Busca a una persona de la lista de programados. */

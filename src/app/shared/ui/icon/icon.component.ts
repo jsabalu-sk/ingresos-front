@@ -15,6 +15,7 @@ export const ICON_SIZES = {
   upload: 26,
   radio: 16,
   'chevron-down': 16,
+  qr: 24,
 } as const;
 
 export type IconName = keyof typeof ICON_SIZES;

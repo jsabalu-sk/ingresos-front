@@ -1,0 +1,35 @@
+<app-modal
+  size="md"
+  [texts]="modals.scanDni"
+  [open]="true"
+  (openChange)="$event || closed.emit()"
+>
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  <div
+    class="relative aspect-video overflow-hidden rounded-lg bg-slate-900"
+    [class.hidden]="error()"
+  >
+    <video #video class="size-full object-cover" autoplay muted playsinline></video>
+    <div
+      class="pointer-events-none absolute inset-6 rounded-lg border-2 border-white/80"
+      aria-hidden="true"
+    ></div>
+  </div>
+  @if (!error()) {
+    <p class="text-sm text-ink-muted" role="status">
+      @if (!ready()) {
+        Abriendo la cámara…
+      } @else if (unreadable()) {
+        Se leyó un código, pero no trae un número de DNI reconocible. Prueba con el otro lado o
+        escribe el número.
+      } @else {
+        Buscando el código…
+      }
+    </p>
+    @if (showCode && unreadable(); as code) {
+      <p class="text-xs break-all text-ink-muted">Solo en desarrollo · contenido leído: {{ code }}</p>
+    }
+  }
+</app-modal>
