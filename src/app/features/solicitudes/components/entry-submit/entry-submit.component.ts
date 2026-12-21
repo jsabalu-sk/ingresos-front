@@ -39,7 +39,7 @@ export class EntrySubmitComponent {
     const target = review.target();
     if (!target || this.sending()) return;
     this.sending.set(true);
-    review.repository.submit(target).subscribe({
+    review.requests.send(target.trayId).subscribe({
       next: () => {
         this.sending.set(false);
         this.confirmOpen.set(false);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toRecoverPasswordDto, toResetPasswordDto } from './api-account-recovery.repository';
+import { toRecoverPasswordDto, toResetPasswordDto } from './account-recovery.repository';
 
 describe('cuerpos de recuperación de contraseña', () => {
   it('recover-password manda solo el correo, sin espacios', () => {

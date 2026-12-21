@@ -8,9 +8,9 @@ import { mergeEntryTypes } from './entry-type-rules';
 
 /**
  * Lo que el backend no guarda del tipo de ingreso, en este navegador y por empresa: nombre, descripción, secciones,
- * quién completa, y nombre y plantilla de cada documento. Lo usa `ApiEntryTypeRepository`.
+ * quién completa, y nombre y plantilla de cada documento. Lo usa `EntryTypeRepository`.
  */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class LocalEntryTypeRepository {
   private readonly storage = inject(StorageService);
   private readonly tenants = inject(TenantService);

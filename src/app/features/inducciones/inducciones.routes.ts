@@ -1,11 +1,8 @@
 import { Routes } from '@angular/router';
-import { ApiInductionRepository } from './data/api-induction.repository';
-import { InductionRepository } from './data/induction.repository';
 
 export const INDUCCIONES_ROUTES: Routes = [
   {
     path: '',
-    providers: [{ provide: InductionRepository, useClass: ApiInductionRepository }],
     children: [
       {
         path: '',

@@ -1,8 +1,6 @@
 import { Route, Routes } from '@angular/router';
 import { accessGuard, authGuard, tenantGuard } from '@core/auth/auth.guards';
 import { APP_PATHS, AppPath } from '@core/config/app-paths';
-import { ApiDashboardRepository } from '@features/dashboard/data/api-dashboard.repository';
-import { DashboardRepository } from '@features/dashboard/data/dashboard.repository';
 import { AuthLayoutComponent } from '@layout/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from '@layout/main-layout/main-layout.component';
 
@@ -42,7 +40,6 @@ export const routes: Routes = [
       {
         path: APP_PATHS.home.slice(1),
         title: 'Inicio · ingresa',
-        providers: [{ provide: DashboardRepository, useClass: ApiDashboardRepository }],
         loadComponent: () =>
           import('@features/dashboard/dashboard.page').then((m) => m.DashboardPage),
       },

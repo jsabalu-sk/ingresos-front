@@ -27,7 +27,7 @@ const CONFIG: AppConfig = {
 
 const USER: User = { id: '1', nombre: 'Ana Pérez', email: 'ana@x.com', roles: [] };
 
-class FakeAuthRepository extends AuthRepository {
+class FakeAuthRepository implements Pick<AuthRepository, keyof AuthRepository> {
   refreshResult: Observable<AuthToken> = of({ token: 'nuevo', expiresIn: 600 });
   refreshCalls = 0;
   logoutCalls = 0;

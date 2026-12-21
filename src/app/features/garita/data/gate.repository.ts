@@ -1,5 +1,8 @@
-import { Observable } from 'rxjs';
-import { Person } from '@core/people';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { ApiService } from '@core/api/api.service';
+import { asList, isJson } from '@core/data/json-utils';
+import { Person, SearchCustomerDto, toPerson } from '@core/people';
 import {
   GateEmployeeResult,
   GateEntry,
@@ -8,21 +11,70 @@ import {
   GateSearchQuery,
   GateSearchResult,
 } from '../models/gate.model';
+import {
+  toEmployeeMarkList,
+  toEmployeeMarkType,
+  toGateEmployeeResult,
+} from './gate-employee-mappers';
+import {
+  RegisterMarkDto,
+  toGateMarkList,
+  toGateSearchResult,
+  toRegisterMarkDto,
+  toGateSearchDto,
+} from './gate-mappers';
 
-export abstract class GateRepository {
+@Injectable({ providedIn: 'root' })
+export class GateRepository {
+  private readonly api = inject(ApiService);
+
   /** Busca a la persona por documento y sus solicitudes vigentes; 404 si no existe. */
-  abstract search(query: GateSearchQuery): Observable<GateSearchResult>;
+  search(query: GateSearchQuery): Observable<GateSearchResult> {
+    return this.api
+      .post<unknown, SearchCustomerDto>('entry-mark/search', toGateSearchDto(query))
+      .pipe(map((body) => toGateSearchResult(body, query)));
+  }
+
   /** Registra la marca de ingreso de la persona con esa solicitud. */
-  abstract register(entry: GateEntry): Observable<void>;
+  register(entry: GateEntry): Observable<void> {
+    return this.api
+      .post<unknown, RegisterMarkDto>('entry-mark/register', toRegisterMarkDto(entry))
+      .pipe(map(() => undefined));
+  }
+
   /** Personas con ingreso programado. */
-  abstract planned(): Observable<readonly Person[]>;
+  planned(): Observable<readonly Person[]> {
+    return this.api
+      .get<unknown>('entry-mark/planned')
+      .pipe(map((body) => asList(body).filter(isJson).map(toPerson)));
+  }
+
   /** Marcas de ingreso registradas. */
-  abstract marks(): Observable<readonly GateMark[]>;
+  marks(): Observable<readonly GateMark[]> {
+    return this.api
+      .get<unknown>('entry-mark/marks')
+      .pipe(map((body) => toGateMarkList(asList(body).filter(isJson))));
+  }
 
   /** Busca al trabajador por documento y si está autorizado; 404 si no existe. */
-  abstract searchEmployee(query: GateSearchQuery): Observable<GateEmployeeResult>;
+  // employee-marks recibe EmployeeDocumentDto: el mismo { type_document, document_number } de la búsqueda.
+  searchEmployee(query: GateSearchQuery): Observable<GateEmployeeResult> {
+    return this.api
+      .post<unknown, SearchCustomerDto>('employee-marks/search', toGateSearchDto(query))
+      .pipe(map((body) => toGateEmployeeResult(body, query)));
+  }
+
   /** El backend valida y registra la marca; devuelve el tipo (ingreso o salida) si lo informa. */
-  abstract registerEmployee(query: GateSearchQuery): Observable<GateMarkType | null>;
+  registerEmployee(query: GateSearchQuery): Observable<GateMarkType | null> {
+    return this.api
+      .post<unknown, SearchCustomerDto>('employee-marks/register', toGateSearchDto(query))
+      .pipe(map(toEmployeeMarkType));
+  }
+
   /** Marcas de trabajadores de hoy. */
-  abstract employeeMarks(): Observable<readonly GateMark[]>;
+  employeeMarks(): Observable<readonly GateMark[]> {
+    return this.api
+      .get<unknown>('employee-marks')
+      .pipe(map((body) => toEmployeeMarkList(asList(body).filter(isJson))));
+  }
 }

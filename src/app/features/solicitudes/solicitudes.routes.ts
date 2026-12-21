@@ -2,39 +2,20 @@ import { Routes } from '@angular/router';
 import { accessGuard, traysGuard } from '@core/auth/auth.guards';
 import { DATA_SOURCES } from '@core/config/data-sources';
 import { provideRepository } from '@core/data';
-import { ApiEntryAdminRepository } from './data/api-entry-admin.repository';
-import { EntryAdminRepository } from './data/entry-admin.repository';
-import { ApiEntryExtensionRepository } from './data/api-entry-extension.repository';
-import { EntryExtensionRepository } from './data/entry-extension.repository';
 import { ApiEntryHistoryRepository } from './data/api-entry-history.repository';
 import { EntryHistoryRepository } from './data/entry-history.repository';
 import { MockEntryHistoryRepository } from './data/mock-entry-history.repository';
-import { ApiEntryReviewRepository } from './data/api-entry-review.repository';
-import { EntryReviewRepository } from './data/entry-review.repository';
-import { ApiEntryCatalogRepository } from './data/api-entry-catalog.repository';
-import { ApiEntryRequestRepository } from './data/api-entry-request.repository';
-import { EntryCatalogRepository } from './data/entry-catalog.repository';
-import { ApiEntryRequirementRepository } from './data/api-entry-requirement.repository';
-import { EntryRequirementRepository } from './data/entry-requirement.repository';
-import { EntryRequestRepository } from './data/entry-request.repository';
 
 export const SOLICITUDES_ROUTES: Routes = [
   {
     path: '',
     providers: [
-      { provide: EntryCatalogRepository, useClass: ApiEntryCatalogRepository },
-      { provide: EntryRequestRepository, useClass: ApiEntryRequestRepository },
-      { provide: EntryRequirementRepository, useClass: ApiEntryRequirementRepository },
       // Sin servicio de historial aún: simulado en desarrollo (mockOverrides.entryHistory).
       provideRepository(EntryHistoryRepository, {
         source: DATA_SOURCES.ENTRY_HISTORY,
         api: ApiEntryHistoryRepository,
         mock: MockEntryHistoryRepository,
       }),
-      { provide: EntryAdminRepository, useClass: ApiEntryAdminRepository },
-      // Envío (real) y decisión por etapa (ruta provisional): el estado siempre sale del backend.
-      { provide: EntryReviewRepository, useClass: ApiEntryReviewRepository },
-      { provide: EntryExtensionRepository, useClass: ApiEntryExtensionRepository },
     ],
     children: [
       {

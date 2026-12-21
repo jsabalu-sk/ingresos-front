@@ -8,7 +8,6 @@ import {
   isClosedStatus,
 } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
-import { EntryReviewRepository } from './entry-review.repository';
 import { EntryTrayState } from './entry-tray-state';
 
 /**
@@ -16,7 +15,6 @@ import { EntryTrayState } from './entry-tray-state';
  * etapas de `entry-trays/cicle`. Lo comparten Requisitos, Personas, Etapas, Historial y Detalle.
  */
 export function entryReviewState(tray: EntryTrayState) {
-  const repository = inject(EntryReviewRepository);
   const requests = inject(EntryRequestRepository);
 
   const target = computed<ReviewTarget | undefined>(() => {
@@ -39,7 +37,7 @@ export function entryReviewState(tray: EntryTrayState) {
   const myStage = computed(() => STAGE_BY_PROFILE[tray.detail.value()?.perfil ?? ''] ?? null);
 
   return {
-    repository,
+    requests,
     target,
     stages,
     estado,
