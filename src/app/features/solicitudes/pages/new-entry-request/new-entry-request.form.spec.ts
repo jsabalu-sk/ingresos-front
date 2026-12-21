@@ -5,6 +5,7 @@ import {
   EntryRequestForm,
   FindEntryType,
   buildEntryRequestForm,
+  resetEntryRequestForm,
   revalidateSections,
   toEntryRequest,
 } from './new-entry-request.form';
@@ -81,5 +82,16 @@ describe('formulario de nueva solicitud', () => {
     expect(body.proveedor).toBeUndefined();
     expect(body.pedido).toBeUndefined();
     expect(body.motivo).toEqual({ descripcion: 'Reunión', detalle: '' });
+  });
+
+  it('requiere inducción: desmarcado por defecto, se envía al marcarlo y se limpia al reiniciar', () => {
+    const form = newForm('Visita Técnica');
+    expect(toEntryRequest(form, findType).requiereInduccion).toBe(false);
+
+    form.controls.requiereInduccion.setValue(true);
+    expect(toEntryRequest(form, findType).requiereInduccion).toBe(true);
+
+    resetEntryRequestForm(form);
+    expect(form.controls.requiereInduccion.value).toBe(false);
   });
 });

@@ -74,6 +74,8 @@ export interface NewEntryRequest {
   readonly inicio: IsoDateString;
   readonly fin: IsoDateString;
   readonly responsableId: Id;
+  /** Las personas de la solicitud necesitan inducción. */
+  readonly requiereInduccion: boolean;
   readonly proveedor?: EntryProvider;
   readonly pedido?: EntryOrder;
   readonly motivo?: EntryMotive;

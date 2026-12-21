@@ -83,6 +83,7 @@ export function buildEntryRequestForm(
       },
       { validators: dateRangeValidator },
     ),
+    requiereInduccion: [false],
     provider: fb.group({
       tipoDocumento: [PROVIDER_DOCUMENT_TYPES[0].value],
       numeroDocumento: ['', [requiredWhen('provider'), documentNumber(PROVIDER_DOCUMENT_TYPES)]],
@@ -128,13 +129,14 @@ export function resetEntryRequestForm(form: EntryRequestForm): void {
 /** Cuerpo de POST entry-create: solo con las secciones que se envían. */
 export function toEntryRequest(form: EntryRequestForm, findType: FindEntryType): NewEntryRequest {
   const sends = (section: EntrySection) => sectionSends(form, section, findType);
-  const { tipo, ubicacion, provider, order, motive } = form.getRawValue();
+  const { tipo, ubicacion, requiereInduccion, provider, order, motive } = form.getRawValue();
   return {
     tipo,
     sedeId: ubicacion.sede,
     inicio: toIsoDate(ubicacion.inicio),
     fin: toIsoDate(ubicacion.fin),
     responsableId: ubicacion.responsable,
+    requiereInduccion,
     ...(sends('provider') && { proveedor: provider }),
     ...(sends('order') && { pedido: { ...order, monto: Number(order.monto) } }),
     ...(sends('motive') && {

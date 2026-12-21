@@ -27,6 +27,7 @@ export interface CreateEntryDto {
   readonly initial_date: string;
   readonly final_date: string;
   readonly responsible_id: string;
+  readonly required_induction: boolean;
   readonly provider?: {
     readonly provider_name: string;
     readonly document_type: string;
@@ -107,6 +108,7 @@ export function toCreateEntryDto(request: NewEntryRequest): CreateEntryDto {
     initial_date: request.inicio,
     final_date: request.fin,
     responsible_id: request.responsableId,
+    required_induction: request.requiereInduccion,
     ...(proveedor && {
       provider: {
         provider_name: proveedor.nombre.trim(),

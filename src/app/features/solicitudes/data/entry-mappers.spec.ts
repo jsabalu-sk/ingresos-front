@@ -49,6 +49,7 @@ describe('entry-mappers', () => {
       inicio: '2026-12-01T13:00:00.000Z',
       fin: '2026-12-03T23:00:00.000Z',
       responsableId: 'u1',
+      requiereInduccion: true,
       motivo: { descripcion: ' Reunión ', detalle: 'Revisión de equipos' },
     });
     expect(dto).toEqual({
@@ -57,6 +58,7 @@ describe('entry-mappers', () => {
       initial_date: '2026-12-01T13:00:00.000Z',
       final_date: '2026-12-03T23:00:00.000Z',
       responsible_id: 'u1',
+      required_induction: true,
       motive: { motive_description: 'Reunión', motive_detail: 'Revisión de equipos' },
     });
     expect('provider' in dto).toBe(false);
