@@ -103,21 +103,6 @@ export async function focusAt(
   if (track.readyState === 'live') await applyFocus(track, 'continuous');
 }
 
-/** Datos de la cámara en uso, para saber por qué no lee en un equipo. */
-export function describeCamera(stream: MediaStream): string {
-  const settings = videoTrack(stream).getSettings() as MediaTrackSettings & {
-    readonly focusMode?: string;
-    readonly zoom?: number;
-  };
-  return [
-    videoTrack(stream).label || 'cámara sin nombre',
-    `${settings.width}×${settings.height}`,
-    `zoom ${settings.zoom ?? 'no'}`,
-    `enfoque ${settings.focusMode ?? 'no'}`,
-    'BarcodeDetector' in globalThis ? 'lector del equipo' : 'lector zxing',
-  ].join(' · ');
-}
-
 /** Zona del video que se ve en pantalla (`object-cover`), girada `degrees`; null si aún no hay imagen. */
 export function visibleFrame(
   video: HTMLVideoElement,

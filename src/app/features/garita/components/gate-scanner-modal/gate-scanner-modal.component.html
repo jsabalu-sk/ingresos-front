@@ -4,7 +4,6 @@
   }
   <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-slate-900" [class.hidden]="error()">
     <!-- Tocar para enfocar es una ayuda táctil; con teclado se escribe el número. -->
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
     <video
       #video
       class="size-full object-cover"
@@ -33,8 +32,5 @@
   }
   @if (unreadable(); as code) {
     <p class="text-xs break-all text-ink-muted">Código leído (datos ocultos): {{ code }}</p>
-  }
-  @if (cameraInfo(); as info) {
-    <p class="text-xs text-ink-muted">Cámara: {{ info }}</p>
   }
 </app-modal>

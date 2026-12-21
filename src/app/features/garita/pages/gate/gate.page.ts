@@ -32,6 +32,7 @@ import {
   GateEntry,
   GateMarkType,
   GateMode,
+  GateSearchQuery,
   GateSearchResult,
 } from '../../models/gate.model';
 
@@ -119,6 +120,8 @@ export class GatePage {
   protected readonly employeeMarked = signal<GateMarkType | null | undefined>(undefined);
   protected readonly employeeMarking = signal(false);
   protected readonly employeeMarkError = signal<string | null>(null);
+  /** Trabajador del resultado: la marca y su reintento lo usan, porque el campo ya quedó vacío. */
+  private employeeQuery: GateSearchQuery | null = null;
 
   /** Escáner del DNI abierto (solo trabajadores). */
   protected readonly scanning = signal(false);
@@ -165,11 +168,16 @@ export class GatePage {
       next: (state) => {
         this.searching.set(false);
         this.state.set(state);
+        if (state.kind !== 'employee') return;
         // Trabajador: la marca se registra al buscar, esté autorizado o no (queda el intento en garita).
-        if (state.kind === 'employee') this.registerEmployee();
+        this.employeeQuery = query;
+        this.clearNumber(query);
+        this.registerEmployee();
       },
       error: (error: ApiError) => {
         this.searching.set(false);
+        // Con otro error se conserva el número para Reintentar.
+        if (employee && error.status === 404) this.clearNumber(query);
         this.state.set(
           error.status === 404
             ? { kind: 'not-found', documento: query.numeroDocumento.trim() }
@@ -177,6 +185,14 @@ export class GatePage {
         );
       },
     });
+  }
+
+  /** Deja el número vacío para la siguiente persona, salvo que ya se esté escribiendo otro. */
+  private clearNumber(query: GateSearchQuery): void {
+    const { numeroDocumento } = this.form.controls;
+    if (numeroDocumento.value !== query.numeroDocumento) return;
+    numeroDocumento.reset();
+    this.submitted.set(false);
   }
 
   /** DNI leído con la cámara: busca al trabajador y registra su marca, como al escribirlo. */
@@ -239,16 +255,20 @@ export class GatePage {
 
   /** Registra la marca del trabajador buscado (también al reintentar); el backend decide ingreso o salida. */
   protected registerEmployee(): void {
-    if (this.employeeMarking()) return;
+    const query = this.employeeQuery;
+    if (!query || this.employeeMarking()) return;
     this.employeeMarking.set(true);
     this.employeeMarkError.set(null);
-    this.repository.registerEmployee(this.form.getRawValue()).subscribe({
+    this.repository.registerEmployee(query).subscribe({
       next: (type) => {
+        this.employeeMarks.reload();
+        // Ya se busca a otra persona: esta respuesta no es la del resultado en pantalla.
+        if (this.employeeQuery !== query) return;
         this.employeeMarking.set(false);
         this.employeeMarked.set(type);
-        this.employeeMarks.reload();
       },
       error: (error: ApiError) => {
+        if (this.employeeQuery !== query) return;
         this.employeeMarking.set(false);
         // Si el backend rechaza la marca, se muestra su motivo.
         this.employeeMarkError.set(
@@ -260,6 +280,7 @@ export class GatePage {
   }
 
   private resetEmployeeMark(): void {
+    this.employeeQuery = null;
     this.employeeMarked.set(undefined);
     this.employeeMarking.set(false);
     this.employeeMarkError.set(null);

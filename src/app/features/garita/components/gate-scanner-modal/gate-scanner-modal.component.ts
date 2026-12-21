@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { ModalComponent } from '@shared/ui';
-import { describeCamera, focusAt, openCamera, visibleFrame } from '../../data/camera';
+import { focusAt, openCamera, visibleFrame } from '../../data/camera';
 import { CodeReader, ReadCode, loadCodeReader } from '../../data/code-reader';
 import { dniFromCode, isTrustedFormat, maskCode } from '../../data/dni-code';
 
@@ -20,9 +20,6 @@ const SCAN_INTERVAL_MS = 80;
 
 /** Giros que se prueban por turnos: un código de barras inclinado más de unos 15° no se lee. */
 const ANGLES = [0, 25, 0, -25];
-
-/** Sin leer nada en este tiempo, se muestran los datos de la cámara. */
-const HELP_AFTER_MS = 8000;
 
 /** Mensaje según por qué no se pudo abrir la cámara o cargar el lector. */
 function cameraError(error: unknown): string {
@@ -49,8 +46,6 @@ export class GateScannerModalComponent {
   protected readonly modals = MODAL_TEXTS;
   protected readonly ready = signal(false);
   protected readonly error = signal<string | null>(null);
-  /** Datos de la cámara, si tarda en leer. */
-  protected readonly cameraInfo = signal<string | null>(null);
   /** Formato y forma (sin datos) del último código leído sin un DNI reconocible. */
   protected readonly unreadable = signal<string | null>(null);
 
@@ -65,7 +60,6 @@ export class GateScannerModalComponent {
   /** Número de la lectura anterior: se acepta al leerlo dos veces seguidas. */
   private previous: string | null = null;
   private frames = 0;
-  private startedAt = 0;
 
   constructor() {
     afterNextRender(() => void this.start());
@@ -86,7 +80,6 @@ export class GateScannerModalComponent {
       if (this.stopped) return;
       await video.play();
       this.ready.set(true);
-      this.startedAt = Date.now();
       void this.scan(read);
     } catch (error) {
       if (!this.stopped) this.fail(error);
@@ -105,9 +98,6 @@ export class GateScannerModalComponent {
       if (dni && dni === this.previous) return this.finish(dni);
       // Un cuadro borroso entre dos lecturas no obliga a empezar de nuevo.
       this.previous = dni ?? this.previous;
-      if (this.stream && !this.cameraInfo() && Date.now() - this.startedAt > HELP_AFTER_MS) {
-        this.cameraInfo.set(describeCamera(this.stream));
-      }
       this.timer = setTimeout(() => void this.scan(read), SCAN_INTERVAL_MS);
     } catch (error) {
       if (!this.stopped) this.fail(error);
