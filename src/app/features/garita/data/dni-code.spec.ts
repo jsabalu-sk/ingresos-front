@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dniFromCode } from './dni-code';
+import { dniFromCode, maskCode } from './dni-code';
 
 describe('dniFromCode', () => {
   it.each([
@@ -24,5 +24,12 @@ describe('dniFromCode', () => {
     'dni=700000012',
   ])('descarta "%s": no es seguro que sea un DNI', (code) => {
     expect(dniFromCode(code)).toBeNull();
+  });
+});
+
+describe('maskCode', () => {
+  it('conserva la forma sin números ni nombres', () => {
+    expect(maskCode('70000001|TORRES|Ana')).toBe('00000000|AAAAAA|Aaa');
+    expect(maskCode('https://x.pe/?dni=70000001')).toBe('https://a.aa/?dni=00000000');
   });
 });

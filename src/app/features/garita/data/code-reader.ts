@@ -1,8 +1,13 @@
 import type { ReaderOptions } from 'zxing-wasm/reader';
 import { DNI_CODE_FORMATS } from './dni-code';
 
+export interface ReadCode {
+  readonly format: string;
+  readonly text: string;
+}
+
 /** Lee los códigos visibles en una imagen. */
-export type CodeReader = (image: ImageData) => Promise<readonly string[]>;
+export type CodeReader = (image: ImageData) => Promise<readonly ReadCode[]>;
 
 const OPTIONS: ReaderOptions = { formats: [...DNI_CODE_FORMATS], tryHarder: true };
 
@@ -17,5 +22,7 @@ export async function loadCodeReader(): Promise<CodeReader> {
     fireImmediately: true,
   });
   return async (image) =>
-    (await readBarcodes(image, OPTIONS)).filter((code) => code.isValid).map((code) => code.text);
+    (await readBarcodes(image, OPTIONS))
+      .filter((code) => code.isValid)
+      .map(({ format, text }) => ({ format, text }));
 }

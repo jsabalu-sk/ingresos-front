@@ -1,9 +1,4 @@
-<app-modal
-  size="md"
-  [texts]="modals.scanDni"
-  [open]="true"
-  (openChange)="$event || closed.emit()"
->
+<app-modal size="md" [texts]="modals.scanDni" [open]="true" (openChange)="$event || closed.emit()">
   @if (error(); as message) {
     <p class="form-error" role="alert">{{ message }}</p>
   }
@@ -25,11 +20,27 @@
         Se leyó un código, pero no trae un número de DNI reconocible. Prueba con el otro lado o
         escribe el número.
       } @else {
-        Buscando el código…
+        Buscando el código… Mantén el DNI quieto a unos 15 cm, con buena luz y sin reflejos.
       }
     </p>
-    @if (showCode && unreadable(); as code) {
-      <p class="text-xs break-all text-ink-muted">Solo en desarrollo · contenido leído: {{ code }}</p>
-    }
+  }
+  @if (unreadable(); as code) {
+    <p class="text-xs break-all text-ink-muted">Código leído (datos ocultos): {{ code }}</p>
+  }
+  <label
+    class="flex h-13 cursor-pointer items-center justify-center rounded-[10px] border border-field-border text-[13px] font-semibold text-ink focus-within:ring-2 focus-within:ring-primary/20"
+  >
+    {{ readingPhoto() ? 'Leyendo la foto…' : '¿No lo lee? Toma una foto del código' }}
+    <input
+      type="file"
+      class="sr-only"
+      accept="image/*"
+      capture="environment"
+      [disabled]="readingPhoto()"
+      (change)="onPhoto($event)"
+    />
+  </label>
+  @if (photoError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
   }
 </app-modal>

@@ -1,5 +1,13 @@
-/** Formatos del DNI: QR (DNI electrónico) y código de barras lineal con el número (DNI azul). */
-export const DNI_CODE_FORMATS = ['QRCode', 'Code39'] as const;
+/** Formatos que puede traer un DNI. Sin ITF: puede leer a medias un código y dar otro número. */
+export const DNI_CODE_FORMATS = [
+  'QRCode',
+  'PDF417',
+  'Code39',
+  'Code128',
+  'Codabar',
+  'DataMatrix',
+  'Aztec',
+] as const;
 
 /** Solo formas inequívocas: la lectura marca sola, así que un número dudoso se descarta. */
 const DNI_PATTERNS: readonly RegExp[] = [
@@ -21,4 +29,13 @@ export function dniFromCode(code: string): string | null {
     if (match) return match[1];
   }
   return null;
+}
+
+/** Forma de un código sin datos personales (dígitos → 0, letras → A/a), para saber qué formato trae. */
+export function maskCode(code: string): string {
+  return code
+    .slice(0, 120)
+    .replace(/(DNI|dni|CUI|cui|https?)|(\d)|(\p{Lu})|\p{L}/gu, (_, word, digit, upper) =>
+      word ? word : digit ? '0' : upper ? 'A' : 'a',
+    );
 }
