@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dniFromCode, maskCode } from './dni-code';
+import { dniFromCode, isTrustedFormat, maskCode } from './dni-code';
 
 describe('dniFromCode', () => {
   it.each([
@@ -32,4 +32,11 @@ describe('maskCode', () => {
     expect(maskCode('70000001|TORRES|Ana')).toBe('00000000|AAAAAA|Aaa');
     expect(maskCode('https://x.pe/?dni=70000001')).toBe('https://a.aa/?dni=00000000');
   });
+});
+
+it('isTrustedFormat acepta los nombres de zxing y del navegador, no los de productos', () => {
+  expect(
+    ['Code39', 'Code39Std', 'code_39', 'QRCode', 'qr_code', 'pdf417'].every(isTrustedFormat),
+  ).toBe(true);
+  expect(['EAN8', 'ean_8', 'ITF', 'itf'].some(isTrustedFormat)).toBe(false);
 });

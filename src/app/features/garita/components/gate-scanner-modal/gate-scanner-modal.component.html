@@ -2,11 +2,17 @@
   @if (error(); as message) {
     <p class="form-error" role="alert">{{ message }}</p>
   }
-  <div
-    class="relative aspect-video overflow-hidden rounded-lg bg-slate-900"
-    [class.hidden]="error()"
-  >
-    <video #video class="size-full object-cover" autoplay muted playsinline></video>
+  <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-slate-900" [class.hidden]="error()">
+    <!-- Tocar para enfocar es una ayuda táctil; con teclado se escribe el número. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <video
+      #video
+      class="size-full object-cover"
+      autoplay
+      muted
+      playsinline
+      (click)="onTap($event)"
+    ></video>
     <div
       class="pointer-events-none absolute inset-6 rounded-lg border-2 border-white/80"
       aria-hidden="true"
@@ -20,27 +26,15 @@
         Se leyó un código, pero no trae un número de DNI reconocible. Prueba con el otro lado o
         escribe el número.
       } @else {
-        Buscando el código… Mantén el DNI quieto a unos 15 cm, con buena luz y sin reflejos.
+        Buscando el código… Pon el código en el recuadro, a unos 20 cm. Si se ve borroso, aléjalo un
+        poco o toca la imagen para enfocar.
       }
     </p>
   }
   @if (unreadable(); as code) {
     <p class="text-xs break-all text-ink-muted">Código leído (datos ocultos): {{ code }}</p>
   }
-  <label
-    class="flex h-13 cursor-pointer items-center justify-center rounded-[10px] border border-field-border text-[13px] font-semibold text-ink focus-within:ring-2 focus-within:ring-primary/20"
-  >
-    {{ readingPhoto() ? 'Leyendo la foto…' : '¿No lo lee? Toma una foto del código' }}
-    <input
-      type="file"
-      class="sr-only"
-      accept="image/*"
-      capture="environment"
-      [disabled]="readingPhoto()"
-      (change)="onPhoto($event)"
-    />
-  </label>
-  @if (photoError(); as message) {
-    <p class="form-error" role="alert">{{ message }}</p>
+  @if (cameraInfo(); as info) {
+    <p class="text-xs text-ink-muted">Cámara: {{ info }}</p>
   }
 </app-modal>

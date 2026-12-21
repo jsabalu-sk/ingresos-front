@@ -1,13 +1,11 @@
-/** Formatos que puede traer un DNI. Sin ITF: puede leer a medias un código y dar otro número. */
-export const DNI_CODE_FORMATS = [
-  'QRCode',
-  'PDF417',
-  'Code39',
-  'Code128',
-  'Codabar',
-  'DataMatrix',
-  'Aztec',
-] as const;
+/** Formatos de los que se acepta un DNI. Sin ITF ni EAN: pueden leerse a medias o ser de un producto. */
+const TRUSTED_FORMATS = ['qrcode', 'pdf417', 'code39', 'code128', 'codabar', 'datamatrix', 'aztec'];
+
+/** Acepta los nombres de zxing (`Code39Std`) y del navegador (`code_39`). */
+export function isTrustedFormat(format: string): boolean {
+  const name = format.replace(/[^a-z0-9]/gi, '').toLowerCase();
+  return TRUSTED_FORMATS.some((trusted) => name.startsWith(trusted));
+}
 
 /** Solo formas inequívocas: la lectura marca sola, así que un número dudoso se descarta. */
 const DNI_PATTERNS: readonly RegExp[] = [
