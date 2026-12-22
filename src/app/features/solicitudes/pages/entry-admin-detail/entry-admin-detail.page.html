@@ -18,43 +18,53 @@
 
   <app-entry-summary [request]="data.request" />
 
-  <section
-    class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-7"
-    aria-labelledby="approvers-title"
-    [attr.aria-busy]="entry.isLoading()"
-  >
-    <h2 id="approvers-title" class="text-[17px] font-semibold text-ink">Aprobadores</h2>
-    <ul class="flex flex-col divide-y divide-divider">
-      @for (row of approvers(); track row.approver.id) {
-        <li class="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
-          <div class="flex min-w-0 flex-1 basis-60 flex-col">
-            <span class="text-xs text-ink-muted">{{ row.perfil || '—' }}</span>
-            <span class="text-[15px] font-semibold text-ink">{{
-              row.approver.nombre || 'Sin asignar'
-            }}</span>
-            @if (row.approver.email) {
-              <span class="truncate text-[13px] text-ink-muted">{{ row.approver.email }}</span>
+  <!-- Ampliaciones a la izquierda y Aprobadores (con Cambiar) a la derecha; en pantallas chicas, en ese orden hacia abajo. -->
+  <div class="grid items-start gap-6 xl:grid-cols-2">
+    <app-entry-extensions-panel
+      [requestId]="data.request.requestId"
+      [requestStatus]="data.request.estado"
+      [currentEnd]="data.request.fin"
+      (changed)="entry.reload()"
+    />
+
+    <section
+      class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-7"
+      aria-labelledby="approvers-title"
+      [attr.aria-busy]="entry.isLoading()"
+    >
+      <h2 id="approvers-title" class="text-[17px] font-semibold text-ink">Aprobadores</h2>
+      <ul class="flex flex-col divide-y divide-divider">
+        @for (row of approvers(); track row.approver.id) {
+          <li class="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
+            <div class="flex min-w-0 flex-1 basis-60 flex-col">
+              <span class="text-xs text-ink-muted">{{ row.perfil || '—' }}</span>
+              <span class="text-[15px] font-semibold text-ink">{{
+                row.approver.nombre || 'Sin asignar'
+              }}</span>
+              @if (row.approver.email) {
+                <span class="truncate text-[13px] text-ink-muted">{{ row.approver.email }}</span>
+              }
+            </div>
+            <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
+            @if (row.canChange) {
+              <button
+                appButton
+                type="button"
+                variant="plain"
+                size="sm"
+                [attr.aria-label]="'Cambiar aprobador de ' + row.perfil"
+                (click)="changing.set(row.approver)"
+              >
+                Cambiar
+              </button>
             }
-          </div>
-          <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
-          @if (row.canChange) {
-            <button
-              appButton
-              type="button"
-              variant="plain"
-              size="sm"
-              [attr.aria-label]="'Cambiar aprobador de ' + row.perfil"
-              (click)="changing.set(row.approver)"
-            >
-              Cambiar
-            </button>
-          }
-        </li>
-      } @empty {
-        <li class="text-sm text-ink-muted">Esta solicitud no tiene aprobadores asignados.</li>
-      }
-    </ul>
-  </section>
+          </li>
+        } @empty {
+          <li class="text-sm text-ink-muted">Esta solicitud no tiene aprobadores asignados.</li>
+        }
+      </ul>
+    </section>
+  </div>
 
   <app-change-approver-modal
     [requestId]="data.request.requestId"

@@ -1,0 +1,68 @@
+<section
+  class="panel flex flex-col gap-5 p-5 leading-[1.45] sm:p-7"
+  aria-labelledby="entry-extensions-title"
+  [attr.aria-busy]="extensions.isLoading()"
+>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h2 id="entry-extensions-title" class="text-[17px] font-semibold text-ink">
+        Ampliaciones de fecha
+      </h2>
+      <p class="text-xs text-ink-muted">
+        Pedidos para extender la fecha fin de la solicitud y su respuesta.
+      </p>
+    </div>
+    @if (canRequest()) {
+      <button appButton type="button" size="action" (click)="requesting.set(true)">
+        Solicitar ampliación
+      </button>
+    }
+  </div>
+
+  @if (!requestId()) {
+    <app-empty-state
+      align="start"
+      tone="error"
+      title="No pudimos identificar la solicitud"
+      message="El servicio no envió el id de la solicitud."
+    />
+  } @else if (extensions.error()) {
+    <app-empty-state align="start" tone="error" title="No pudimos cargar las ampliaciones">
+      <button appButton type="button" size="action" (click)="extensions.reload()">
+        Reintentar
+      </button>
+    </app-empty-state>
+  } @else if (extensions.isLoading() && !extensions.value()) {
+    <app-skeleton [rows]="2" text="Cargando ampliaciones…" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      align="start"
+      title="Sin ampliaciones"
+      message="Esta solicitud no tiene pedidos de ampliación de fecha."
+    />
+  } @else {
+    <app-extension-list
+      [extensions]="items()"
+      [canDecide]="canDecide()"
+      [busyId]="decision.saving() ? (decision.target()?.extension?.id ?? null) : null"
+      (decide)="decision.start($event.extension, $event.decision)"
+    />
+  }
+</section>
+
+@if (requestId()) {
+  <app-extension-request-modal
+    [(open)]="requesting"
+    [requestId]="requestId()"
+    [currentEnd]="currentEnd()"
+    (saved)="refresh()"
+  />
+}
+<app-review-comment-modal
+  placeholder="Escribe el comentario para el solicitante"
+  [(open)]="decision.open"
+  [texts]="decision.texts()"
+  [subject]="decision.subject()"
+  [busy]="decision.saving()"
+  (confirmed)="decision.confirm($event)"
+/>

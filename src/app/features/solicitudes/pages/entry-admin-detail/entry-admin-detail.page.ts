@@ -15,12 +15,13 @@ import {
   SkeletonComponent,
 } from '@shared/ui';
 import { ChangeApproverModalComponent } from '../../components/change-approver-modal/change-approver-modal.component';
+import { EntryExtensionsPanelComponent } from '../../components/entry-extensions-panel/entry-extensions-panel.component';
 import { EntrySummaryComponent } from '../../components/entry-summary/entry-summary.component';
 import { EntryAdminRepository } from '../../data/entry-admin.repository';
 import { EntryApprover, canChangeApprover } from '../../models/entry-admin.model';
 import { entryStatusView, stageStatusView } from '../../models';
 
-/** Administración · detalle de una solicitud y sus aprobadores, que se pueden cambiar por otra persona. */
+/** Administración · detalle de una solicitud, sus aprobadores (se pueden cambiar) y sus ampliaciones. */
 @Component({
   selector: 'app-entry-admin-detail-page',
   imports: [
@@ -31,6 +32,7 @@ import { entryStatusView, stageStatusView } from '../../models';
     EmptyStateComponent,
     SkeletonComponent,
     EntrySummaryComponent,
+    EntryExtensionsPanelComponent,
     ChangeApproverModalComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
