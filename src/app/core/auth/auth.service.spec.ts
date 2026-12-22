@@ -154,6 +154,23 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(false);
   });
 
+  it('logout espera las tareas previas con la sesión aún abierta y no se repite', () => {
+    const task = new Subject<void>();
+    service.onBeforeLogout(() => task);
+    service.logout();
+    service.logout();
+    expect(service.isAuthenticated()).toBe(true);
+    task.complete();
+    expect(service.isAuthenticated()).toBe(false);
+    expect(repo.logoutCalls).toBe(1);
+  });
+
+  it('logout termina aunque falle una tarea previa', () => {
+    service.onBeforeLogout(() => throwError(() => new Error('sin red')));
+    service.logout();
+    expect(service.isAuthenticated()).toBe(false);
+  });
+
   it('refresh avisa a las demás pestañas con los tokens nuevos', () => {
     service.refresh().subscribe();
     expect(tabs.sent).toEqual([

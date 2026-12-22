@@ -1,6 +1,18 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, defer, finalize, map, of, share, tap, throwError } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  defaultIfEmpty,
+  defer,
+  finalize,
+  forkJoin,
+  map,
+  of,
+  share,
+  tap,
+  throwError,
+} from 'rxjs';
 import { AccessKey, canAccess, roleAllows } from '@core/config/access';
 import { APP_CONFIG } from '@core/config/app-config.token';
 import { APP_PATHS } from '@core/config/app-paths';
@@ -39,6 +51,9 @@ export class AuthService {
   private readonly session = signal<Session | null>(this.initialSession());
   /** Renovación en curso: las llamadas simultáneas comparten la misma petición. */
   private refreshing: Observable<void> | null = null;
+  /** Tareas que necesitan el token antes de cerrar la sesión. */
+  private readonly beforeLogout = new Set<() => Observable<void>>();
+  private closing = false;
 
   readonly token = computed<string | null>(() => this.session()?.token ?? null);
   readonly user = computed<User | null>(() => this.session()?.usuario ?? null);
@@ -160,6 +175,22 @@ export class AuthService {
 
   /** Avisa al backend, cierra la sesión en todas las pestañas y vuelve a la búsqueda de empresa. */
   logout(): void {
+    if (this.closing) return;
+    this.closing = true;
+    forkJoin([...this.beforeLogout].map((task) => task().pipe(catchError(() => of(undefined)))))
+      .pipe(
+        defaultIfEmpty([]),
+        finalize(() => (this.closing = false)),
+      )
+      .subscribe(() => this.finishLogout());
+  }
+
+  /** Registra una tarea previa al cierre de sesión (con el token vigente); debe terminar siempre y pronto. */
+  onBeforeLogout(task: () => Observable<void>): void {
+    this.beforeLogout.add(task);
+  }
+
+  private finishLogout(): void {
     // Se suscribe antes de borrar la sesión: el interceptor ya tomó el token. Un fallo no impide salir.
     const refreshToken = this.session()?.refreshToken;
     if (this.config.refreshInCookie || refreshToken)

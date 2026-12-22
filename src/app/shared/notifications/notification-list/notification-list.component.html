@@ -1,0 +1,30 @@
+<ul class="flex flex-col">
+  @for (item of items(); track item.id) {
+    <li class="border-b border-divider last:border-b-0">
+      <button
+        type="button"
+        class="flex w-full items-start gap-3 px-4 py-3 text-left leading-[1.4] hover:bg-surface-soft"
+        [class.bg-option]="!item.read"
+        (click)="selected.emit(item)"
+      >
+        <span
+          class="mt-1.5 size-2 shrink-0 rounded-full"
+          [class.bg-primary]="!item.read"
+          aria-hidden="true"
+        ></span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="text-sm text-ink" [class.font-semibold]="!item.read">
+            {{ item.title }}
+            @if (!item.read) {
+              <span class="sr-only">(sin leer)</span>
+            }
+          </span>
+          @if (item.body) {
+            <span class="text-[13px] break-words text-ink-muted">{{ item.body }}</span>
+          }
+          <span class="text-xs text-ink-muted">{{ date(item.receivedAt) }}</span>
+        </span>
+      </button>
+    </li>
+  }
+</ul>

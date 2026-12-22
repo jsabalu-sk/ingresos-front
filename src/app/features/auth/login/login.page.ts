@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { APP_PATHS } from '@core/config/app-paths';
+import { NotificationNavigatorService } from '@core/notifications';
 import { CompanyService } from '@core/tenant/company.service';
 import { controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
@@ -42,6 +43,7 @@ export class LoginPage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationNavigatorService);
 
   protected readonly paths = APP_PATHS;
   protected readonly company = inject(CompanyService).selected;
@@ -87,14 +89,14 @@ export class LoginPage {
     this.startLogin(this.auth.loginWithGoogle(credential), { 401: notLinked, 403: notLinked });
   }
 
-  /** Ejecuta el login, va al inicio si funciona o muestra el error (con texto propio por código HTTP). */
+  /** Ejecuta el login, va al inicio (o al aviso que se quiso abrir) si funciona o muestra el error (con texto propio por código HTTP). */
   private startLogin(
     login$: Observable<void>,
     messages: Readonly<Partial<Record<number, string>>>,
   ): void {
     this.submission.run(login$, {
       errorMessage: (error) => messages[error.status] ?? error.message,
-      onSuccess: () => void this.router.navigateByUrl(APP_PATHS.home),
+      onSuccess: () => void this.router.navigateByUrl(this.notifications.takePendingPath()),
     });
   }
 }

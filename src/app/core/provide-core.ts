@@ -20,6 +20,7 @@ import { authInterceptor } from './api/auth.interceptor';
 import { credentialsInterceptor } from './api/credentials.interceptor';
 import { errorInterceptor } from './api/error.interceptor';
 import { tenantInterceptor } from './api/tenant.interceptor';
+import { NotificationNavigatorService, PushNotificationsService } from './notifications';
 import { ThemeService } from './services/theme.service';
 import { TenantService } from './tenant/tenant.service';
 
@@ -49,6 +50,11 @@ export function provideCore(config: AppConfig): EnvironmentProviders {
     ),
     // Renovación silenciosa de los tokens mientras la app está abierta.
     provideAppInitializer(() => inject(SessionKeeperService).start()),
+    // Avisos: suscripción de este navegador y apertura de los que se tocan.
+    provideAppInitializer(() => {
+      inject(PushNotificationsService).start();
+      inject(NotificationNavigatorService).start();
+    }),
     provideAppInitializer(() => {
       const tenants = inject(TenantService);
       const theme = inject(ThemeService);

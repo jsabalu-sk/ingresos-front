@@ -1,6 +1,7 @@
 import { Route, Routes } from '@angular/router';
 import { accessGuard, authGuard, tenantGuard } from '@core/auth/auth.guards';
 import { APP_PATHS, AppPath } from '@core/config/app-paths';
+import { openNotificationGuard } from '@core/notifications';
 import { AuthLayoutComponent } from '@layout/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from '@layout/main-layout/main-layout.component';
 
@@ -31,6 +32,15 @@ export const routes: Routes = [
     loadChildren: () => import('@features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
 
+  // Aviso tocado con la web cerrada: sin authGuard, porque puede llegar sin sesión.
+  {
+    path: `${APP_PATHS.notifications.slice(1)}/abrir`,
+    canActivate: [openNotificationGuard],
+    children: [],
+  },
+  // Ruta que el backend pone por defecto en los avisos (PUSH_TRAY_URL_TEMPLATE).
+  { path: 'entry-trays/:id', redirectTo: '/solicitudes/:id' },
+
   {
     path: '',
     component: MainLayoutComponent,
@@ -42,6 +52,13 @@ export const routes: Routes = [
         title: 'Inicio · ingresa',
         loadComponent: () =>
           import('@features/dashboard/dashboard.page').then((m) => m.DashboardPage),
+      },
+      {
+        path: APP_PATHS.notifications.slice(1),
+        loadChildren: () =>
+          import('@features/notificaciones/notificaciones.routes').then(
+            (m) => m.NOTIFICACIONES_ROUTES,
+          ),
       },
       // Va antes de 'inducciones' para que no la capture la ruta ':id' del módulo.
       comingSoon(APP_PATHS.inductionCollaborators, 'Colaboradores', inductionsAccess),

@@ -9,12 +9,12 @@ import {
 import { AuthService } from '@core/auth/auth.service';
 import { ROLE_LABELS } from '@core/config/roles';
 import { TenantService } from '@core/tenant/tenant.service';
-import { IconComponent } from '@shared/ui';
 import { LinkGoogleModalComponent } from '../link-google-modal/link-google-modal.component';
+import { NotificationMenuComponent } from '../notification-menu/notification-menu.component';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [IconComponent, LinkGoogleModalComponent],
+  imports: [NotificationMenuComponent, LinkGoogleModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'relative flex items-center gap-5',

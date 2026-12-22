@@ -3,13 +3,7 @@
   <span class="truncate text-xs text-ink-muted">{{ roleLabel() }}</span>
 </div>
 
-<button
-  type="button"
-  class="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-surface-soft"
-  aria-label="Notificaciones"
->
-  <app-icon name="bell" />
-</button>
+<app-notification-menu (opened)="open.set(false)" />
 
 <button
   type="button"

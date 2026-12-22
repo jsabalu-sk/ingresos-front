@@ -1,0 +1,22 @@
+<app-page-title
+  title="Notificaciones"
+  description="Avisos recibidos en este navegador sobre tus solicitudes."
+>
+  @if (center.unreadCount()) {
+    <button appButton type="button" variant="plain" size="action" (click)="center.markAllRead()">
+      Marcar todas como leídas
+    </button>
+  }
+</app-page-title>
+
+<section class="panel overflow-hidden" aria-label="Todas las notificaciones">
+  <app-push-prompt />
+  @if (center.items().length) {
+    <app-notification-list [items]="center.items()" (selected)="navigator.open($event)" />
+  } @else {
+    <app-empty-state
+      title="Aún no tienes notificaciones"
+      message="Cuando cambie el estado de una solicitud tuya, el aviso aparecerá aquí."
+    />
+  }
+</section>

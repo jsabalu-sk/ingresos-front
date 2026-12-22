@@ -7,6 +7,7 @@ export const APP_PATHS = {
   /** Enlace del correo de recuperación: el backend debe apuntar aquí con ?token=… */
   resetPassword: '/auth/nueva-contrasena',
   home: '/inicio',
+  notifications: '/notificaciones',
   inductions: '/inducciones',
   inductionNew: '/inducciones/nueva',
   inductionCollaborators: '/inducciones/colaboradores',

@@ -1,0 +1,41 @@
+<button
+  type="button"
+  class="relative flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-surface-soft"
+  aria-controls="notification-menu"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="buttonLabel()"
+  (click)="toggle()"
+>
+  <app-icon name="bell" />
+  @if (unread()) {
+    <span
+      class="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white"
+      aria-hidden="true"
+      >{{ unreadLabel() }}</span
+    >
+  }
+</button>
+
+@if (open()) {
+  <section
+    id="notification-menu"
+    class="absolute top-full right-0 z-40 mt-2 flex max-h-[min(36rem,calc(100vh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-divider bg-white shadow-lg"
+    aria-label="Últimas notificaciones"
+  >
+    <h2 class="border-b border-divider px-4 py-3 text-sm font-semibold text-ink">Notificaciones</h2>
+    <div class="relative min-h-0 flex-1 overflow-y-auto">
+      <app-push-prompt />
+      @if (latest().length) {
+        <app-notification-list [items]="latest()" (selected)="select($event)" />
+      } @else {
+        <p class="px-4 py-6 text-center text-[13px] text-ink-muted">Aún no tienes notificaciones.</p>
+      }
+    </div>
+    <a
+      class="border-t border-divider px-4 py-3 text-center text-[13px] font-semibold text-link"
+      [routerLink]="paths.notifications"
+      (click)="open.set(false)"
+      >Ver todos</a
+    >
+  </section>
+}

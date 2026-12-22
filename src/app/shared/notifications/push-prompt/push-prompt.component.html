@@ -1,0 +1,24 @@
+@switch (permission()) {
+  @case ('default') {
+    <div class="flex flex-col items-start gap-3 bg-confirm p-4 leading-[1.45]">
+      <p class="text-[13px] text-ink">
+        Recibe un aviso cuando cambie el estado de tus solicitudes, aunque tengas la web cerrada.
+      </p>
+      <button appButton type="button" size="sm" [loading]="saving()" (click)="enable()">
+        Activar notificaciones
+      </button>
+    </div>
+  }
+  @case ('denied') {
+    <p class="bg-surface-soft p-4 text-[13px] leading-[1.45] text-ink-muted">
+      Las notificaciones están bloqueadas. Permítelas en la configuración del sitio de tu navegador y
+      recarga la página.
+    </p>
+  }
+  @case ('unsupported') {
+    <p class="bg-surface-soft p-4 text-[13px] leading-[1.45] text-ink-muted">
+      Este navegador no admite notificaciones. En iPhone o iPad, agrega la web a la pantalla de inicio
+      y ábrela desde ahí.
+    </p>
+  }
+}
