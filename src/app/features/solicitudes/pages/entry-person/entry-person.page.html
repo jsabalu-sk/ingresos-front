@@ -1,7 +1,14 @@
 @if (tray.detail.value(); as request) {
-  <div class="flex flex-col gap-1 leading-[1.45]">
-    <h2 class="text-[19px] font-semibold text-ink">{{ heading() }}</h2>
-    <p class="text-sm text-ink-muted">{{ description() }}</p>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-col gap-1 leading-[1.45]">
+      <h2 class="text-[19px] font-semibold text-ink">{{ heading() }}</h2>
+      <p class="text-sm text-ink-muted">{{ description() }}</p>
+    </div>
+    @if (canEditPerson()) {
+      <button appButton type="button" variant="plain" size="action" (click)="editOpen.set(true)">
+        Editar datos
+      </button>
+    }
   </div>
 
   @if (person()?.deshabilitada) {
@@ -56,11 +63,24 @@
               @if (row.observed && row.requirement.comentario) {
                 <span class="text-xs text-red-700">{{ row.requirement.comentario }}</span>
               }
+              @if (row.observed && row.insurance && canEdit()) {
+                <span class="text-[13px] text-ink">{{ insuranceHint }}</span>
+              }
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <app-badge class="min-w-28 justify-center" [color]="row.status.color">{{
                 row.status.label
               }}</app-badge>
+              @if (row.observed && row.insurance && canEdit()) {
+                <a
+                  appButton
+                  variant="plain"
+                  size="action"
+                  [routerLink]="['/solicitudes', request.trayId, 'requisitos']"
+                >
+                  Ir a Requisitos
+                </a>
+              }
               @if (canEdit() && row.file) {
                 <button
                   appButton
@@ -138,6 +158,14 @@
     </a>
   </div>
 
+  @if (canEditPerson()) {
+    <app-add-person-modal
+      [(open)]="editOpen"
+      [trayId]="request.trayId"
+      [person]="person()"
+      (saved)="onPersonSaved()"
+    />
+  }
   <app-upload-document-modal
     [(open)]="uploadOpen"
     [subject]="uploadSubject()"
@@ -146,7 +174,8 @@
     (saved)="onSaved()"
   />
   <app-review-comment-modal
-    [texts]="modals.observePersonRequirement"
+    [texts]="observeTexts()"
+    [placeholder]="observePlaceholder()"
     [subject]="observing() ? heading() : ''"
     [busy]="!!evaluating()"
     [(open)]="observeOpen"

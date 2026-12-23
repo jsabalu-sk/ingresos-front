@@ -164,8 +164,8 @@
           </h2>
           <p class="text-[13px] text-ink-muted">
             Se piden en Requisitos de la solicitud, en este orden. La categoría define quién lo
-            revisa. Un documento ya guardado no se puede quitar ni cambiar (el sistema aún no lo
-            permite); sí su orden.
+            revisa. En un documento ya guardado no se pueden cambiar el nombre ni la categoría: para
+            corregirlos, quítalo y agrégalo de nuevo.
           </p>
         </div>
 
@@ -200,13 +200,14 @@
                   >
                     ↓
                   </button>
-                  @if (!group.controls.locked.value) {
+                  @if (!group.controls.locked.value || group.controls.id.value !== null) {
                     <button
                       appButton
                       type="button"
                       variant="plain"
                       size="sm"
-                      (click)="requirements.removeAt(i); form.markAsDirty()"
+                      [attr.aria-label]="'Quitar documento ' + (i + 1)"
+                      (click)="askRemove(group)"
                     >
                       Quitar
                     </button>
@@ -287,4 +288,12 @@
   (openChange)="!$event && !submission.saving() && confirmReset.set(false)"
   [busy]="submission.saving()"
   (primary)="reset()"
+/>
+
+<app-modal
+  size="sm"
+  [texts]="removeTexts()"
+  [open]="!!removing()"
+  (openChange)="!$event && removing.set(null)"
+  (primary)="confirmRemove()"
 />

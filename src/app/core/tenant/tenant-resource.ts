@@ -25,12 +25,14 @@ export function tenantResource<T, P = void>(
   options: TenantResourceOptions<T, P>,
 ): TenantResource<T> {
   const tenants = inject(TenantService);
+  // Memorizado: si el parámetro no cambia de valor (p. ej. el mismo id tras recargar el detalle), no se vuelve a pedir.
+  const current = computed(() => options.params?.());
   const ref = rxResource({
     params: () => {
       const tenantId = tenants.currentId();
       if (!tenantId) return undefined;
       if (!options.params) return { tenantId, params: undefined as Exclude<P, undefined> };
-      const params = options.params();
+      const params = current();
       return params === undefined
         ? undefined
         : { tenantId, params: params as Exclude<P, undefined> };

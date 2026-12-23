@@ -18,6 +18,14 @@ describe('entry-type-form', () => {
     );
   });
 
+  it('conserva el id de los documentos guardados', () => {
+    const saved = {
+      ...visita,
+      requirements: [{ id: '5', name: 'SCTR_SALUD', category: 'GESTOR', required: true }],
+    };
+    expect(toEntryTypeConfig(saved.value, toEntryTypeFormValue(saved))).toEqual(saved);
+  });
+
   it('quita secciones ocultas y limpia motivos y nombres de documentos', () => {
     const form: EntryTypeFormValue = {
       ...toEntryTypeFormValue(visita),
@@ -25,7 +33,13 @@ describe('entry-type-form', () => {
       sections: { provider: 'hidden', order: 'hidden', motive: 'required' },
       motives: [' Reunión ', '', 'Reunión', 'Otros'],
       requirements: [
-        { name: ' Certificado médico ', category: DOCUMENT_CATEGORY.SMA, required: false, locked: false },
+        {
+          id: null,
+          name: ' Certificado médico ',
+          category: DOCUMENT_CATEGORY.SMA,
+          required: false,
+          locked: false,
+        },
       ],
     };
     expect(toEntryTypeConfig(visita.value, form)).toEqual({
@@ -48,7 +62,7 @@ describe('entry-type-form', () => {
   });
 
   it('detecta nombres repetidos sin distinguir mayúsculas', () => {
-    const base = { category: 'SMA', required: true, locked: false };
+    const base = { id: null, category: 'SMA', required: true, locked: false };
     expect(duplicateNames([{ ...base, name: 'Plan de trabajo' }, { ...base, name: 'IPERC' }])).toEqual([]);
     expect(
       duplicateNames([

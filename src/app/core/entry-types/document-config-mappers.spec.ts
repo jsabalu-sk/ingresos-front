@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  changedRequired,
+  movedRequirements,
+  newRequirements,
   requirementNameKey,
   toCreateDocumentConfigDto,
   toEntryRequirements,
@@ -40,5 +43,38 @@ describe('document-config-mappers', () => {
         required: true,
       }),
     ).toEqual({ entry_type: 'Contratista', category: 'SMA', type_document: 'Plan de trabajo', required: true });
+  });
+
+  describe('cambios al guardar', () => {
+    const doc = (name: string, extra: object = {}) => ({ name, category: 'SMA', required: true, ...extra });
+    const saved = [doc('A', { id: '1', order: 1 }), doc('B', { id: '2', order: 2 })];
+
+    it('sin cambios no hay nada que enviar', () => {
+      expect(newRequirements(saved, saved)).toEqual([]);
+      expect(changedRequired(saved, saved)).toEqual([]);
+      expect(movedRequirements(saved, saved)).toEqual([]);
+    });
+
+    it('crea solo los que no tienen id ni nombre guardado', () => {
+      const nuevo = doc('C');
+      expect(newRequirements([...saved, nuevo, doc(' a ')], saved)).toEqual([nuevo]);
+    });
+
+    it('envía Obligatorio solo del documento que cambió, por id', () => {
+      const repeated = [doc('A', { id: '5' }), doc('A', { id: '13', required: false })];
+      expect(changedRequired([doc('A', { id: '13', required: true })], repeated)).toEqual([
+        { id: '13', required: true },
+      ]);
+    });
+
+    it('reordena por id y por nombre los recién creados', () => {
+      const wanted = [doc('C'), saved[0], saved[1]];
+      const after = [...saved, doc('C', { id: '3', order: 3 })];
+      expect(movedRequirements(wanted, after)).toEqual([
+        { id: '3', order: 1 },
+        { id: '1', order: 2 },
+        { id: '2', order: 3 },
+      ]);
+    });
   });
 });

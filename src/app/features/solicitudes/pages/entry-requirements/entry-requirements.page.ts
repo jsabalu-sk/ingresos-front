@@ -28,7 +28,6 @@ import {
   EntryOutcomeComponent,
   OutcomeObservation,
 } from '../../components/entry-outcome/entry-outcome.component';
-import { EntrySubmitComponent } from '../../components/entry-submit/entry-submit.component';
 import { ReviewCommentModalComponent } from '../../components/review-comment-modal/review-comment-modal.component';
 import { EntryTrayContext } from '../../data/entry-tray-context';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
@@ -60,7 +59,6 @@ import {
     EmptyStateComponent,
     EntryDocumentItemComponent,
     EntryOutcomeComponent,
-    EntrySubmitComponent,
     ReviewCommentModalComponent,
     UploadDocumentModalComponent,
   ],
@@ -79,7 +77,7 @@ export class EntryRequirementsPage {
   protected readonly canCreate = computed(() => this.auth.can('newRequest'));
 
   /** Estado compartido con la vista de la solicitud. */
-  private readonly ctx = inject(EntryTrayContext);
+  protected readonly ctx = inject(EntryTrayContext);
   /** `entry_tray_id` de la solicitud abierta. */
   protected readonly id = this.ctx.id;
 
@@ -94,10 +92,8 @@ export class EntryRequirementsPage {
   protected readonly peopleState = this.ctx.people;
   /** Aprobar / Observar solicitud (cabecera). */
   protected readonly decision = this.ctx.decision;
-  /** Listo para enviar: requisitos obligatorios y requisitos de todas las personas. */
-  protected readonly ready = computed(
-    () => this.progress.allRequiredDone() && this.peopleState.allLoaded(),
-  );
+  /** El solicitante puede enviar o reenviar: todo completo y las observaciones levantadas. */
+  protected readonly ready = this.ctx.submit.ready;
 
   // ----- Estado de la revisión -----
 
@@ -108,13 +104,22 @@ export class EntryRequirementsPage {
   protected readonly outcome = computed<OutcomeView | null>(() => {
     const result = requestOutcome(
       this.review.estado(),
-      this.progress.observed() + this.requestObservations(),
+      this.progress.observed() + this.peopleState.observed() + this.requestObservations(),
     );
     // "Enviada" solo repetiría la etiqueta de estado de la cabecera: no se muestra.
     if (isInReviewStatus(this.review.estado()) && !this.tray.isApprover()) return null;
-    if (!this.tray.isApprover() || this.review.closed() || this.review.observed()) return result;
+    if (!this.tray.isApprover() || this.review.finished()) return result;
+    // Revisor que ya envió observaciones: espera el reenvío, pero puede cambiar su revisión.
+    if (this.ctx.decision.decided() === 'OBSERVED') {
+      return {
+        title: 'Observada',
+        message:
+          'El solicitante debe corregir y reenviar. Puedes cambiar tu revisión mientras la solicitud no esté aprobada.',
+        color: 'danger',
+      };
+    }
     // Revisor con su etapa aprobada mientras las demás siguen revisando.
-    return this.review.myDecision() === 'APPROVED'
+    return this.ctx.decision.decided() === 'APPROVED'
       ? {
           title: 'Etapa aprobada',
           message: `Aprobaste la etapa ${this.review.myStage()}. Falta la aprobación de las demás etapas.`,
@@ -125,21 +130,17 @@ export class EntryRequirementsPage {
   protected readonly isObservedRequest = computed(
     () => this.review.estado().toUpperCase() === 'OBSERVED',
   );
-  /** El revisor revisa cuando la solicitud está en revisión y su etapa aún no decidió. */
-  protected readonly canReview = computed(
-    () => this.tray.isApprover() && this.review.inReview() && !this.review.myDecision(),
-  );
   /**
-   * El revisor evalúa un documento cuando la solicitud está en revisión para su bandeja o cuando el backend indica que
-   * ese documento ya se envió (`is_send`), aunque su etapa siga en PENDING (p. ej. SMA).
+   * El revisor aprueba, observa o revierte hasta que la solicitud completa termine, aunque su etapa ya haya decidido. Antes
+   * del primer envío no: su etapa sigue PENDING y el documento no tiene `is_send`.
    */
   protected canReviewDoc(document: EntryDocument): boolean {
-    return (
-      this.tray.isApprover() &&
-      !this.review.closed() &&
-      !this.review.myDecision() &&
-      (this.review.inReview() || document.enviado)
-    );
+    const sent =
+      document.enviado ||
+      this.review.inReview() ||
+      this.review.observed() ||
+      !!this.review.myDecision();
+    return this.tray.isApprover() && !this.review.finished() && sent;
   }
 
   /** Requisitos que se muestran: el revisor solo ve los documentos de su categoría (SMA → SMA; Gestor → GESTOR). */

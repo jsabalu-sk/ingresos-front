@@ -49,6 +49,24 @@ export function isReviewedDocument(estado: string | undefined): boolean {
   return (estado ?? '').toUpperCase() === 'APPROVED' || isObservedDocument(estado);
 }
 
+/** Hay algo enviado sin revisar: tras observar, significa que el solicitante ya reenvió sus correcciones. */
+export function hasSentToReview(
+  items: readonly { readonly estado: string; readonly enviado: boolean }[],
+): boolean {
+  return items.some((item) => item.enviado && !isReviewedDocument(item.estado));
+}
+
+/** Cuántos estados faltan revisar y cuántos quedaron observados (documentos y requisitos de persona). */
+export function reviewSummary(estados: readonly (string | undefined)[]): {
+  readonly pending: number;
+  readonly observed: number;
+} {
+  return {
+    pending: estados.filter((e) => !isReviewedDocument(e)).length,
+    observed: estados.filter(isObservedDocument).length,
+  };
+}
+
 /** Etiqueta y color del estado de un documento. */
 export function documentStatusView(estado: string): StatusView {
   return statusViewFrom(DOCUMENT_STATUS_VIEW, estado);

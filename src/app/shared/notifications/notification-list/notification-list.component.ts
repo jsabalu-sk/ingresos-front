@@ -15,7 +15,7 @@ export class NotificationListComponent {
   readonly items = input.required<readonly AppNotification[]>();
   readonly selected = output<AppNotification>();
 
-  protected date(receivedAt: number): string {
-    return this.format.dateTime(new Date(receivedAt));
+  protected date(createdAt: string): string {
+    return this.format.dateTime(createdAt);
   }
 }

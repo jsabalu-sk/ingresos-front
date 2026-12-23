@@ -27,8 +27,8 @@ export class ApiService {
     return this.http.put<T>(this.url(path), body);
   }
 
-  patch<T, B = unknown>(path: string, body: B): Observable<T> {
-    return this.http.patch<T>(this.url(path), body);
+  patch<T, B = unknown>(path: string, body: B, context?: HttpContext): Observable<T> {
+    return this.http.patch<T>(this.url(path), body, { context });
   }
 
   /** DELETE; algunos servicios reciben el cuerpo en el DELETE (ej. entry-documents). */

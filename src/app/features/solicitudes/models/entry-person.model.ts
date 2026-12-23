@@ -72,6 +72,25 @@ export function personProgress(
   return { done, approved, observed, total, status };
 }
 
+/**
+ * Archivos que el solicitante aún debe cargar o corregir (observados) de una persona. Un SEGURO observado no pide
+ * archivo: se corrige editando a la persona, y el backend aún no tiene ese servicio, así que no impide enviar.
+ */
+export function pendingFiles(person: EntryPerson): number {
+  return person.requisitos.filter(
+    (r) => needsFile(r) && (!r.valor || isObservedDocument(r.estado)),
+  ).length;
+}
+
+/** Cómo corrige el solicitante el SEGURO observado de una persona. */
+export const INSURANCE_FIX_HINT =
+  'Los datos de esta persona deben coincidir con el SCTR. Si están mal, corrígelos en «Editar datos». Si no figura en el SCTR, carga en Requisitos uno que la incluya. Al terminar, pulsa «Reenviar».';
+
+/** Requisito SEGURO: el Gestor verifica que la persona figure en el SCTR de la solicitud. */
+export function isInsurance(requirement: PersonRequirement): boolean {
+  return requirement.tipo.toUpperCase() === 'SEGURO';
+}
+
 /** El requisito se cumple subiendo un archivo (`type_response` FILE). */
 export function needsFile(requirement: PersonRequirement): boolean {
   return requirement.respuesta.toUpperCase() === 'FILE';

@@ -1,4 +1,5 @@
 import { Json, asList, isJson, text } from '@core/data/json-utils';
+import { Id } from '@core/models';
 import { EntryRequirement } from './entry-type.model';
 
 /** Cuerpo de POST /mantainer/document-config. */
@@ -12,6 +13,11 @@ export interface CreateDocumentConfigDto {
 /** Cuerpo de PATCH /mantainer/document-config/{id}/order (desde 1). */
 export interface UpdateDocumentConfigOrderDto {
   readonly order_index: number;
+}
+
+/** Cuerpo de PATCH /mantainer/document-config/{id}/required. */
+export interface UpdateDocumentConfigRequiredDto {
+  readonly required: boolean;
 }
 
 /** Acepta true, 1, "true" o "1". */
@@ -53,6 +59,46 @@ export function toEntryRequirements(body: unknown): readonly EntryRequirement[] 
 /** Nombre comparable (sin mayúsculas ni espacios de más), para no repetir documentos. */
 export function requirementNameKey(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es');
+}
+
+/** Documentos por crear: sin id y con un nombre que el backend aún no tiene. */
+export function newRequirements(
+  wanted: readonly EntryRequirement[],
+  saved: readonly EntryRequirement[],
+): readonly EntryRequirement[] {
+  const names = new Set(saved.map((r) => requirementNameKey(r.name)));
+  return wanted.filter((r) => r.id === undefined && !names.has(requirementNameKey(r.name)));
+}
+
+/** Documentos guardados cuyo Obligatorio cambió en el formulario, con el valor nuevo. */
+export function changedRequired(
+  wanted: readonly EntryRequirement[],
+  saved: readonly EntryRequirement[],
+): readonly { readonly id: Id; readonly required: boolean }[] {
+  return saved.flatMap(({ id, required }) => {
+    const target = id === undefined ? undefined : wanted.find((w) => w.id === id);
+    return id !== undefined && target && target.required !== required
+      ? [{ id, required: target.required }]
+      : [];
+  });
+}
+
+/** Documentos guardados cuya posición en el formulario (desde 1) no es su `order_index`, en orden. */
+export function movedRequirements(
+  wanted: readonly EntryRequirement[],
+  saved: readonly EntryRequirement[],
+): readonly { readonly id: Id; readonly order: number }[] {
+  return saved
+    .flatMap((r) => {
+      if (r.id === undefined) return [];
+      // Uno recién creado aún no tiene id en el formulario: se busca por nombre.
+      const order =
+        wanted.findIndex((w) =>
+          w.id === undefined ? requirementNameKey(w.name) === requirementNameKey(r.name) : w.id === r.id,
+        ) + 1;
+      return order > 0 && order !== r.order ? [{ id: r.id, order }] : [];
+    })
+    .sort((a, b) => a.order - b.order);
 }
 
 /** Cuerpo para crear un documento requerido de un tipo de ingreso. */

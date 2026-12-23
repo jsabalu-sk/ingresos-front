@@ -1,24 +1,27 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder } from '@angular/forms';
-import { catchError, debounceTime, filter, map, merge, of, switchMap, tap } from 'rxjs';
+import { EMPTY, catchError, debounceTime, filter, map, merge, of, switchMap, tap } from 'rxjs';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { PersonFieldsComponent } from '@shared/forms/person-fields/person-fields.component';
 import { personFormGroup } from '@shared/forms/person-fields/person-form';
 import { SubmitState } from '@shared/forms/submit-state';
 import { ModalComponent } from '@shared/ui';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
+import { EntryPerson } from '../../models';
 
-/** Registra en la solicitud a una persona que ingresará (POST /entry-customers). */
+/** Registra en la solicitud a una persona que ingresará (POST /entry-customers) o, con `person`, edita sus datos. */
 @Component({
   selector: 'app-add-person-modal',
   imports: [ModalComponent, PersonFieldsComponent],
@@ -31,9 +34,13 @@ export class AddPersonModalComponent {
 
   readonly open = model(false);
   readonly trayId = input.required<string>();
+  /** Persona a editar; sin ella, el modal agrega una nueva. */
+  readonly person = input<EntryPerson | null>(null);
   readonly saved = output<void>();
 
-  protected readonly texts = MODAL_TEXTS.addPerson;
+  protected readonly texts = computed(() =>
+    this.person() ? MODAL_TEXTS.editPerson : MODAL_TEXTS.addPerson,
+  );
   protected readonly form = personFormGroup(this.fb);
   protected readonly submitted = signal(false);
   protected readonly submission = new SubmitState();
@@ -43,9 +50,9 @@ export class AddPersonModalComponent {
   private autofilled = false;
 
   constructor() {
-    // Cada vez que se abre empieza vacío.
+    // Al abrir empieza vacío o con los datos de la persona; una recarga de fondo no pisa lo escrito.
     effect(() => {
-      if (this.open()) this.reset();
+      if (this.open()) untracked(() => this.reset());
     });
 
     // Con un documento válido, busca si la persona ya existe y completa sus nombres.
@@ -56,10 +63,13 @@ export class AddPersonModalComponent {
         tap(() => this.lookup.set('idle')),
         filter(({ numero }) => !!numero && numeroDocumento.valid),
         debounceTime(400),
-        tap(() => this.lookup.set('searching')),
-        switchMap(({ tipo, numero }) =>
-          this.repository.findPerson(tipo, numero).pipe(catchError(() => of(null))),
-        ),
+        switchMap(({ tipo, numero }) => {
+          // Al editar, su propio documento no se busca: ya se tienen sus datos.
+          const current = this.person()?.persona;
+          if (current?.tipoDocumento === tipo && current.numeroDocumento === numero) return EMPTY;
+          this.lookup.set('searching');
+          return this.repository.findPerson(tipo, numero).pipe(catchError(() => of(null)));
+        }),
         takeUntilDestroyed(),
       )
       .subscribe((person) => {
@@ -97,15 +107,16 @@ export class AddPersonModalComponent {
     this.submitted.set(true);
     if (this.submission.saving()) return;
     if (this.form.invalid) {
-      this.submission.setError(this.texts.error);
+      this.submission.setError(this.texts().error);
       return;
     }
-    const request = this.repository.addPerson({
-      trayId: this.trayId(),
-      persona: this.form.getRawValue(),
-    });
+    const data = { trayId: this.trayId(), persona: this.form.getRawValue() };
+    const person = this.person();
+    const request = person
+      ? this.repository.updatePerson(person.id, data)
+      : this.repository.addPerson(data);
     this.submission.run(request, {
-      fallbackError: 'No se pudo registrar a la persona.',
+      fallbackError: 'No se pudo guardar a la persona.',
       backendStatuses: 'all',
       onSuccess: () => {
         this.open.set(false);
@@ -115,7 +126,7 @@ export class AddPersonModalComponent {
   }
 
   private reset(): void {
-    this.form.reset();
+    this.form.reset(this.person()?.persona);
     this.lookup.set('idle');
     this.autofilled = false;
     this.submitted.set(false);

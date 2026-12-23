@@ -15,11 +15,14 @@ import {
 } from '@shared/ui';
 import { UploadDocumentModalComponent } from '@shared/files/upload-document-modal/upload-document-modal.component';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
+import { AddPersonModalComponent } from '../../components/add-person-modal/add-person-modal.component';
 import { ReviewCommentModalComponent } from '../../components/review-comment-modal/review-comment-modal.component';
 import {
   DOCUMENT_EVALUATION,
   DocumentEvaluation,
+  INSURANCE_FIX_HINT,
   PersonRequirement,
+  isInsurance,
   isObservedDocument,
   needsFile,
   reviewsPersonRequirement,
@@ -36,6 +39,7 @@ import { EntryTrayContext } from '../../data/entry-tray-context';
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    AddPersonModalComponent,
     ReviewCommentModalComponent,
     UploadDocumentModalComponent,
   ],
@@ -91,6 +95,7 @@ export class EntryPersonPage {
       observed: isObservedDocument(requirement.estado),
       approved: requirement.estado.toUpperCase() === 'APPROVED',
       file: needsFile(requirement),
+      insurance: isInsurance(requirement),
       /** El revisor evalúa lo que ya se respondió, o lo que no pide archivo. */
       reviewable: !!requirement.valor || !needsFile(requirement),
       /** Este perfil revisa este tipo (p. ej. Salud ocupacional solo el CAMO; el SEGURO, el Gestor). */
@@ -103,7 +108,19 @@ export class EntryPersonPage {
     () => this.tray.canUpload() && !this.review.inReview() && !this.review.closed(),
   );
   /** El aprobador evalúa con datos reales (lo respondido en entry-customers), no con el estado simulado. */
-  protected readonly canReview = computed(() => this.tray.isApprover() && !this.review.closed());
+  protected readonly canReview = computed(() => this.tray.isApprover() && !this.review.finished());
+
+  // ----- Datos de la persona -----
+  protected readonly editOpen = signal(false);
+  protected readonly canEditPerson = computed(() => {
+    const person = this.person();
+    return this.canEdit() && !!person && !person.deshabilitada;
+  });
+
+  protected onPersonSaved(): void {
+    this.toast.success(this.modals.editPerson.success);
+    this.peopleState.resource.reload();
+  }
 
   // ----- Carga -----
   protected readonly uploadOpen = signal(false);
@@ -133,6 +150,19 @@ export class EntryPersonPage {
   protected readonly evaluating = signal<string | null>(null);
   protected readonly observing = signal<PersonRequirement | null>(null);
   protected readonly observeOpen = signal(false);
+  protected readonly insuranceHint = INSURANCE_FIX_HINT;
+  private readonly observingInsurance = computed(() => {
+    const requirement = this.observing();
+    return !!requirement && isInsurance(requirement);
+  });
+  protected readonly observeTexts = computed(() =>
+    this.observingInsurance() ? this.modals.observeInsurance : this.modals.observePersonRequirement,
+  );
+  protected readonly observePlaceholder = computed(() =>
+    this.observingInsurance()
+      ? 'Ej.: La persona no figura en el SCTR, o su documento no coincide.'
+      : 'Escribe el motivo de la observación',
+  );
 
   protected approve(requirement: PersonRequirement): void {
     this.evaluate(requirement, DOCUMENT_EVALUATION.APPROVE, 'Requisito aprobado.');
@@ -154,7 +184,7 @@ export class EntryPersonPage {
       this.evaluate(
         requirement,
         DOCUMENT_EVALUATION.OBSERVE,
-        this.modals.observePersonRequirement.success,
+        this.observeTexts().success,
         comentario,
       );
     }

@@ -1,22 +1,49 @@
-<app-page-title
-  title="Notificaciones"
-  description="Avisos recibidos en este navegador sobre tus solicitudes."
->
-  @if (center.unreadCount()) {
-    <button appButton type="button" variant="plain" size="action" (click)="center.markAllRead()">
-      Marcar todas como leídas
+<app-page-title title="Notificaciones" description="Avisos sobre tus solicitudes en esta empresa.">
+  @if (hasUnread()) {
+    <button
+      appButton
+      type="button"
+      variant="plain"
+      size="action"
+      [loading]="marking()"
+      (click)="markPageRead()"
+    >
+      {{ total() > items().length ? 'Marcar esta página como leída' : 'Marcar todas como leídas' }}
     </button>
   }
 </app-page-title>
 
-<section class="panel overflow-hidden" aria-label="Todas las notificaciones">
+<section
+  class="panel overflow-hidden"
+  aria-label="Todas las notificaciones"
+  [attr.aria-busy]="notifications.isLoading()"
+>
   <app-push-prompt />
-  @if (center.items().length) {
-    <app-notification-list [items]="center.items()" (selected)="navigator.open($event)" />
+  @if (items().length) {
+    <app-notification-list [items]="items()" (selected)="navigator.open($event)" />
+  } @else if (notifications.error()) {
+    <app-empty-state tone="error" title="No pudimos cargar las notificaciones">
+      <button appButton type="button" size="action" (click)="notifications.reload()">
+        Reintentar
+      </button>
+    </app-empty-state>
+  } @else if (notifications.isLoading()) {
+    <div class="p-5"><app-skeleton [rows]="4" text="Cargando notificaciones…" /></div>
   } @else {
     <app-empty-state
       title="Aún no tienes notificaciones"
       message="Cuando cambie el estado de una solicitud tuya, el aviso aparecerá aquí."
+    />
+  }
+  @if (total() > 0) {
+    <app-paginator
+      [page]="query().page"
+      [pageSize]="query().pageSize"
+      [total]="total()"
+      [pageSizeOptions]="pageSizeOptions"
+      itemLabel="notificaciones"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
     />
   }
 </section>

@@ -78,6 +78,16 @@ describe('roleAllows', () => {
     expect(roleAllows([ROLES.GATE, ROLES.INDUCTION], 'inductions')).toBe(true);
     expect(roleAllows([], 'requests')).toBe(false);
   });
+
+  it('Ampliaciones: las decide el Aprobador con bandeja Gestor, no SMA ni Salud', () => {
+    const { PROFILE_GESTOR, PROFILE_SMA, PROFILE_SALUD } = TRAY_PROFILE;
+    expect(roleAllows([ROLES.APPROVER], 'extensionReview', [PROFILE_GESTOR])).toBe(true);
+    expect(roleAllows([ROLES.APPROVER], 'extensionReview', [PROFILE_SMA, PROFILE_GESTOR])).toBe(true);
+    expect(roleAllows([ROLES.APPROVER], 'extensionReview', [PROFILE_SMA, PROFILE_SALUD])).toBe(false);
+    expect(roleAllows([ROLES.APPROVER], 'extensionReview')).toBe(false);
+    expect(roleAllows([ROLES.USER], 'extensionReview', [PROFILE_GESTOR])).toBe(false);
+    expect(roleAllows([ROLES.ADMIN], 'extensionReview')).toBe(true);
+  });
 });
 
 describe('seesAllTrays', () => {

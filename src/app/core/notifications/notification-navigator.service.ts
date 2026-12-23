@@ -41,11 +41,10 @@ export class NotificationNavigatorService {
 
   /** Decide a dónde ir: la pantalla del aviso, el login de su empresa o la pantalla actual si es de otra empresa. */
   resolve(target: NotificationTarget): Observable<UrlTree> {
-    if (target.id) void this.center.markRead([target.id]);
     const owner = this.center.owner();
     if (!owner) {
       this.pending = target;
-      return this.loginOf(target.companyId);
+      return this.loginOf(target.companyId ?? '');
     }
     if (target.companyId && target.companyId !== owner.companyId) {
       this.toast.warning(
@@ -53,6 +52,7 @@ export class NotificationNavigatorService {
       );
       return of(this.router.parseUrl(this.router.url));
     }
+    this.markRead(target);
     return of(this.router.parseUrl(internalPath(target.url)));
   }
 
@@ -63,7 +63,14 @@ export class NotificationNavigatorService {
     if (!pending) return APP_PATHS.home;
     const sameCompany =
       !pending.companyId || pending.companyId === this.center.owner()?.companyId;
-    return sameCompany ? internalPath(pending.url) : APP_PATHS.home;
+    if (!sameCompany) return APP_PATHS.home;
+    this.markRead(pending);
+    return internalPath(pending.url);
+  }
+
+  /** El aviso del sistema operativo puede llegar sin id: entonces no se marca. */
+  private markRead({ id }: NotificationTarget): void {
+    if (id) void this.center.markRead([id]);
   }
 
   /** Deja elegida la empresa del aviso y va a su login; si no se encuentra, a la búsqueda de empresa. */

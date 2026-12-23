@@ -3,7 +3,6 @@ import { Observable, catchError, firstValueFrom, of, timeout } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { ApiError } from '@core/models';
 import { StorageService } from '@core/services/storage.service';
-import { NotificationStore } from './data/notification.store';
 import { sameKey, toCreatePushSubscriptionDto, toKeyBytes } from './data/push-mappers';
 import { PushRepository } from './data/push.repository';
 import { NotificationCenterService } from './notification-center.service';
@@ -17,7 +16,6 @@ const RELEASE_TIMEOUT_MS = 2000;
 @Injectable({ providedIn: 'root' })
 export class PushNotificationsService {
   private readonly repository = inject(PushRepository);
-  private readonly store = inject(NotificationStore);
   private readonly center = inject(NotificationCenterService);
   private readonly auth = inject(AuthService);
   private readonly storage = inject(StorageService);
@@ -80,7 +78,6 @@ export class PushNotificationsService {
 
   private async subscribe(owner: NotificationOwner): Promise<void> {
     if (this.center.owner() !== owner) return;
-    await this.store.setOwner(owner);
     const key = await firstValueFrom(this.repository.publicKey());
     if (!key) throw { status: 503, message: 'Falta la clave pública.' } satisfies ApiError;
 
@@ -122,7 +119,6 @@ export class PushNotificationsService {
   /** Baja en el navegador: aunque el backend no se entere, este equipo deja de recibir avisos del usuario anterior. */
   private async unsubscribeBrowser(): Promise<void> {
     this.endpoint = null;
-    await this.store.setOwner(null);
     const registration = await navigator.serviceWorker.getRegistration(WORKER_URL);
     const subscription = await registration?.pushManager.getSubscription();
     await subscription?.unsubscribe();

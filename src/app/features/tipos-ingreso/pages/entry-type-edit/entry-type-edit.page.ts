@@ -18,7 +18,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { APP_PATHS } from '@core/config/app-paths';
-import { MODAL_TEXTS } from '@core/config/modal-texts';
+import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
 import { TrayProfile } from '@core/config/profiles';
 import {
   COMPLETED_BY_OPTIONS,
@@ -30,6 +30,7 @@ import {
   MOTIVE_OTHER,
   REQUIREMENT_CATEGORIES,
 } from '@core/entry-types';
+import { Id } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { controlError } from '@shared/forms/form-errors';
@@ -54,6 +55,7 @@ import {
 } from '../../entry-type-form';
 
 type RequirementForm = FormGroup<{
+  id: FormControl<Id | null>;
   name: FormControl<string>;
   category: FormControl<string>;
   required: FormControl<boolean>;
@@ -113,6 +115,14 @@ export class EntryTypeEditPage {
   protected readonly submitted = signal(false);
   protected readonly submission = new SubmitState();
   protected readonly confirmReset = signal(false);
+  /** Documento guardado que se pide quitar; null con el modal cerrado. */
+  protected readonly removing = signal<RequirementForm | null>(null);
+  protected readonly removeTexts = computed<ModalTexts>(() => ({
+    ...MODAL_TEXTS.removeRequirement,
+    title: `¿Quitar ${this.removing()?.controls.name.value || 'el documento'}?`,
+  }));
+  /** Ids de los documentos quitados: se eliminan en el backend al guardar. */
+  private removedIds: readonly Id[] = [];
   protected readonly nameError = signal<string | null>(null);
 
   protected readonly form = this.fb.group({
@@ -163,12 +173,33 @@ export class EntryTypeEditPage {
   protected addRequirement(): void {
     this.requirements.push(
       this.requirementGroup({
+        id: null,
         name: '',
         category: DOCUMENT_CATEGORY.GESTOR,
         required: true,
         locked: false,
       }),
     );
+  }
+
+  /** Quita un documento nuevo; si ya está guardado, primero pide confirmar. */
+  protected askRemove(group: RequirementForm): void {
+    if (group.controls.locked.value) this.removing.set(group);
+    else this.removeRequirement(group);
+  }
+
+  protected confirmRemove(): void {
+    const group = this.removing();
+    if (group) this.removeRequirement(group);
+    this.removing.set(null);
+  }
+
+  private removeRequirement(group: RequirementForm): void {
+    const id = group.controls.id.value;
+    if (id !== null) this.removedIds = [...this.removedIds, id];
+    this.requirements.removeAt(this.requirements.controls.indexOf(group));
+    this.nameError.set(null);
+    this.form.markAsDirty();
   }
 
   /** Mueve un requisito (cambia el orden en que se muestran en Requisitos). */
@@ -200,7 +231,7 @@ export class EntryTypeEditPage {
       this.toast.error(noMotives ? 'Agrega al menos un motivo.' : 'Revisa los campos marcados.');
       return;
     }
-    this.submission.run(this.catalog.save(toEntryTypeConfig(type.value, value)), {
+    this.submission.run(this.catalog.save(toEntryTypeConfig(type.value, value), this.removedIds), {
       onSuccess: () => {
         this.toast.success('Tipo de ingreso guardado.');
         void this.router.navigateByUrl(this.listPath);
@@ -228,6 +259,7 @@ export class EntryTypeEditPage {
     // Ya guardados en el backend: no hay servicio para editarlos ni quitarlos.
     value.motives.forEach((m) => this.motives.push(this.fb.control({ value: m, disabled: true })));
     this.requirements.clear();
+    this.removedIds = [];
     value.requirements.forEach((r) => this.requirements.push(this.requirementGroup(r)));
     this.form.reset({
       ...value,
@@ -238,13 +270,14 @@ export class EntryTypeEditPage {
     this.nameError.set(null);
   }
 
-  // Ya guardado en el backend (`locked`): no hay servicio para editarlo ni quitarlo (el POST duplica); solo se reordena.
+  // Ya guardado (`locked`): el backend no permite cambiar nombre ni categoría; Obligatorio y Quitar necesitan su id.
   private requirementGroup(value: RequirementFormValue): RequirementForm {
     const locked = value.locked;
     return this.fb.group({
+      id: this.fb.control<Id | null>(value.id),
       name: [{ value: value.name, disabled: locked }, [Validators.required, Validators.maxLength(80)]],
       category: [{ value: value.category, disabled: locked }, Validators.required],
-      required: [{ value: value.required, disabled: locked }],
+      required: [{ value: value.required, disabled: locked && value.id === null }],
       locked: [locked],
     });
   }

@@ -79,6 +79,16 @@ export const MODAL_TEXTS = {
     success: 'Persona agregada.',
     error: 'Completa los datos obligatorios de la persona.',
   },
+  /** P-11 · el solicitante corrige los datos de una persona ya agregada. */
+  editPerson: {
+    title: 'Editar datos de la persona',
+    description: 'Corrige los datos para que coincidan con el documento SCTR.',
+    primary: 'Guardar cambios',
+    secondary: 'Cerrar',
+    busy: 'Guardando…',
+    success: 'Datos actualizados.',
+    error: 'Completa los datos obligatorios de la persona.',
+  },
   /** P-13 · revisor observa un documento (comentario obligatorio). */
   observeDocument: {
     title: 'Observar requisito',
@@ -99,11 +109,22 @@ export const MODAL_TEXTS = {
     success: 'Requisito observado.',
     error: 'El comentario es obligatorio.',
   },
+  /** P-13 · el Gestor observa el SEGURO de una persona (no figura o no coincide con el SCTR). */
+  observeInsurance: {
+    title: 'Observar seguro de la persona',
+    description:
+      'Indica qué no coincide con el SCTR. El solicitante deberá corregir los datos de la persona o cargar un SCTR que la incluya.',
+    primary: 'Guardar observación',
+    secondary: 'Cerrar',
+    busy: 'Guardando…',
+    success: 'Seguro observado.',
+    error: 'El comentario es obligatorio.',
+  },
   /** P-13 · aprobar sin haber aprobado todos los requisitos. */
   reviewPending: {
     title: 'Aún falta revisar requisitos',
     description:
-      'Aprueba los requisitos de la solicitud y de las personas antes de la decisión final. Puedes abrir cada archivo y dejar observaciones.',
+      'Aprueba u observa todos los documentos y requisitos de personas a tu cargo antes de enviar tu revisión.',
     secondary: 'Cerrar',
   },
   /** P-12 · confirmar el envío a revisión. */
@@ -127,10 +148,27 @@ export const MODAL_TEXTS = {
     busy: 'Enviando…',
     success: 'Revisión enviada.',
   },
+  /** P-13 · el revisor envía su revisión con algo observado. */
+  sendObservedReview: {
+    title: '¿Enviar con observaciones?',
+    description:
+      'Hay documentos o requisitos de personas observados. Se enviará tu revisión para que el solicitante los corrija.',
+    primary: 'Enviar',
+    secondary: 'Cerrar',
+    busy: 'Enviando…',
+    success: 'Revisión enviada con observaciones.',
+  },
   submitBlocked: {
     title: 'Aún no puedes enviar',
     description:
       'Completa los requisitos obligatorios de la solicitud y de las personas antes de enviar.',
+    secondary: 'Cerrar',
+  },
+  /** P-13 · el solicitante intenta reenviar sin levantar todas las observaciones. */
+  resubmitBlocked: {
+    title: 'Aún tienes observaciones',
+    description:
+      'Reemplaza los documentos observados de la solicitud y de las personas, y completa lo que falte, antes de reenviar.',
     secondary: 'Cerrar',
   },
   /** Menú de usuario · vincular una cuenta de Google para entrar luego con Google. */
@@ -205,6 +243,14 @@ export const MODAL_TEXTS = {
     busy: 'Cambiando…',
     success: 'Aprobador cambiado.',
     error: 'No se pudo cambiar el aprobador. Inténtalo de nuevo.',
+  },
+  /** P-13 · quitar un documento ya guardado (el título lo arma la página). */
+  removeRequirement: {
+    title: '¿Quitar el documento?',
+    description:
+      'Se eliminará del sistema al guardar los cambios y eso no se puede deshacer. Si sales sin guardar, se mantiene.',
+    primary: 'Quitar documento',
+    secondary: 'Cerrar',
   },
   /** P-13 · volver un tipo de ingreso a su configuración inicial. */
   resetEntryType: {

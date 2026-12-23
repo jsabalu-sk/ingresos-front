@@ -1,5 +1,10 @@
-import { isObservedDocument, isReviewedDocument } from './entry-document.model';
-import { requestOutcome } from './entry-review.model';
+import {
+  isObservedDocument,
+  isReviewedDocument,
+  hasSentToReview,
+  reviewSummary,
+} from './entry-document.model';
+import { isRequestFinished, requestOutcome } from './entry-review.model';
 
 describe('requestOutcome', () => {
   it('sin resultado mientras está por completar', () => {
@@ -18,5 +23,43 @@ describe('requestOutcome', () => {
     expect(isReviewedDocument('approved')).toBe(true);
     expect(isReviewedDocument('uploaded')).toBe(false);
     expect(isObservedDocument('approved')).toBe(false);
+  });
+});
+
+describe('reviewSummary', () => {
+  it('lo observado cuenta como revisado: el revisor puede enviar', () => {
+    expect(reviewSummary(['approved', 'rejected', 'observed'])).toEqual({
+      pending: 0,
+      observed: 2,
+    });
+  });
+
+  it('lo cargado, revertido o sin documento sigue por revisar', () => {
+    expect(reviewSummary(['approved', 'uploaded', 'revert', undefined])).toEqual({
+      pending: 3,
+      observed: 0,
+    });
+  });
+});
+
+describe('hasSentToReview', () => {
+  it('detecta correcciones reenviadas, no las que aún no se envían', () => {
+    expect(hasSentToReview([{ estado: 'pending', enviado: true }])).toBe(true);
+    expect(hasSentToReview([{ estado: 'uploaded', enviado: false }])).toBe(false);
+    expect(hasSentToReview([{ estado: 'observed', enviado: true }])).toBe(false);
+  });
+});
+
+describe('isRequestFinished', () => {
+  const stage = (estado: string) => ({ nombre: 'X', estado, responsable: null });
+
+  it('con su etapa aprobada, el revisor sigue hasta que aprueben todas', () => {
+    expect(isRequestFinished('APPROVED', [stage('APPROVED'), stage('PENDING')])).toBe(false);
+    expect(isRequestFinished('APPROVED', [stage('APPROVED'), stage('APPROVED')])).toBe(true);
+  });
+
+  it('observada sigue abierta; rechazada o vencida, no', () => {
+    expect(isRequestFinished('OBSERVED', [stage('OBSERVED')])).toBe(false);
+    expect(isRequestFinished('REJECTED', [stage('PENDING')])).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { tenantResource } from '@core/tenant/tenant-resource';
-import { personProgress, personRequirementInCycle } from '../models';
+import { pendingFiles, personProgress, personRequirementInCycle } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 
 /**
@@ -31,14 +31,16 @@ export function entryPeopleState(
     active,
     count: computed(() => people().length),
     disabledCount: computed(() => people().length - active().length),
-    /** Hay al menos una persona habilitada y todas cargaron sus requisitos. */
-    allLoaded: computed(() => active().length > 0 && progress().every((p) => p.done === p.total)),
+    /** Hay al menos una persona habilitada y ninguna tiene archivos por cargar ni observados. */
+    allLoaded: computed(() => active().length > 0 && active().every((p) => pendingFiles(p) === 0)),
     /** "N de M requisitos de personas completos" (suma de los requisitos de todas las personas). */
     summary: computed(() => {
       const done = progress().reduce((sum, p) => sum + p.done, 0);
       const total = progress().reduce((sum, p) => sum + p.total, 0);
       return `${done} de ${total} ${total === 1 ? 'requisito de personas completo' : 'requisitos de personas completos'}`;
     }),
+    /** Requisitos de personas observados. */
+    observed: computed(() => progress().reduce((sum, p) => sum + p.observed, 0)),
     /** Todos los requisitos de personas aprobados. */
     allApproved: computed(() => progress().every((p) => p.approved === p.total)),
   };

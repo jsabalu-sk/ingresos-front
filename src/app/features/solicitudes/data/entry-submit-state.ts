@@ -7,7 +7,7 @@ import { EntryTrayState } from './entry-tray-state';
 
 /**
  * Acciones de la cabecera (Personas, Etapas, Historial): "Enviar a revisión" del solicitante y la decisión del revisor.
- * Las observadas se reenvían desde Requisitos.
+ * Una observada se reenvía con el mismo botón.
  */
 export function entrySubmitState(
   tray: EntryTrayState,
@@ -22,8 +22,12 @@ export function entrySubmitState(
     canSubmit: computed(
       () => tray.canUpload() && !review.inReview() && !review.closed() && !review.observed(),
     ),
-    /** Requisitos obligatorios y requisitos de todas las personas cargados. */
-    ready: computed(() => progress.allRequiredDone() && people.allLoaded()),
+    /** Observada por un revisor: el solicitante corrige y reenvía. */
+    canResubmit: computed(() => tray.canUpload() && review.observed() && !review.closed()),
+    /** Listo para enviar o reenviar: obligatorios y personas completos, y ningún documento observado (ni opcional). */
+    ready: computed(
+      () => progress.allRequiredDone() && progress.observed() === 0 && people.allLoaded(),
+    ),
     /** Aprobar / Observar solicitud del revisor. */
     decision: entryDecisionState(tray, review, progress, people),
   };

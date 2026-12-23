@@ -6,6 +6,7 @@ import {
   requirementNameKey,
 } from '@core/entry-types';
 import { TrayProfile } from '@core/config/profiles';
+import { Id } from '@core/models';
 
 /** Cómo se muestra una sección en "Nueva solicitud". */
 export type SectionChoice = SectionRule | 'hidden';
@@ -16,8 +17,10 @@ export const SECTION_CHOICES: readonly { value: SectionChoice; label: string }[]
   { value: 'required', label: 'Obligatoria' },
 ];
 
-/** Requisito tal como está en el formulario; `locked` = ya guardado en el backend (no se edita ni se quita). */
+/** Requisito tal como está en el formulario; `locked` = ya guardado en el backend (nombre y categoría no se editan). */
 export interface RequirementFormValue {
+  /** Id en el backend; null si aún no está guardado. */
+  readonly id: Id | null;
   /** Nombre del documento (`type_document`). */
   readonly name: string;
   readonly category: string;
@@ -54,6 +57,7 @@ export function toEntryTypeFormValue(type: EntryTypeConfig): EntryTypeFormValue 
     },
     motives: type.motives ?? [],
     requirements: type.requirements.map((r) => ({
+      id: r.id ?? null,
       name: r.name,
       category: r.category,
       required: r.required,
@@ -70,7 +74,12 @@ export function toEntryTypeConfig(value: string, form: EntryTypeFormValue): Entr
   }
   const motives = [...new Set(form.motives.map((m) => m.trim()).filter(Boolean))];
   const requirements = form.requirements.map(
-    (r): EntryRequirement => ({ name: r.name.trim(), category: r.category, required: r.required }),
+    (r): EntryRequirement => ({
+      ...(r.id !== null && { id: r.id }),
+      name: r.name.trim(),
+      category: r.category,
+      required: r.required,
+    }),
   );
   return {
     value,

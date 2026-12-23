@@ -20,6 +20,11 @@
       disabled:cursor-not-allowed disabled:bg-field-disabled;
   }
 
+  /* Varias líneas: alto según `rows` y aire arriba, para que el texto no quede bajo la etiqueta del borde. */
+  textarea.field-control {
+    @apply h-auto resize-y py-3;
+  }
+
   .field-control.is-invalid {
     @apply border-red-500 focus:border-red-500 focus:ring-red-500/20;
   }

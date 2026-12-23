@@ -6,6 +6,7 @@ import {
   ReviewTarget,
   STAGE_BY_PROFILE,
   isClosedStatus,
+  isRequestFinished,
 } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 import { EntryTrayState } from './entry-tray-state';
@@ -54,6 +55,8 @@ export function entryReviewState(tray: EntryTrayState) {
     /** Comentarios de observación: el backend aún no los devuelve (pendientes con backend 35). */
     observations: computed<readonly DocumentObservation[]>(() => []),
     closed: computed(() => isClosedStatus(estado())),
+    /** Terminó para todos (no solo la etapa del revisor): ya nadie aprueba, observa ni revierte. */
+    finished: computed(() => isRequestFinished(estado(), stages.value() ?? [])),
     /** Ya se envió y espera revisión. */
     inReview: computed(() => isInReviewStatus(estado())),
     observed: computed(() => estado().toUpperCase() === 'OBSERVED'),

@@ -1,4 +1,4 @@
-import { Injector, runInInjectionContext } from '@angular/core';
+import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '@core/config/app-config.token';
@@ -39,6 +39,24 @@ describe('tenantResource', () => {
       expect(res.status()).toBe('resolved');
     });
     expect(res.value()).toEqual([1, 2]);
+  });
+
+  it('no vuelve a pedir si el parámetro conserva su valor', async () => {
+    const detail = signal({ id: 'a' });
+    const stream = vi.fn(() => of(1));
+    const res = runInInjectionContext(TestBed.inject(Injector), () =>
+      tenantResource({ params: () => detail().id, stream }),
+    );
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(res.status()).toBe('resolved');
+    });
+    detail.set({ id: 'a' });
+    TestBed.tick();
+    expect(stream).toHaveBeenCalledTimes(1);
+    detail.set({ id: 'b' });
+    TestBed.tick();
+    expect(stream).toHaveBeenCalledTimes(2);
   });
 
   it('value() no lanza si la carga falla: da undefined y expone el error', async () => {

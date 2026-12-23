@@ -1,11 +1,13 @@
-// Recibe los avisos del backend aunque la web esté cerrada. La base local la lee core/notifications/data/notification.store.ts.
-const DB_NAME = 'im.notifications';
-const DB_VERSION = 1;
+// Recibe los avisos del backend aunque la web esté cerrada. La lista la da la API (core/notifications).
 const CHANNEL_NAME = 'im.notifications';
-const MAX_STORED = 200;
+/** Base donde se guardaban los avisos antes de que la API los listara. */
+const OLD_DB_NAME = 'im.notifications';
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (event) => {
+  indexedDB.deleteDatabase(OLD_DB_NAME);
+  event.waitUntil(self.clients.claim());
+});
 
 self.addEventListener('push', (event) => event.waitUntil(receive(event.data)));
 
@@ -14,17 +16,16 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(openTarget(event.notification.data ?? {}));
 });
 
-/** Guarda el aviso para la campana y lo muestra; si no se puede guardar, se muestra igual. */
+/** Muestra el aviso y pide a la web abierta que actualice la campana. */
 async function receive(data) {
   const message = readMessage(data);
-  const id = crypto.randomUUID();
-  const companyId = message.data?.company_id;
-  const target = { id, url: message.url ?? '/', companyId: companyId == null ? '' : String(companyId) };
-  try {
-    target.companyId = await save(target, message);
-  } catch (error) {
-    console.warn('[sw] No se pudo guardar el aviso', error);
-  }
+  const { company_id: companyId, notification_id: id } = message.data ?? {};
+  const target = {
+    id: id == null ? '' : String(id),
+    url: message.url ?? '/',
+    companyId: companyId == null ? '' : String(companyId),
+  };
+  announce();
   await self.registration.showNotification(message.title ?? 'Notificación', {
     body: message.body,
     tag: message.tag,
@@ -56,59 +57,9 @@ async function openTarget({ id = '', url = '/', companyId = '' }) {
   await self.clients.openWindow(`/notificaciones/abrir?${params}`);
 }
 
-/** Guarda el aviso a nombre del usuario de la sesión, borra los más antiguos y devuelve la empresa del aviso. */
-async function save(target, message) {
-  const db = await openDb();
-  try {
-    const owner = await result(db.transaction('meta').objectStore('meta').get('owner'));
-    const companyId = target.companyId || owner?.companyId || '';
-    const tx = db.transaction('items', 'readwrite');
-    const items = tx.objectStore('items');
-    items.put({
-      id: target.id,
-      title: message.title ?? 'Notificación',
-      body: message.body ?? '',
-      url: target.url,
-      userId: owner?.userId ?? '',
-      companyId,
-      receivedAt: Date.now(),
-      read: false,
-    });
-    const stored = await result(items.getAll());
-    stored
-      .sort((a, b) => b.receivedAt - a.receivedAt)
-      .slice(MAX_STORED)
-      .forEach((old) => items.delete(old.id));
-    await new Promise((resolve, reject) => {
-      tx.oncomplete = resolve;
-      tx.onabort = () => reject(tx.error);
-    });
-    announce();
-    return companyId;
-  } finally {
-    db.close();
-  }
-}
-
 function announce() {
   if (typeof BroadcastChannel === 'undefined') return;
   const channel = new BroadcastChannel(CHANNEL_NAME);
   channel.postMessage('changed');
   channel.close();
-}
-
-function openDb() {
-  const request = indexedDB.open(DB_NAME, DB_VERSION);
-  request.onupgradeneeded = () => {
-    request.result.createObjectStore('items', { keyPath: 'id' });
-    request.result.createObjectStore('meta');
-  };
-  return result(request);
-}
-
-function result(request) {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
 }

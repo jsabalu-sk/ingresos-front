@@ -1,7 +1,7 @@
 <app-modal
   size="sm"
   primaryForm="add-person-form"
-  [texts]="texts"
+  [texts]="texts()"
   [open]="open()"
   [busy]="submission.saving()"
   (openChange)="$event ? null : close()"

@@ -71,9 +71,9 @@ export function entryRequirementsProgress(tray: EntryTrayState) {
     summary: computed(
       () => `${completed()} de ${required().length} requisitos de solicitud completos`,
     ),
+    /** Solo la primera carga: al recargar, la lista sigue visible. */
     loading: computed(
       () =>
-        tray.documents.isLoading() ||
         requirements.isLoading() ||
         (!tray.documents.value() && !tray.documents.error()),
     ),

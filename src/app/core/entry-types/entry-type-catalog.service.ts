@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { Observable, finalize, tap } from 'rxjs';
+import { Id } from '@core/models';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import { EntryTypeConfig } from './entry-type.model';
 import { EntryTypeRepository } from './entry-type.repository';
@@ -30,8 +31,8 @@ export class EntryTypeCatalog {
   }
 
   /** Recarga aunque falle: el guardado puede quedar a medias (p. ej. algunos documentos ya creados). */
-  save(type: EntryTypeConfig): Observable<void> {
-    return this.repository.save(type).pipe(finalize(() => this.resource.reload()));
+  save(type: EntryTypeConfig, removedIds: readonly Id[] = []): Observable<void> {
+    return this.repository.save(type, removedIds).pipe(finalize(() => this.resource.reload()));
   }
 
   reset(value: string): Observable<void> {

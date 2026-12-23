@@ -53,7 +53,10 @@ export class NotificationMenuComponent {
   /** Abre o cierra el desplegable. */
   protected toggle(): void {
     this.open.update((v) => !v);
-    if (this.open()) this.opened.emit();
+    if (!this.open()) return;
+    this.opened.emit();
+    // Sin permiso del navegador no llega nada en vivo: se actualiza al abrir.
+    this.center.refresh();
   }
 
   /** Abre la pantalla del aviso y lo marca como leído. */

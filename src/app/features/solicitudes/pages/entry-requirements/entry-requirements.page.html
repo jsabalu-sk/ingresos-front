@@ -4,13 +4,23 @@
   <!-- Resultado (12 · Enviada · 13 · Aprobada / Observada / Corregida / Rechazada / Vencida) -->
   @if (outcome(); as result) {
     <app-entry-outcome [outcome]="result" [observations]="observationsView()">
-      @if (tray.canUpload() && isObservedRequest() && !review.closed()) {
-        @if (!result.canResubmit) {
+      <!-- "Reenviar" está en la cabecera, visible en todas las pestañas. -->
+      @if (ctx.submit.canResubmit() && !ready()) {
+        @if (progress.observed()) {
           <button appButton type="button" variant="plain" size="action" (click)="scrollToList()">
-            Corregir
+            Corregir documentos
           </button>
         }
-        <app-entry-submit label="Reenviar" [review]="review" [ready]="ready()" />
+        @if (peopleState.observed()) {
+          <a
+            appButton
+            variant="plain"
+            size="action"
+            [routerLink]="['/solicitudes', id(), 'personas']"
+          >
+            Corregir personas
+          </a>
+        }
       }
       @if (result.newRequest && !tray.isApprover() && canCreate()) {
         <a appButton size="action" routerLink="/solicitudes/nueva">Nueva solicitud</a>

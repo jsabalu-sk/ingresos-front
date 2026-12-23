@@ -38,13 +38,21 @@
       @if (ctx.submit.canSubmit()) {
         <app-entry-submit [review]="review" [ready]="ctx.submit.ready()" />
       }
+      @if (ctx.submit.canResubmit()) {
+        <app-entry-submit
+          label="Reenviar"
+          [review]="review"
+          [ready]="ctx.submit.ready()"
+          [blockedTexts]="modals.resubmitBlocked"
+        />
+      }
       @if (ctx.decision.canDecide()) {
         <!-- Revisor: un solo "Enviar" (entry-trays/send con su bandeja), igual que el solicitante. -->
         <app-entry-submit
           label="Enviar"
           [review]="review"
           [ready]="ctx.decision.ready()"
-          [confirmTexts]="modals.sendReview"
+          [confirmTexts]="ctx.decision.hasObserved() ? modals.sendObservedReview : modals.sendReview"
           [blockedTexts]="modals.reviewPending"
         />
       }

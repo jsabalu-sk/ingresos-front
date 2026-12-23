@@ -177,3 +177,12 @@ export function requestOutcome(estado: string, observedDocuments: number): Outco
 export function isClosedStatus(estado: string): boolean {
   return ['APPROVED', 'REJECTED', 'EXPIRED'].includes(estado.toUpperCase());
 }
+
+/**
+ * La solicitud completa terminó para los revisores: todas las etapas aprobadas, o rechazada o vencida. La bandeja de un
+ * revisor queda APPROVED cuando aprueba su etapa, aunque falten las demás; sin etapas se usa ese estado.
+ */
+export function isRequestFinished(estado: string, stages: readonly EntryStage[]): boolean {
+  if (estado.toUpperCase() !== 'APPROVED' || !stages.length) return isClosedStatus(estado);
+  return stages.every((stage) => stage.estado.toUpperCase() === 'APPROVED');
+}
