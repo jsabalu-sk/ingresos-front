@@ -27,13 +27,8 @@ export const HIDDEN_FOR = {
   settings: ONLY_RESPONSIBLE,
   /** Administración → Solicitudes (todas, sin perfil, y cambio de aprobadores). */
   entryAdmin: ONLY_RESPONSIBLE,
-  /** Aprobar o rechazar ampliaciones de fecha: Gestor. */
-  extensionReview: [
-    TRAY_PROFILE.PROFILE_RESPONSIBLE,
-    TRAY_PROFILE.PROFILE_PROVIDER,
-    TRAY_PROFILE.PROFILE_SMA,
-    TRAY_PROFILE.PROFILE_SALUD,
-  ],
+  /** Aprobar o rechazar ampliaciones de fecha: ningún perfil de bandeja (solo Administrador y Developer). */
+  extensionReview: [...ONLY_RESPONSIBLE, TRAY_PROFILE.PROFILE_RESPONSIBLE],
   /** Plataforma → Empresas. */
   platform: ONLY_RESPONSIBLE,
 } as const satisfies Readonly<Record<string, readonly TrayProfile[]>>;
@@ -54,26 +49,15 @@ export const ROLE_ACCESS = {
   gate: [ROLES.ADMIN, ROLES.GATE],
   settings: [ROLES.ADMIN],
   entryAdmin: [ROLES.ADMIN],
-  extensionReview: [ROLES.ADMIN, ROLES.APPROVER],
+  extensionReview: [ROLES.ADMIN],
   platform: [],
 } as const satisfies Readonly<Record<AccessKey, readonly Role[]>>;
 
-/** Bandeja que necesita, además del rol, quien no es Administrador ni Developer. */
-const REQUIRED_TRAY: Readonly<Partial<Record<AccessKey, TrayProfile>>> = {
-  extensionReview: TRAY_PROFILE.PROFILE_GESTOR,
-};
-
-/** Indica si los roles (y la bandeja, si la función la exige) permiten la función; Developer siempre puede. */
-export function roleAllows(
-  roles: readonly Role[],
-  access: AccessKey,
-  trayProfiles: readonly TrayProfile[] = [],
-): boolean {
+/** Indica si los roles permiten la función; Developer siempre puede. */
+export function roleAllows(roles: readonly Role[], access: AccessKey): boolean {
   if (roles.includes(ROLES.DEVELOPER)) return true;
   const allowed: readonly Role[] = ROLE_ACCESS[access];
-  if (!roles.some((r) => allowed.includes(r))) return false;
-  const tray = REQUIRED_TRAY[access];
-  return !tray || seesAllTrays(roles) || trayProfiles.includes(tray);
+  return roles.some((r) => allowed.includes(r));
 }
 
 /** Developer y Administrador ven las cinco bandejas, tengan o no `profiles`. */

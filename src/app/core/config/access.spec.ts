@@ -79,14 +79,12 @@ describe('roleAllows', () => {
     expect(roleAllows([], 'requests')).toBe(false);
   });
 
-  it('Ampliaciones: las decide el Aprobador con bandeja Gestor, no SMA ni Salud', () => {
-    const { PROFILE_GESTOR, PROFILE_SMA, PROFILE_SALUD } = TRAY_PROFILE;
-    expect(roleAllows([ROLES.APPROVER], 'extensionReview', [PROFILE_GESTOR])).toBe(true);
-    expect(roleAllows([ROLES.APPROVER], 'extensionReview', [PROFILE_SMA, PROFILE_GESTOR])).toBe(true);
-    expect(roleAllows([ROLES.APPROVER], 'extensionReview', [PROFILE_SMA, PROFILE_SALUD])).toBe(false);
-    expect(roleAllows([ROLES.APPROVER], 'extensionReview')).toBe(false);
-    expect(roleAllows([ROLES.USER], 'extensionReview', [PROFILE_GESTOR])).toBe(false);
+  it('Ampliaciones: solo las deciden Administrador y Developer, ningún aprobador', () => {
     expect(roleAllows([ROLES.ADMIN], 'extensionReview')).toBe(true);
+    expect(roleAllows([ROLES.DEVELOPER], 'extensionReview')).toBe(true);
+    expect(roleAllows([ROLES.APPROVER], 'extensionReview')).toBe(false);
+    expect(roleAllows([ROLES.USER], 'extensionReview')).toBe(false);
+    expect(canAccess([TRAY_PROFILE.PROFILE_GESTOR], 'extensionReview')).toBe(false);
   });
 });
 

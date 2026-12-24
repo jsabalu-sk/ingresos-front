@@ -18,7 +18,14 @@
     (valueChange)="selectStatus($event)"
   />
 
-  @if (extensions.error()) {
+  @if (forbidden()) {
+    <app-empty-state
+      align="start"
+      tone="error"
+      title="No tienes permiso para ver las ampliaciones"
+      message="Contacta al administrador."
+    />
+  } @else if (extensions.error()) {
     <app-empty-state
       align="start"
       tone="error"

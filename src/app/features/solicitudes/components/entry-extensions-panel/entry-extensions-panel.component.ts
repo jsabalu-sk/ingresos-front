@@ -18,7 +18,7 @@ import { ExtensionListComponent } from '../extension-list/extension-list.compone
 import { ExtensionRequestModalComponent } from '../extension-request-modal/extension-request-modal.component';
 import { ReviewCommentModalComponent } from '../review-comment-modal/review-comment-modal.component';
 
-/** Ampliaciones de una solicitud: historial, pedir una nueva fecha fin y, para Gestión, decidirlas. */
+/** Ampliaciones de una solicitud: historial, pedir una nueva fecha fin y, para Administración, decidirlas. */
 @Component({
   selector: 'app-entry-extensions-panel',
   imports: [

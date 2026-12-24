@@ -207,13 +207,12 @@ export class AuthService {
     if (notifyTabs && hadSession) this.tabs.post({ type: 'logout' });
   }
 
-  /** Indica si el usuario puede usar la función: por rol (`ROLE_ACCESS`, y bandeja si la exige) o, sin `enforceRoles`, por perfil (`HIDDEN_FOR`). */
+  /** Indica si el usuario puede usar la función: por rol (`ROLE_ACCESS`) o, sin `enforceRoles`, por perfil (`HIDDEN_FOR`). */
   can(access: AccessKey): boolean {
     if (this.isDeveloper()) return true;
     if (this.config.unavailable?.includes(access)) return false;
-    const trayProfiles = this.user()?.trayProfiles ?? [];
-    if (this.rolesEnforced) return roleAllows(this.user()?.roles ?? [], access, trayProfiles);
-    return canAccess(trayProfiles, access);
+    if (this.rolesEnforced) return roleAllows(this.user()?.roles ?? [], access);
+    return canAccess(this.user()?.trayProfiles ?? [], access);
   }
 
   /** Indica si el usuario tiene alguno de los roles; sin `enforceRoles` siempre es true. */

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { errorStatus } from '@core/api/http-error';
 import { AuthService } from '@core/auth/auth.service';
 import { APP_PATHS } from '@core/config/app-paths';
 import { tenantResource } from '@core/tenant/tenant-resource';
@@ -32,7 +33,7 @@ const TABS: readonly TabItem<StatusTab>[] = EXTENSION_STATUS_FILTERS.map((f) => 
   label: f.label,
 }));
 
-/** P-21 · Ampliaciones de la empresa: Gestión las filtra por estado y las aprueba o rechaza. */
+/** P-21 · Ampliaciones de la empresa: Administración las filtra por estado y las aprueba o rechaza. */
 @Component({
   selector: 'app-extension-review-page',
   imports: [
@@ -72,6 +73,9 @@ export class ExtensionReviewPage {
   });
   protected readonly items = computed(() => this.extensions.value()?.items ?? []);
   protected readonly total = computed(() => this.extensions.value()?.total ?? 0);
+
+  /** El backend no le da permiso: reintentar no sirve. */
+  protected readonly forbidden = computed(() => errorStatus(this.extensions.error()) === 403);
 
   protected readonly decision = extensionDecisionState(() => this.extensions.reload());
 
