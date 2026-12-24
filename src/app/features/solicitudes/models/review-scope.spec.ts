@@ -1,6 +1,11 @@
 import { TRAY_PROFILE } from '@core/config/profiles';
 import { describe, expect, it } from 'vitest';
-import { EntryPerson, pendingFiles, personProgress } from './entry-person.model';
+import {
+  EntryPerson,
+  hasObservedInsurance,
+  pendingRequirements,
+  personProgress,
+} from './entry-person.model';
 import { reviewsDocument, reviewsPersonRequirement } from './entry-review.model';
 
 describe('qué revisa cada perfil', () => {
@@ -36,16 +41,23 @@ describe('qué revisa cada perfil', () => {
   });
 });
 
-describe('pendingFiles', () => {
+describe('pendingRequirements', () => {
   const person = (...requisitos: object[]) => ({ requisitos }) as unknown as EntryPerson;
 
   it('un archivo observado impide enviar hasta reemplazarlo', () => {
-    expect(pendingFiles(person({ tipo: 'CAMO', respuesta: 'FILE', valor: 'k', estado: 'observed' }))).toBe(1);
-    expect(pendingFiles(person({ tipo: 'CAMO', respuesta: 'FILE', valor: 'k', estado: 'uploaded' }))).toBe(0);
-    expect(pendingFiles(person({ tipo: 'CAMO', respuesta: 'FILE', valor: '', estado: 'pending' }))).toBe(1);
+    expect(pendingRequirements(person({ tipo: 'CAMO', respuesta: 'FILE', valor: 'k', estado: 'observed' }))).toBe(1);
+    expect(pendingRequirements(person({ tipo: 'CAMO', respuesta: 'FILE', valor: 'k', estado: 'uploaded' }))).toBe(0);
+    expect(pendingRequirements(person({ tipo: 'CAMO', respuesta: 'FILE', valor: '', estado: 'pending' }))).toBe(1);
   });
 
-  it('un SEGURO observado no pide archivo ni impide enviar', () => {
-    expect(pendingFiles(person({ tipo: 'SEGURO', respuesta: 'NONE', valor: '', estado: 'observed' }))).toBe(0);
+  it('solo el SEGURO observado permite editar los datos; el CAMO observado no', () => {
+    expect(hasObservedInsurance(person({ tipo: 'SEGURO', estado: 'observed' }))).toBe(true);
+    expect(hasObservedInsurance(person({ tipo: 'SEGURO', estado: 'pending' }))).toBe(false);
+    expect(hasObservedInsurance(person({ tipo: 'CAMO', estado: 'observed' }))).toBe(false);
+  });
+
+  it('un SEGURO observado impide enviar hasta que vuelva a pendiente, aunque no pida archivo', () => {
+    expect(pendingRequirements(person({ tipo: 'SEGURO', respuesta: 'NONE', valor: '', estado: 'observed' }))).toBe(1);
+    expect(pendingRequirements(person({ tipo: 'SEGURO', respuesta: 'NONE', valor: '', estado: 'pending' }))).toBe(0);
   });
 });

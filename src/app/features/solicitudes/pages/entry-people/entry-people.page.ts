@@ -8,10 +8,11 @@ import { AddPersonModalComponent } from '../../components/add-person-modal/add-p
 import { EntryPeopleListComponent } from '../../components/entry-people-list/entry-people-list.component';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
 import { EntryTrayContext } from '../../data/entry-tray-context';
+import { EntryPerson } from '../../models';
 
 type ToggleAction = 'disable' | 'enable';
 
-/** P-11 · Personas que ingresarán: lista con el avance de sus requisitos y alta de personas. */
+/** P-11 · Personas que ingresarán: lista con el avance de sus requisitos, alta y corrección de personas. */
 @Component({
   selector: 'app-entry-people-page',
   imports: [
@@ -42,7 +43,13 @@ export class EntryPeoplePage {
   protected readonly people = this.peopleState.resource;
   protected readonly canSubmit = this.submit.canSubmit;
   protected readonly ready = this.submit.ready;
-  protected readonly addOpen = signal(false);
+  protected readonly formOpen = signal(false);
+  /** Persona que se corrige; null al agregar una nueva. */
+  protected readonly editing = signal<EntryPerson | null>(null);
+  /** El solicitante corrige mientras la solicitud no esté en revisión ni cerrada. */
+  protected readonly canEdit = computed(
+    () => this.tray.canUpload() && !this.ctx.review.inReview() && !this.ctx.review.closed(),
+  );
 
   protected readonly count = this.peopleState.count;
   protected readonly countText = computed(() => {
@@ -115,8 +122,15 @@ export class EntryPeoplePage {
       });
   }
 
+  /** Abre el formulario para agregar (null) o para corregir a una persona. */
+  protected openForm(person: EntryPerson | null): void {
+    this.editing.set(person);
+    this.formOpen.set(true);
+  }
+
   protected onSaved(): void {
-    this.toast.success(MODAL_TEXTS.addPerson.success);
+    const texts = this.editing() ? MODAL_TEXTS.editPerson : MODAL_TEXTS.addPerson;
+    this.toast.success(texts.success);
     this.people.reload();
   }
 }

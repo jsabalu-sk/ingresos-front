@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { fullName } from '@core/people';
 import { RouterLink } from '@angular/router';
 import { BadgeComponent, ButtonComponent } from '@shared/ui';
-import { EntryPerson, personProgress } from '../../models';
+import { EntryPerson, hasObservedInsurance, personProgress } from '../../models';
 
 /** Personas de una solicitud con el avance de sus requisitos: tabla en escritorio, tarjetas en móvil. */
 @Component({
@@ -21,6 +21,10 @@ export class EntryPeopleListComponent {
   readonly selectable = input(false);
   /** Ids de las personas elegidas. */
   readonly selected = model<readonly string[]>([]);
+
+  /** El solicitante puede corregir a las personas con el SEGURO observado (botón "Editar datos"). */
+  readonly editable = input(false);
+  readonly edit = output<EntryPerson>();
 
   private readonly selectableIds = computed(() => this.people().map((person) => person.id));
   protected readonly allSelected = computed(() => {
@@ -50,6 +54,7 @@ export class EntryPeopleListComponent {
         name: fullName(person.persona) || '—',
         document: `${person.persona.tipoDocumento} ${person.persona.numeroDocumento}`.trim(),
         progress,
+        canEdit: hasObservedInsurance(person) && !person.deshabilitada,
         // Sin requisitos configurados basta la etiqueta; no se muestra "0 de 0".
         progressText: progress.total
           ? `${reviewer ? progress.approved : progress.done} de ${progress.total} ${

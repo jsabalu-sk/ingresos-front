@@ -44,10 +44,13 @@ export class ChangeApproverModalComponent {
     };
   });
 
-  /** Se piden al abrir el modal. */
+  /** Se piden al abrir el modal: solo los del perfil de la etapa. */
   protected readonly users = tenantResource({
-    params: () => (this.approver() ? this.requestId() : undefined),
-    stream: (requestId) => this.repository.candidates(requestId),
+    params: () => {
+      const approver = this.approver();
+      return approver ? { requestId: this.requestId(), perfil: approver.perfil } : undefined;
+    },
+    stream: ({ requestId, perfil }) => this.repository.candidates(requestId, perfil),
   });
   /** Todos menos quien aprueba ahora (por id o, si no llega, por nombre). */
   private readonly candidates = computed(() => {

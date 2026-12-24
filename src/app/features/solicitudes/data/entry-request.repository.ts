@@ -1,9 +1,16 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
 import { asList, isJson } from '@core/data/json-utils';
-import { Person, SearchCustomerDto, toPerson, toSearchCustomerDto } from '@core/people';
-import { ApiError, PagedResult } from '@core/models';
+import {
+  CustomerDto,
+  Person,
+  SearchCustomerDto,
+  toCustomerDto,
+  toPerson,
+  toSearchCustomerDto,
+} from '@core/people';
+import { PagedResult } from '@core/models';
 import {
   CreatedEntryRequest,
   DocumentEvaluation,
@@ -137,13 +144,14 @@ export class EntryRequestRepository {
       .pipe(map(() => undefined));
   }
 
-  /** Edita los datos de una persona. Sin servicio aún (pendientes con backend 31): avisa y no guarda. */
-  updatePerson(_personId: string, _person: NewEntryPerson): Observable<void> {
-    const error: ApiError = {
-      status: 501,
-      message: 'Aún no se puede guardar: falta el servicio para editar personas. No se hizo ningún cambio.',
-    };
-    return throwError(() => error);
+  /** Edita los datos de una persona de la solicitud (`entry_customer_id`). */
+  updatePerson(personId: string, persona: Person): Observable<void> {
+    return this.api
+      .patch<unknown, CustomerDto>(
+        `entry-customers/${encodeURIComponent(personId)}`,
+        toCustomerDto(persona),
+      )
+      .pipe(map(() => undefined));
   }
 
   /** Deshabilita (`disabled: true`) o vuelve a habilitar personas de la solicitud. Solo el Gestor. */

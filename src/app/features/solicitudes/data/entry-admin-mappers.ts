@@ -1,4 +1,4 @@
-import { toApproverUserOption } from '@core/approvers';
+import { ApproverUserOption, toApproverUserOption, toApproverUserOptions } from '@core/approvers';
 import { asJson, findList, isJson, text } from '@core/data/json-utils';
 import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail, EntryApprover } from '../models/entry-admin.model';
@@ -42,6 +42,14 @@ export function toEntryAdminDetail(
     },
     approvers: (findList(approvers) ?? []).map(toEntryApprover),
   };
+}
+
+// GET /{id}/approvers → [{ usuario_id, user_name, user_email, profile }], una fila por perfil: se filtra antes de quitar repetidos.
+/** Usuarios que pueden aprobar la etapa de ese perfil. */
+export function toApproverCandidates(body: unknown, perfil: string): readonly ApproverUserOption[] {
+  return toApproverUserOptions(
+    (findList(body) ?? []).filter((row) => text(asJson(row)['profile']) === perfil),
+  );
 }
 
 function toEntryApprover(dto: unknown): EntryApprover {

@@ -1,11 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map } from 'rxjs';
 import { ApiService } from '@core/api/api.service';
-import { ApproverUserOption, toApproverUserOptions } from '@core/approvers';
+import { ApproverUserOption } from '@core/approvers';
 import { Id, PagedResult } from '@core/models';
 import { EntryAdminDetail } from '../models/entry-admin.model';
 import { EntryListQuery, EntryTray } from '../models';
-import { ChangeResponsibleDto, toAdminEntryPage, toEntryAdminDetail } from './entry-admin-mappers';
+import {
+  ChangeResponsibleDto,
+  toAdminEntryPage,
+  toApproverCandidates,
+  toEntryAdminDetail,
+} from './entry-admin-mappers';
 
 const RESOURCE = 'entry-dashboard/entry-request';
 
@@ -29,11 +34,11 @@ export class EntryAdminRepository {
     }).pipe(map(({ info, approvers }) => toEntryAdminDetail(requestId, info, approvers)));
   }
 
-  /** Usuarios que pueden aprobar esa solicitud. */
-  candidates(requestId: Id): Observable<readonly ApproverUserOption[]> {
+  /** Usuarios que pueden aprobar la etapa de ese perfil en la solicitud. */
+  candidates(requestId: Id, perfil: string): Observable<readonly ApproverUserOption[]> {
     return this.api
       .get<unknown>(`${this.requestPath(requestId)}/approvers`)
-      .pipe(map(toApproverUserOptions));
+      .pipe(map((body) => toApproverCandidates(body, perfil)));
   }
 
   /** Cambia a la persona que aprueba una etapa, solo en esa solicitud. */

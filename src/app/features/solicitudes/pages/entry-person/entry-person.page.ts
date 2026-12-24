@@ -15,12 +15,10 @@ import {
 } from '@shared/ui';
 import { UploadDocumentModalComponent } from '@shared/files/upload-document-modal/upload-document-modal.component';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
-import { AddPersonModalComponent } from '../../components/add-person-modal/add-person-modal.component';
 import { ReviewCommentModalComponent } from '../../components/review-comment-modal/review-comment-modal.component';
 import {
   DOCUMENT_EVALUATION,
   DocumentEvaluation,
-  INSURANCE_FIX_HINT,
   PersonRequirement,
   isInsurance,
   isObservedDocument,
@@ -39,7 +37,6 @@ import { EntryTrayContext } from '../../data/entry-tray-context';
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
-    AddPersonModalComponent,
     ReviewCommentModalComponent,
     UploadDocumentModalComponent,
   ],
@@ -110,18 +107,6 @@ export class EntryPersonPage {
   /** El aprobador evalúa con datos reales (lo respondido en entry-customers), no con el estado simulado. */
   protected readonly canReview = computed(() => this.tray.isApprover() && !this.review.finished());
 
-  // ----- Datos de la persona -----
-  protected readonly editOpen = signal(false);
-  protected readonly canEditPerson = computed(() => {
-    const person = this.person();
-    return this.canEdit() && !!person && !person.deshabilitada;
-  });
-
-  protected onPersonSaved(): void {
-    this.toast.success(this.modals.editPerson.success);
-    this.peopleState.resource.reload();
-  }
-
   // ----- Carga -----
   protected readonly uploadOpen = signal(false);
   protected readonly uploading = signal<PersonRequirement | null>(null);
@@ -150,7 +135,6 @@ export class EntryPersonPage {
   protected readonly evaluating = signal<string | null>(null);
   protected readonly observing = signal<PersonRequirement | null>(null);
   protected readonly observeOpen = signal(false);
-  protected readonly insuranceHint = INSURANCE_FIX_HINT;
   private readonly observingInsurance = computed(() => {
     const requirement = this.observing();
     return !!requirement && isInsurance(requirement);

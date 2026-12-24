@@ -1,4 +1,4 @@
-import { toAdminEntryPage, toEntryAdminDetail } from './entry-admin-mappers';
+import { toAdminEntryPage, toApproverCandidates, toEntryAdminDetail } from './entry-admin-mappers';
 
 describe('toAdminEntryPage', () => {
   const row = { entry_request_id: 'r1', entry_tray_id: 't1', entry_number: 'SOL-1' };
@@ -14,6 +14,28 @@ describe('toAdminEntryPage', () => {
 
   it('falla si la respuesta no trae una lista', () => {
     expect(() => toAdminEntryPage({ message: 'ok' }, { page: 1, limit: 5 })).toThrow();
+  });
+});
+
+describe('toApproverCandidates', () => {
+  const row = (id: string, profile: string) => ({
+    usuario_id: id,
+    user_name: id,
+    user_email: `${id}@x.pe`,
+    profile,
+  });
+
+  it('deja solo a los del perfil de la etapa', () => {
+    const body = [row('gestor', 'user_gestor'), row('salud', 'user_salud'), row('sma', 'user_sma')];
+    expect(toApproverCandidates(body, 'user_sma')).toEqual([
+      { id: 'sma', nombre: 'sma', email: 'sma@x.pe' },
+    ]);
+  });
+
+  it('encuentra a quien tiene varios perfiles en cada uno de ellos', () => {
+    const body = [row('u1', 'user_gestor'), row('u1', 'user_sma')];
+    expect(toApproverCandidates(body, 'user_sma')).toHaveLength(1);
+    expect(toApproverCandidates(body, 'user_gestor')).toHaveLength(1);
   });
 });
 

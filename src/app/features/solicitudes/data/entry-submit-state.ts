@@ -24,7 +24,7 @@ export function entrySubmitState(
     ),
     /** Observada por un revisor: el solicitante corrige y reenvía. */
     canResubmit: computed(() => tray.canUpload() && review.observed() && !review.closed()),
-    /** Listo para enviar o reenviar: obligatorios y personas completos, y ningún documento observado (ni opcional). */
+    /** Listo para enviar o reenviar: obligatorios y personas completos, y nada observado (ni opcional). */
     ready: computed(
       () => progress.allRequiredDone() && progress.observed() === 0 && people.allLoaded(),
     ),

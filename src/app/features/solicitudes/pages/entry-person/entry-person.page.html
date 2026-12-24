@@ -1,14 +1,7 @@
 @if (tray.detail.value(); as request) {
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-col gap-1 leading-[1.45]">
-      <h2 class="text-[19px] font-semibold text-ink">{{ heading() }}</h2>
-      <p class="text-sm text-ink-muted">{{ description() }}</p>
-    </div>
-    @if (canEditPerson()) {
-      <button appButton type="button" variant="plain" size="action" (click)="editOpen.set(true)">
-        Editar datos
-      </button>
-    }
+  <div class="flex flex-col gap-1 leading-[1.45]">
+    <h2 class="text-[19px] font-semibold text-ink">{{ heading() }}</h2>
+    <p class="text-sm text-ink-muted">{{ description() }}</p>
   </div>
 
   @if (person()?.deshabilitada) {
@@ -62,9 +55,6 @@
               </span>
               @if (row.observed && row.requirement.comentario) {
                 <span class="text-xs text-red-700">{{ row.requirement.comentario }}</span>
-              }
-              @if (row.observed && row.insurance && canEdit()) {
-                <span class="text-[13px] text-ink">{{ insuranceHint }}</span>
               }
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -158,14 +148,6 @@
     </a>
   </div>
 
-  @if (canEditPerson()) {
-    <app-add-person-modal
-      [(open)]="editOpen"
-      [trayId]="request.trayId"
-      [person]="person()"
-      (saved)="onPersonSaved()"
-    />
-  }
   <app-upload-document-modal
     [(open)]="uploadOpen"
     [subject]="uploadSubject()"

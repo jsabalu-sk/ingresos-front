@@ -166,9 +166,9 @@ export const MODAL_TEXTS = {
   },
   /** P-13 · el solicitante intenta reenviar sin levantar todas las observaciones. */
   resubmitBlocked: {
-    title: 'Aún tienes observaciones',
+    title: 'Debes subsanar las observaciones',
     description:
-      'Reemplaza los documentos observados de la solicitud y de las personas, y completa lo que falte, antes de reenviar.',
+      'No puedes reenviar la solicitud con observaciones. Revisa Requisitos y Personas, corrige todo lo que figure como «Observado», completa lo que falte y vuelve a intentarlo.',
     secondary: 'Cerrar',
   },
   /** Menú de usuario · vincular una cuenta de Google para entrar luego con Google. */

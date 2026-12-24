@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { tenantResource } from '@core/tenant/tenant-resource';
-import { pendingFiles, personProgress, personRequirementInCycle } from '../models';
+import { pendingRequirements, personProgress, personRequirementInCycle } from '../models';
 import { EntryRequestRepository } from './entry-request.repository';
 
 /**
@@ -31,8 +31,8 @@ export function entryPeopleState(
     active,
     count: computed(() => people().length),
     disabledCount: computed(() => people().length - active().length),
-    /** Hay al menos una persona habilitada y ninguna tiene archivos por cargar ni observados. */
-    allLoaded: computed(() => active().length > 0 && active().every((p) => pendingFiles(p) === 0)),
+    /** Hay al menos una persona habilitada y ninguna tiene archivos por cargar ni observaciones. */
+    allLoaded: computed(() => active().length > 0 && active().every((p) => pendingRequirements(p) === 0)),
     /** "N de M requisitos de personas completos" (suma de los requisitos de todas las personas). */
     summary: computed(() => {
       const done = progress().reduce((sum, p) => sum + p.done, 0);

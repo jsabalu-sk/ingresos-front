@@ -47,13 +47,20 @@
           }
         </div>
         @if (trayId()) {
-          <a
-            appButton
-            variant="plain"
-            size="action"
-            [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
-            >Requisitos</a
-          >
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              appButton
+              variant="plain"
+              size="action"
+              [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
+              >Requisitos</a
+            >
+            @if (editable() && row.canEdit) {
+              <button appButton type="button" size="action" (click)="edit.emit(row.person)">
+                Editar datos
+              </button>
+            }
+          </div>
         }
       </div>
     </li>
@@ -123,13 +130,20 @@
           </td>
           @if (trayId()) {
             <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
-              <a
-                appButton
-                variant="plain"
-                size="action"
-                [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
-                >Requisitos</a
-              >
+              <div class="flex items-center gap-2">
+                <a
+                  appButton
+                  variant="plain"
+                  size="action"
+                  [routerLink]="['/solicitudes', trayId(), 'personas', row.person.id]"
+                  >Requisitos</a
+                >
+                @if (editable() && row.canEdit) {
+                  <button appButton type="button" size="action" (click)="edit.emit(row.person)">
+                    Editar datos
+                  </button>
+                }
+              </div>
             </td>
           }
         </tr>

@@ -21,7 +21,7 @@ import { ModalComponent } from '@shared/ui';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
 import { EntryPerson } from '../../models';
 
-/** Registra en la solicitud a una persona que ingresará (POST /entry-customers) o, con `person`, edita sus datos. */
+/** Registra en la solicitud a una persona que ingresará (POST /entry-customers) o, con `person`, edita sus datos (PATCH). */
 @Component({
   selector: 'app-add-person-modal',
   imports: [ModalComponent, PersonFieldsComponent],
@@ -110,11 +110,11 @@ export class AddPersonModalComponent {
       this.submission.setError(this.texts().error);
       return;
     }
-    const data = { trayId: this.trayId(), persona: this.form.getRawValue() };
+    const persona = this.form.getRawValue();
     const person = this.person();
     const request = person
-      ? this.repository.updatePerson(person.id, data)
-      : this.repository.addPerson(data);
+      ? this.repository.updatePerson(person.id, persona)
+      : this.repository.addPerson({ trayId: this.trayId(), persona });
     this.submission.run(request, {
       fallbackError: 'No se pudo guardar a la persona.',
       backendStatuses: 'all',
