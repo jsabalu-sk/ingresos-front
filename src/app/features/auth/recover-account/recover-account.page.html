@@ -1,25 +1,24 @@
-<p class="text-[11px] leading-[1.45] font-medium text-ink-muted">
+<p class="text-center text-[11px] leading-[1.45] font-medium text-ink-muted">
   PORTAL DE SOLICITUDES DE INGRESO
 </p>
 
-<div class="flex flex-1 items-center justify-center">
-  <form
-    class="flex w-full max-w-110 flex-col gap-6"
-    [formGroup]="form"
-    (ngSubmit)="submit()"
-    novalidate
-  >
+<div class="mt-auto flex justify-center">
+  <form class="access-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <app-form-heading
       eyebrow="Recuperación de acceso"
       title="Recupera tu cuenta"
       [description]="description()"
     />
 
-    <app-form-field label="Correo electrónico" for="recover-email" [error]="emailError()">
+    <app-form-field
+      labelAbove
+      label="Correo electrónico"
+      for="recover-email"
+      [error]="emailError()"
+    >
       <app-input-group icon="mail" [invalid]="!!emailError()">
         <input
           id="recover-email"
-         
           type="email"
           formControlName="email"
           placeholder="nombre@empresa.com"
@@ -33,7 +32,14 @@
       <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
 
-    <button appButton type="submit" size="lg" block [loading]="submission.saving()">
+    <button
+      appButton
+      variant="accent"
+      type="submit"
+      size="lg"
+      block
+      [loading]="submission.saving()"
+    >
       Enviar instrucciones
     </button>
 

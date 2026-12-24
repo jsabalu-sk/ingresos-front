@@ -14,5 +14,7 @@ export class FormFieldComponent {
   readonly for = input<string>();
   readonly hint = input<string>();
   readonly error = input<string | null>();
+  /** Etiqueta encima del campo, en vez de sobre su borde. */
+  readonly labelAbove = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
 }

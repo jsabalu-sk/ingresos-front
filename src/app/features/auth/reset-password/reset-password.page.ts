@@ -48,7 +48,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
     ButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-1 flex-col gap-6' },
+  host: { class: 'contents' },
   templateUrl: './reset-password.page.html',
 })
 export class ResetPasswordPage {

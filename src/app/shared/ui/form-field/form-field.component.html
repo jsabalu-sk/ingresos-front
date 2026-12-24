@@ -1,6 +1,14 @@
-<!-- La etiqueta va sobre el borde superior izquierdo del campo proyectado (input, app-select, textarea…). -->
+@if (labelAbove() && label()) {
+  <label [attr.for]="for()" class="text-sm leading-[1.5] font-semibold text-ink">
+    {{ label() }}
+    @if (required()) {
+      <span class="text-red-500">*</span>
+    }
+  </label>
+}
+<!-- Si no, la etiqueta va sobre el borde superior izquierdo del campo proyectado (input, app-select, textarea…). -->
 <div class="group relative">
-  @if (label()) {
+  @if (!labelAbove() && label()) {
     <app-field-label [for]="for()" [required]="required()" [invalid]="!!error()">
       {{ label() }}
     </app-field-label>

@@ -20,7 +20,7 @@ export class InputGroupComponent {
 
   protected readonly classes = computed(() =>
     [
-      'flex h-13 items-center gap-3 rounded-lg border bg-white px-4 transition-colors',
+      'flex h-13 items-center gap-3 rounded-[10px] border bg-white px-4 transition-colors',
       'focus-within:ring-2',
       // Input proyectado: ocupa el resto, sin borde propio (el borde es el del grupo).
       '[&_input]:min-w-0 [&_input]:flex-1 [&_input]:bg-transparent [&_input]:text-sm [&_input]:leading-[1.45]',

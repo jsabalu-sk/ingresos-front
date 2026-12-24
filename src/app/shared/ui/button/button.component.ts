@@ -7,11 +7,14 @@ import {
 } from '@angular/core';
 import { SpinnerComponent } from '../spinner/spinner.component';
 
-export type ButtonVariant = 'primary' | 'plain' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant =
+  'primary' | 'accent' | 'plain' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'action';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-contrast hover:bg-primary-hover',
+  accent:
+    'bg-linear-to-r from-accent-from to-accent-to text-white shadow-[0_5px_26px_rgb(16_57_78/0.05)] hover:brightness-95',
   plain: 'bg-white text-black shadow-[0_1px_1px_0_rgba(88,87,87,0.31)] hover:bg-surface-soft',
   secondary: 'bg-slate-800 text-white hover:bg-slate-700',
   outline: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',

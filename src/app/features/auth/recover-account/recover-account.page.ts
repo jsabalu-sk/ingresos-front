@@ -25,7 +25,7 @@ import { RecoverySentState } from '../recovery-sent/recovery-sent.page';
     ButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-1 flex-col gap-6' },
+  host: { class: 'contents' },
   templateUrl: './recover-account.page.html',
 })
 export class RecoverAccountPage {

@@ -13,7 +13,7 @@ export interface RecoverySentState {
   selector: 'app-recovery-sent-page',
   imports: [RouterLink, FormHeadingComponent, IconComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-1 flex-col gap-6' },
+  host: { class: 'contents' },
   templateUrl: './recovery-sent.page.html',
 })
 export class RecoverySentPage {

@@ -1,16 +1,23 @@
-<ol class="flex items-center gap-3">
+<ol class="flex items-center justify-center gap-3 sm:gap-4">
   @for (step of steps(); track step.label; let i = $index) {
+    @if (i > 0) {
+      <li
+        class="h-0.5 w-8 shrink-0 sm:w-20"
+        [class]="step.state === 'pending' ? 'bg-divider' : 'bg-accent-to'"
+        aria-hidden="true"
+      ></li>
+    }
     <li
-      class="flex min-w-0 flex-1 items-center gap-2"
+      class="flex min-w-0 items-center gap-2.5"
       [attr.aria-current]="step.state === 'current' ? 'step' : null"
     >
       <span
-        class="flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] leading-[1.45] font-semibold"
+        class="flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-bold"
         [class]="circle[step.state]"
       >
         {{ step.state === 'done' ? '✓' : i + 1 }}
       </span>
-      <span class="truncate text-xs leading-[1.45]" [class]="label[step.state]">{{
+      <span class="truncate text-sm leading-[1.4]" [class]="label[step.state]">{{
         step.label
       }}</span>
     </li>

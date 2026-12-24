@@ -16,6 +16,11 @@ export const ICON_SIZES = {
   radio: 16,
   'chevron-down': 16,
   qr: 24,
+  'file-plus': 20,
+  clock: 20,
+  'shield-check': 20,
+  help: 18,
+  close: 20,
 } as const;
 
 export type IconName = keyof typeof ICON_SIZES;

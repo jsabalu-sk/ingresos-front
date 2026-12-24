@@ -21,7 +21,6 @@ import {
 
 type LoginField = 'email' | 'password';
 
-
 @Component({
   selector: 'app-login-page',
   imports: [
@@ -36,7 +35,7 @@ type LoginField = 'email' | 'password';
     GoogleSignInComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-1 flex-col gap-6' },
+  host: { class: 'contents' },
   templateUrl: './login.page.html',
 })
 export class LoginPage {

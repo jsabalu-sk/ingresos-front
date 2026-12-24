@@ -1,48 +1,80 @@
+<ng-template #brand>
+  <div class="flex items-center gap-2.5">
+    <img src="images/brand-mark.svg" width="48" height="37" alt="" />
+    <span class="text-[32px] leading-none font-bold text-white">Ingresa</span>
+  </div>
+</ng-template>
+
+<header class="bg-linear-160 from-access-from via-access-via to-access-to px-6 py-4 xl:hidden">
+  <ng-container [ngTemplateOutlet]="brand" />
+</header>
+
 <aside
-  class="sticky top-0 hidden h-screen w-136 shrink-0 flex-col justify-between bg-brand-deep px-13 pt-12 pb-9 xl:flex"
+  class="sticky top-0 hidden h-dvh w-[36%] max-w-172 shrink-0 flex-col justify-between gap-5 overflow-hidden bg-linear-160 from-access-from via-access-via to-access-to px-12 py-10 leading-[1.5] xl:flex 2xl:px-17 2xl:py-13 [@media(max-height:720px)]:py-6"
 >
-  <div class="flex items-center gap-3">
-    <span
-      class="flex size-9 items-center justify-center rounded-[10px] bg-white text-[26px] leading-[1.4] font-medium text-brand-deep"
-      aria-hidden="true"
-      >↗</span
-    >
-    <span class="text-[27px] leading-[1.4] font-semibold text-white">ingresa</span>
+  <svg
+    class="pointer-events-none absolute right-0 bottom-0 w-[72%]"
+    viewBox="0 0 500 220"
+    fill="none"
+    stroke="#a2d6f1"
+    aria-hidden="true"
+  >
+    <path d="M5 230C130 110 330 30 510 5" stroke-width="26" stroke-opacity=".08" />
+    <path d="M110 225C220 140 370 80 515 58" stroke-width="15" stroke-opacity=".12" />
+    <path d="M240 222C320 170 410 135 510 115" stroke-opacity=".3" />
+  </svg>
+
+  <div class="relative flex flex-col gap-5">
+    <ng-container [ngTemplateOutlet]="brand" />
+    <p class="text-xs font-bold text-access-eyebrow">PORTAL DE PROVEEDORES</p>
   </div>
 
-  <div class="flex flex-col gap-6.5">
-    <p class="text-[11px] leading-[1.4] font-semibold tracking-[2px] text-banner-accent">
-      PORTAL DE SOLICITUDES
+  <div class="relative flex flex-col gap-5">
+    <p class="text-[clamp(2.25rem,3.2vw,3.875rem)] leading-[1.13] font-bold text-white">
+      Tu próximo ingreso empieza <span class="text-access-highlight">aquí.</span>
     </p>
-    <p class="text-5xl leading-[1.12] font-semibold tracking-[-1.5px] text-white">
-      El primer paso<br />para un nuevo<br />ingreso.
-    </p>
-    <p class="text-base leading-[1.4] text-banner-soft">
+    <p class="text-base font-medium text-access-text 2xl:text-[19px]">
       Crea tus solicitudes de ingreso y acompaña cada etapa desde un solo lugar.
     </p>
-    <div class="flex flex-col gap-5 rounded-2xl bg-brand-deep-soft p-6 leading-[1.4]">
-      <p class="text-[10px] font-semibold tracking-[1.4px] text-banner-accent">
-        TU PRÓXIMO INGRESO
-      </p>
-      @for (step of processSteps; track step.number) {
-        <div class="flex items-center gap-4 font-medium">
-          <span class="w-5.5 shrink-0 text-xs text-banner-accent">{{ step.number }}</span>
-          <span class="flex-1 text-sm text-white">{{ step.label }}</span>
-        </div>
+    <ul
+      class="flex flex-col gap-5 rounded-[20px] border border-[#b7e5ff]/24 bg-white/6.5 px-5.5 py-5 [@media(max-height:720px)]:gap-2.5 [@media(max-height:720px)]:py-3"
+    >
+      @for (step of processSteps; track step.label) {
+        <li class="flex items-center gap-4">
+          <span
+            class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#aee3ff]/14"
+          >
+            <app-icon [name]="step.icon" />
+          </span>
+          <div class="min-w-0">
+            <p class="text-[15px] font-bold text-white">{{ step.label }}</p>
+            <p class="text-[13px] font-medium text-access-text [@media(max-height:720px)]:hidden">
+              {{ step.detail }}
+            </p>
+          </div>
+        </li>
       }
-    </div>
+    </ul>
   </div>
 
-  <div class="flex flex-col gap-3 leading-[1.4]">
-    <p class="text-xs font-medium text-banner-soft">Tu empresa. Tu acceso. Todo en un lugar.</p>
-    <p class="text-[11px] text-banner-accent">© {{ year }} ingresa</p>
+  <div class="relative flex items-center gap-3.5 text-access-text">
+    <img src="images/maker-logo.svg" width="84" height="55" alt="" />
+    <div>
+      <p class="text-[13px] font-medium">Una solución de</p>
+      <p class="text-base font-bold text-white">RRN Consulting</p>
+      <p class="text-[11px]">© {{ year }} ingresa</p>
+    </div>
   </div>
 </aside>
 
-<div class="flex min-w-0 flex-1 flex-col gap-6 px-6 pt-12 pb-9 sm:px-16">
-  <router-outlet />
-  <footer class="flex gap-4 text-[11px] leading-[1.45] text-ink-muted">
-    <p class="flex-1">¿Necesitas ayuda? Contacta a tu empresa.</p>
-    <p class="w-25 shrink-0 text-right font-medium">Acceso seguro</p>
+<!-- La tarjeta (mt-auto) y la ayuda (mb-auto) quedan juntas y centradas bajo los pasos. -->
+<div class="flex min-w-0 flex-1 flex-col gap-7 px-4 pt-8 pb-9 sm:px-16 xl:pt-12">
+  <router-outlet class="hidden" />
+  <footer
+    class="mb-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] leading-[1.5] text-ink-muted"
+  >
+    <app-icon name="help" />
+    <span>¿Necesitas ayuda?</span>
+    <span class="font-semibold text-link">Contacta a tu empresa.</span>
   </footer>
 </div>

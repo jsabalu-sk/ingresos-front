@@ -44,4 +44,14 @@
   --color-canvas: #f6f9fd;
   --color-field-disabled: #f8fafd;
   --color-table-head: #f1f5fa;
+
+  --color-access-from: #071d2c;
+  --color-access-via: #12384d;
+  --color-access-to: #1e5f8e;
+  --color-access-highlight: #79d4ff;
+  --color-access-eyebrow: #b9dfef;
+  --color-access-text: #dbeaf1;
+
+  --color-accent-from: #1d6289;
+  --color-accent-to: #0093e4;
 }

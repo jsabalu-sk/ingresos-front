@@ -13,6 +13,35 @@
       env(safe-area-inset-left);
   }
 
+  /* Pantallas de acceso: paleta y letra propias; los componentes compartidos las toman de estas variables. */
+  .access {
+    --brand-primary: #1e5f8e;
+    --brand-primary-hover: #184d73;
+    --brand-primary-soft: #e4f2fa;
+    --color-ink: #15384f;
+    --color-ink-muted: #536f85;
+    --color-eyebrow: #1b6398;
+    --color-link: #1b6398;
+    --color-placeholder: #6b8295;
+    --color-field-border: #c6daea;
+    --color-divider: #d9e7f1;
+    --color-canvas: #f5f9fc;
+    --color-surface-soft: #edf6fb;
+    --color-option: #f0f8fd;
+    --color-option-border: #9fcff0;
+    --color-option-icon: #dceef9;
+    --color-confirm: #e4f2fa;
+    --color-step-idle: #e8eff4;
+    --color-step-idle-ink: #536f85;
+    font-family: 'Montserrat', var(--default-font-family), sans-serif;
+    @apply bg-canvas text-ink;
+  }
+
+  .access-card {
+    @apply flex w-full max-w-120 flex-col gap-5 rounded-[20px] border border-divider bg-white px-5 py-7
+      shadow-[0_5px_26px_rgb(16_57_78/0.05)] sm:px-10;
+  }
+
   /* Tarjeta del portal (inducciones): borde suave, radio 14 px. */
   .panel {
     @apply rounded-[14px] border border-divider bg-white;

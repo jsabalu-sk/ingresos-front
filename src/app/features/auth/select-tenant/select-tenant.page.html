@@ -1,27 +1,38 @@
 <app-steps [steps]="steps" />
 
-<div class="flex flex-1 items-center justify-center">
-  <div class="flex w-full max-w-110 flex-col gap-6">
+<div class="mt-auto flex justify-center">
+  <div class="access-card">
     <app-form-heading
-      eyebrow="Encuentra tu empresa"
       title="Selecciona tu empresa"
       description="Elige la empresa con la que realizarás tus solicitudes de ingreso."
     />
 
     <app-form-field
+      labelAbove
       label="Empresa"
       for="tenant-term"
       [hint]="searchable() ? undefined : minTermHint"
     >
       <app-input-group icon="search">
         <input
+          #termInput
           id="tenant-term"
-         
           type="text"
           [formControl]="term"
           placeholder="Busca por nombre o identificación"
           autocomplete="organization"
         />
+        @if (term.value) {
+          <button
+            input-end
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer rounded"
+            aria-label="Borrar búsqueda"
+            (click)="clear(termInput)"
+          >
+            <app-icon name="close" />
+          </button>
+        }
       </app-input-group>
     </app-form-field>
 
@@ -41,7 +52,7 @@
         @for (company of results(); track company.id) {
           <button
             type="button"
-            class="flex w-full items-center gap-4 rounded-[10px] border border-option-border bg-option px-4.5 py-5 text-left transition-colors hover:border-primary focus-visible:border-primary"
+            class="flex w-full items-center gap-4 rounded-[13px] border border-option-border bg-option px-4.5 py-5 text-left transition-colors hover:border-primary focus-visible:border-primary"
             (click)="select(company)"
           >
             <span

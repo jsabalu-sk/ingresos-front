@@ -29,7 +29,7 @@ import {
     ButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-1 flex-col gap-6' },
+  host: { class: 'contents' },
   templateUrl: './search-tenant.page.html',
 })
 export class SearchTenantPage {
@@ -40,7 +40,6 @@ export class SearchTenantPage {
     { label: 'Empresa', state: 'current' },
     { label: 'Tu cuenta', state: 'pending' },
   ];
-  protected readonly title = 'Todo empieza\ncon tu empresa';
 
   /** Catálogo completo de empresas; se carga al abrir la pantalla y la 02 lo reutiliza. */
   private readonly companies = inject(CompanyService);

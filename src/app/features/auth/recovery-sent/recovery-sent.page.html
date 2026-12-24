@@ -1,9 +1,9 @@
-<p class="text-[11px] leading-[1.45] font-medium text-ink-muted">
+<p class="text-center text-[11px] leading-[1.45] font-medium text-ink-muted">
   PORTAL DE SOLICITUDES DE INGRESO
 </p>
 
-<div class="flex flex-1 items-center justify-center">
-  <div class="flex w-full max-w-110 flex-col gap-6">
+<div class="mt-auto flex justify-center">
+  <div class="access-card">
     <span class="flex size-16 items-center justify-center rounded-2xl bg-confirm">
       <app-icon name="mail-large" />
     </span>
@@ -19,7 +19,9 @@
       <span class="text-sm font-medium break-all text-ink">{{ email }}</span>
     </div>
 
-    <a appButton [routerLink]="paths.login" size="lg" block>Volver a iniciar sesión</a>
+    <a appButton variant="accent" [routerLink]="paths.login" size="lg" block
+      >Volver a iniciar sesión</a
+    >
 
     <a
       [routerLink]="paths.recoverAccount"

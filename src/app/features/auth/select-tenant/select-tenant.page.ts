@@ -33,7 +33,7 @@ import {
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-1 flex-col gap-6' },
+  host: { class: 'contents' },
   templateUrl: './select-tenant.page.html',
 })
 export class SelectTenantPage implements OnInit {
@@ -66,6 +66,12 @@ export class SelectTenantPage implements OnInit {
 
   ngOnInit(): void {
     this.term.setValue(this.q() ?? '');
+  }
+
+  /** Borra la búsqueda y deja el cursor en el campo. */
+  protected clear(input: HTMLInputElement): void {
+    this.term.setValue('');
+    input.focus();
   }
 
   /** Guarda la empresa elegida y pasa al inicio de sesión. */

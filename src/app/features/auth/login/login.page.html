@@ -1,19 +1,13 @@
 <app-steps [steps]="steps" />
 
-<div class="flex flex-1 items-center justify-center">
-  <form
-    class="flex w-full max-w-110 flex-col gap-6"
-    [formGroup]="form"
-    (ngSubmit)="submit()"
-    novalidate
-  >
+<div class="mt-auto flex justify-center">
+  <form class="access-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <app-form-heading
-      eyebrow="Acceso a tu cuenta"
       title="Inicia sesión"
       description="Ingresa tus credenciales para crear y consultar tus solicitudes de ingreso."
     />
 
-    <div class="flex items-center gap-3 rounded-lg bg-surface-soft px-4 py-3.5">
+    <div class="flex items-center gap-3 rounded-xl border border-divider bg-surface-soft px-4 py-3">
       <app-icon name="building" />
       <div class="flex min-w-0 flex-1 flex-col leading-[1.45]">
         <span class="text-[10px] text-ink-muted">Empresa seleccionada</span>
@@ -28,11 +22,15 @@
     </div>
 
     <div class="flex flex-col gap-4.5">
-      <app-form-field label="Correo electrónico" for="email" [error]="fieldError('email')">
-        <app-input-group icon="user" [invalid]="!!fieldError('email')">
+      <app-form-field
+        labelAbove
+        label="Correo electrónico"
+        for="email"
+        [error]="fieldError('email')"
+      >
+        <app-input-group icon="mail" [invalid]="!!fieldError('email')">
           <input
             id="email"
-           
             type="email"
             formControlName="email"
             placeholder="nombre@empresa.com"
@@ -42,13 +40,13 @@
         </app-input-group>
       </app-form-field>
 
-      <app-form-field label="Contraseña" for="password" [error]="fieldError('password')">
+      <app-form-field labelAbove label="Contraseña" for="password" [error]="fieldError('password')">
         <app-input-group icon="lock" [invalid]="!!fieldError('password')">
           <input
             id="password"
-           
             [type]="showPassword() ? 'text' : 'password'"
             formControlName="password"
+            placeholder="Ingresa tu contraseña"
             autocomplete="current-password"
           />
           <button
@@ -69,12 +67,17 @@
       <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
 
-    <div class="w-full max-w-90 self-center">
-      <button appButton type="submit" size="lg" block [loading]="submission.saving()">
-        <span class="flex-1 text-center">Iniciar sesión</span>
-        <app-icon name="arrow-right-inverse" />
-      </button>
-    </div>
+    <button
+      appButton
+      variant="accent"
+      type="submit"
+      size="lg"
+      block
+      [loading]="submission.saving()"
+    >
+      <span class="flex-1 text-center">Iniciar sesión</span>
+      <app-icon name="arrow-right-inverse" />
+    </button>
 
     <app-google-sign-in
       divider="above"
