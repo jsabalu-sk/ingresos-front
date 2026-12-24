@@ -38,6 +38,16 @@
         Vincular cuenta de Google
       </button>
     }
+    @if (installMode() !== 'none') {
+      <button
+        type="button"
+        role="menuitem"
+        class="px-4 pt-2 pb-1 text-left text-[13px] font-semibold text-link hover:underline"
+        (click)="installApp()"
+      >
+        Instalar app
+      </button>
+    }
     <button
       type="button"
       role="menuitem"
@@ -49,4 +59,5 @@
   </div>
 }
 
+<app-install-app-modal [(open)]="installStepsOpen" />
 <app-link-google-modal [(open)]="linkGoogleOpen" (linked)="googleLinked.set(true)" />

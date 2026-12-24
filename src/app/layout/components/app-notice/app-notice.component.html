@@ -1,0 +1,19 @@
+@if (!online()) {
+  <p class="rounded-lg bg-ink px-4 py-3 text-[13px] leading-[1.45] text-white shadow-lg">
+    Sin conexión. Los cambios no se guardarán hasta que vuelva el internet.
+  </p>
+} @else if (update.available()) {
+  <div
+    class="pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-lg border border-divider bg-white px-4 py-3 leading-[1.45] shadow-lg"
+  >
+    <p class="text-[13px] text-ink">
+      Hay una versión nueva. Si estás llenando un formulario, guárdalo antes de actualizar.
+    </p>
+    <div class="flex gap-2">
+      <button appButton type="button" variant="plain" size="sm" (click)="update.postpone()">
+        Más tarde
+      </button>
+      <button appButton type="button" size="sm" (click)="update.apply()">Actualizar</button>
+    </div>
+  </div>
+}

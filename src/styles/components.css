@@ -7,6 +7,12 @@
     @apply text-xs leading-[1.45] text-red-600;
   }
 
+  /* Deja libres el notch y la barra de gestos del celular (0 en los demás equipos). */
+  .safe-area {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+
   /* Tarjeta del portal (inducciones): borde suave, radio 14 px. */
   .panel {
     @apply rounded-[14px] border border-divider bg-white;

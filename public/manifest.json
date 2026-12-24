@@ -1,13 +1,18 @@
 {
+  "id": "/",
   "name": "ingresa",
   "short_name": "ingresa",
+  "description": "Portal de solicitudes de ingreso",
   "lang": "es",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#102d55",
   "icons": [
-    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icons/launcher-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/launcher-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/launcher-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/launcher-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
