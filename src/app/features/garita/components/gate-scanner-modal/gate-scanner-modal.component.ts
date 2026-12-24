@@ -5,11 +5,12 @@ import {
   ElementRef,
   afterNextRender,
   inject,
+  input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
-import { MODAL_TEXTS } from '@core/config/modal-texts';
+import { ModalTexts } from '@core/config/modal-texts';
 import { ModalComponent } from '@shared/ui';
 import { focusAt, openCamera, visibleFrame } from '../../data/camera';
 import { CodeReader, ReadCode, loadCodeReader } from '../../data/code-reader';
@@ -40,10 +41,11 @@ function cameraError(error: unknown): string {
   templateUrl: './gate-scanner-modal.component.html',
 })
 export class GateScannerModalComponent {
+  /** Textos del modal: dicen qué pasa al leer el DNI. */
+  readonly texts = input.required<ModalTexts>();
   readonly scanned = output<string>();
   readonly closed = output<void>();
 
-  protected readonly modals = MODAL_TEXTS;
   protected readonly ready = signal(false);
   protected readonly error = signal<string | null>(null);
   /** Formato y forma (sin datos) del último código leído sin un DNI reconocible. */

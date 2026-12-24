@@ -10,11 +10,13 @@ import { GatePage } from './gate.page';
 const first = { tipoDocumento: 'DNI', numeroDocumento: '70000001' };
 const second = { tipoDocumento: 'DNI', numeroDocumento: '70000002' };
 
-describe('GatePage · trabajador', () => {
+describe('GatePage', () => {
   const repository = {
     planned: () => of([]),
     marks: () => of([]),
     employeeMarks: () => of([]),
+    search: vi.fn(),
+    register: vi.fn(),
     searchEmployee: vi.fn(),
     registerEmployee: vi.fn(),
   };
@@ -31,6 +33,8 @@ describe('GatePage · trabajador', () => {
   const number = () => page.form.controls.numeroDocumento.value;
 
   beforeEach(() => {
+    repository.search.mockReset().mockReturnValue(of({ persona: first, solicitudes: [] }));
+    repository.register.mockReset();
     repository.searchEmployee.mockReset().mockReturnValue(of({ autorizado: true }));
     repository.registerEmployee.mockReset().mockReturnValue(of('INGRESO'));
     TestBed.configureTestingModule({
@@ -49,6 +53,14 @@ describe('GatePage · trabajador', () => {
     expect(repository.registerEmployee).toHaveBeenCalledWith(first);
     expect(number()).toBe('');
     expect(page.numberError()).toBeNull();
+  });
+
+  it('al escanear a un visitante solo lo busca: no registra ninguna marca', () => {
+    page.selectMode('visitor');
+    page.onScanned(first.numeroDocumento);
+    expect(repository.search).toHaveBeenCalledWith(first);
+    expect(repository.register).not.toHaveBeenCalled();
+    expect(repository.registerEmployee).not.toHaveBeenCalled();
   });
 
   it('reintentar la marca usa a la misma persona aunque el campo esté vacío', () => {

@@ -361,6 +361,13 @@ export const MODAL_TEXTS = {
       'Acerca el código QR o el código de barras del DNI. Al leerlo se registra la marca del trabajador.',
     secondary: 'Cancelar',
   },
+  /** P-16 · Garita: escanear el DNI de un visitante (solo busca). */
+  scanVisitorDni: {
+    title: 'Escanear DNI',
+    description:
+      'Acerca el código QR o el código de barras del DNI. Al leerlo verás si el visitante puede ingresar.',
+    secondary: 'Cancelar',
+  },
   /** P-16 · Garita: registrar la marca de ingreso. */
   registerEntryMark: {
     title: '¿Registrar ingreso?',

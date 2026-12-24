@@ -123,7 +123,7 @@ export class GatePage {
   /** Trabajador del resultado: la marca y su reintento lo usan, porque el campo ya quedó vacío. */
   private employeeQuery: GateSearchQuery | null = null;
 
-  /** Escáner del DNI abierto (solo trabajadores). */
+  /** Escáner del DNI abierto. */
   protected readonly scanning = signal(false);
 
   private readonly tipo = signal(this.form.controls.tipoDocumento.value);
@@ -195,7 +195,7 @@ export class GatePage {
     this.submitted.set(false);
   }
 
-  /** DNI leído con la cámara: busca al trabajador y registra su marca, como al escribirlo. */
+  /** DNI leído con la cámara: busca como al escribirlo (solo al trabajador se le registra la marca sola). */
   protected onScanned(dni: string): void {
     this.scanning.set(false);
     this.form.setValue({ tipoDocumento: 'DNI', numeroDocumento: dni });

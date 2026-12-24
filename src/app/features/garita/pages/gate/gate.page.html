@@ -51,18 +51,16 @@
           [attr.maxlength]="rule()?.maxLength"
           [attr.inputmode]="rule()?.numeric ? 'numeric' : null"
         />
-        @if (mode() === 'employee') {
-          <!-- Escanear el DNI: solo en móvil o tablet (pantalla táctil) -->
-          <button
-            type="button"
-            class="absolute inset-y-0 right-0 hidden w-13 items-center justify-center rounded-lg disabled:opacity-50 pointer-coarse:flex"
-            aria-label="Escanear DNI"
-            [disabled]="searching() || employeeMarking()"
-            (click)="scanning.set(true)"
-          >
-            <app-icon name="qr" />
-          </button>
-        }
+        <!-- Escanear el DNI: solo en móvil o tablet (pantalla táctil) -->
+        <button
+          type="button"
+          class="absolute inset-y-0 right-0 hidden w-13 items-center justify-center rounded-lg disabled:opacity-50 pointer-coarse:flex"
+          aria-label="Escanear DNI"
+          [disabled]="searching() || employeeMarking()"
+          (click)="scanning.set(true)"
+        >
+          <app-icon name="qr" />
+        </button>
       </div>
     </app-form-field>
 
@@ -276,7 +274,11 @@
 }
 
 @if (scanning()) {
-  <app-gate-scanner-modal (scanned)="onScanned($event)" (closed)="scanning.set(false)" />
+  <app-gate-scanner-modal
+    [texts]="mode() === 'employee' ? modals.scanDni : modals.scanVisitorDni"
+    (scanned)="onScanned($event)"
+    (closed)="scanning.set(false)"
+  />
 }
 
 <app-modal
