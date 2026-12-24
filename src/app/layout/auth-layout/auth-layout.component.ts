@@ -10,7 +10,7 @@ interface ProcessStep {
   selector: 'app-auth-layout',
   imports: [RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex min-h-screen bg-white' },
+  host: { class: 'safe-area flex min-h-dvh bg-white' },
   templateUrl: './auth-layout.component.html',
 })
 export class AuthLayoutComponent {

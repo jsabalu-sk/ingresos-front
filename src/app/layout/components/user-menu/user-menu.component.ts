@@ -8,13 +8,15 @@ import {
 } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { ROLE_LABELS } from '@core/config/roles';
+import { AppInstallService } from '@core/installation';
 import { TenantService } from '@core/tenant/tenant.service';
+import { InstallAppModalComponent } from '../install-app-modal/install-app-modal.component';
 import { LinkGoogleModalComponent } from '../link-google-modal/link-google-modal.component';
 import { NotificationMenuComponent } from '../notification-menu/notification-menu.component';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [NotificationMenuComponent, LinkGoogleModalComponent],
+  imports: [NotificationMenuComponent, InstallAppModalComponent, LinkGoogleModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'relative flex items-center gap-5',
@@ -25,11 +27,14 @@ import { NotificationMenuComponent } from '../notification-menu/notification-men
 })
 export class UserMenuComponent {
   private readonly auth = inject(AuthService);
+  private readonly installer = inject(AppInstallService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly tenants = inject(TenantService);
 
   protected readonly open = signal(false);
   protected readonly linkGoogleOpen = signal(false);
+  protected readonly installMode = this.installer.mode;
+  protected readonly installStepsOpen = signal(false);
   /** Google vinculado según GET /auth/google/status (null = aún no se sabe o falló). */
   protected readonly googleLinked = signal<boolean | null>(null);
   protected readonly user = this.auth.user;
@@ -64,6 +69,13 @@ export class UserMenuComponent {
   protected openLinkGoogle(): void {
     this.open.set(false);
     this.linkGoogleOpen.set(true);
+  }
+
+  /** Instala la app, o muestra los pasos en iPhone y iPad. */
+  protected installApp(): void {
+    this.open.set(false);
+    if (this.installMode() === 'steps') this.installStepsOpen.set(true);
+    else void this.installer.install();
   }
 
   /** Cierra la sesión. */

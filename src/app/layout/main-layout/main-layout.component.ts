@@ -13,7 +13,7 @@ import { NavigationService } from '../navigation/navigation.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   // overflow-hidden: la página nunca hace scroll; solo <main> (y el menú) tienen scroll propio.
   host: {
-    class: 'flex h-screen flex-col overflow-hidden',
+    class: 'safe-area flex h-dvh flex-col overflow-hidden',
     '(document:keydown.escape)': 'sidebarOpen.set(false)',
   },
   templateUrl: './main-layout.component.html',

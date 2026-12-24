@@ -179,6 +179,12 @@ export const MODAL_TEXTS = {
     success: 'Cuenta de Google vinculada. Ya puedes iniciar sesión con Google.',
     error: 'No se pudo vincular la cuenta de Google. Inténtalo de nuevo.',
   },
+  /** Menú de usuario · pasos para instalar la app en iPhone o iPad. */
+  installApp: {
+    title: 'Instalar app',
+    description: 'Agrega ingresa a la pantalla de inicio de tu iPhone o iPad.',
+    secondary: 'Cerrar',
+  },
   /** P-06 · nueva sociedad. */
   newOrganization: {
     title: 'Nueva sociedad',

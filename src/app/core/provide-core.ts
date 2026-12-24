@@ -20,6 +20,7 @@ import { authInterceptor } from './api/auth.interceptor';
 import { credentialsInterceptor } from './api/credentials.interceptor';
 import { errorInterceptor } from './api/error.interceptor';
 import { tenantInterceptor } from './api/tenant.interceptor';
+import { AppInstallService, AppUpdateService } from './installation';
 import { NotificationNavigatorService, PushNotificationsService } from './notifications';
 import { ThemeService } from './services/theme.service';
 import { TenantService } from './tenant/tenant.service';
@@ -40,6 +41,11 @@ export function provideCore(config: AppConfig): EnvironmentProviders {
         errorInterceptor,
       ]),
     ),
+    // Primero: el navegador avisa muy pronto que la app se puede instalar.
+    provideAppInitializer(() => {
+      inject(AppInstallService).start();
+      inject(AppUpdateService).start();
+    }),
     // Antes de mostrar pantallas: recupera o renueva la sesión (p. ej. al volver al día siguiente).
     provideAppInitializer(() =>
       firstValueFrom(

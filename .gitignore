@@ -45,5 +45,7 @@ Thumbs.db
 
 # Variables de entorno locales
 .env
+.env.*
+!.env.example
 # Generado desde .env por scripts/public-env.mjs
 src/environments/public-env.ts

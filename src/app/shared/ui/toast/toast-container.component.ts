@@ -11,7 +11,7 @@ const STYLES: Record<ToastType, string> = {
 @Component({
   selector: 'app-toast-container',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'pointer-events-none fixed top-4 right-4 z-50 flex w-80 flex-col gap-2' },
+  host: { class: 'pointer-events-none fixed top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1rem+env(safe-area-inset-right))] z-50 flex w-80 flex-col gap-2' },
   templateUrl: './toast-container.component.html',
 })
 export class ToastContainerComponent {
