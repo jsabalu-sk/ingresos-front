@@ -6,8 +6,6 @@ export const environment: AppConfig = {
   appName: 'ingresa',
   apiUrl: '/api',
   useMock: false,
-  // entryAdmin: conectado, falta confirmarlo con datos reales (pendiente 59).
-  unavailable: ['entryAdmin'],
   // Roles y permisos aún no definidos: todo visible.
   enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
