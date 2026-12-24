@@ -3,6 +3,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Genera dist/.../browser/_redirects para Netlify: /api al backend (API_TARGET) y el resto a index.html (SPA).
+// En Cloudflare Pages no hace falta: /api lo atiende functions/ y las rutas de la SPA van solas a index.html.
+if (process.env.CF_PAGES) process.exit(0);
+
 const envPath = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envPath)) process.loadEnvFile(envPath);
 
