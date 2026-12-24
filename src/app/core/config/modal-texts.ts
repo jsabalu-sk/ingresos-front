@@ -171,6 +171,52 @@ export const MODAL_TEXTS = {
       'No puedes reenviar la solicitud con observaciones. Revisa Requisitos y Personas, corrige todo lo que figure como «Observado», completa lo que falte y vuelve a intentarlo.',
     secondary: 'Cerrar',
   },
+  /** Solicitante · sale con la solicitud completa o corregida, sin enviarla. */
+  leaveUnsentRequest: {
+    title: 'Te falta enviar la solicitud',
+    description:
+      'Los requisitos están completos, pero la solicitud aún no se envió. Mientras no la envíes, no se podrá revisar.',
+    primary: 'Enviar solicitud',
+    secondary: 'Salir sin enviar',
+  },
+  /** Solicitante · sale después de cargar o corregir algo, pero aún le falta completar. */
+  leaveIncompleteRequest: {
+    title: 'La solicitud aún no se envió',
+    description:
+      'Lo que cargaste quedó guardado, pero todavía hay requisitos por completar o corregir. Complétalos y envía la solicitud para que se pueda revisar.',
+    primary: 'Seguir completando',
+    secondary: 'Salir sin enviar',
+  },
+  /** Revisor · sale después de aprobar u observar todo, sin enviar su revisión. */
+  leaveUnsentReview: {
+    title: 'Te falta enviar tu revisión',
+    description:
+      'Ya revisaste todo lo que te corresponde, pero aún no enviaste tu revisión. Mientras no la envíes, la solicitud no continuará.',
+    primary: 'Enviar revisión',
+    secondary: 'Salir sin enviar',
+  },
+  /** Revisor · sale con la revisión a medias (la frase la completa la página con lo que falta). */
+  leavePartialReview: {
+    title: 'Tu revisión está incompleta',
+    primary: 'Seguir revisando',
+    secondary: 'Salir sin enviar',
+  },
+  /** P-09 · documentos cargados para un mismo requisito. */
+  requirementDocuments: {
+    title: 'Documentos cargados',
+    primary: 'Agregar documento',
+    secondary: 'Cerrar',
+  },
+  /** P-09 · quitar uno de los documentos de un requisito. */
+  removeEntryDocument: {
+    title: '¿Quitar el documento?',
+    description: 'Se eliminará de la solicitud y no se puede deshacer.',
+    primary: 'Quitar documento',
+    secondary: 'Cerrar',
+    busy: 'Quitando…',
+    success: 'Documento quitado.',
+    error: 'No se pudo quitar el documento. Inténtalo de nuevo.',
+  },
   /** Menú de usuario · vincular una cuenta de Google para entrar luego con Google. */
   linkGoogle: {
     title: 'Vincular cuenta de Google',
@@ -377,7 +423,7 @@ export const MODAL_TEXTS = {
   /** P-21 · el solicitante pide una nueva fecha fin. */
   requestExtension: {
     title: 'Solicitar ampliación',
-    description: 'Pide una nueva fecha fin para la solicitud. Gestión la aprobará o rechazará.',
+    description: 'Pide una nueva fecha fin para la solicitud. Administración la aprobará o rechazará.',
     primary: 'Enviar pedido',
     secondary: 'Cancelar',
     busy: 'Enviando…',

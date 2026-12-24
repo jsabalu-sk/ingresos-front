@@ -144,7 +144,7 @@ export const REQUEST_OUTCOME_VIEW: Readonly<Record<string, OutcomeView>> = {
   },
   OBSERVED: {
     title: 'Observada',
-    message: 'Hay un requisito observado. Corrígelo y vuelve a enviar.',
+    message: 'Corrige lo observado y vuelve a enviar.',
     color: 'danger',
   },
   CORRECTED: {
@@ -166,11 +166,57 @@ export const REQUEST_OUTCOME_VIEW: Readonly<Record<string, OutcomeView>> = {
   },
 };
 
-/** Resultado a mostrar según el estado; una observada sin documentos observados ya está corregida. */
-export function requestOutcome(estado: string, observedDocuments: number): OutcomeView | null {
+/** Resultado a mostrar según el estado; una observada sin nada observado ya está corregida. */
+export function requestOutcome(
+  estado: string,
+  observedDocuments: number,
+  observedPeople = 0,
+): OutcomeView | null {
   const key = estado.toUpperCase();
-  if (key === 'OBSERVED' && observedDocuments === 0) return REQUEST_OUTCOME_VIEW['CORRECTED'];
-  return REQUEST_OUTCOME_VIEW[key] ?? null;
+  if (key !== 'OBSERVED') return REQUEST_OUTCOME_VIEW[key] ?? null;
+  if (!observedDocuments && !observedPeople) return REQUEST_OUTCOME_VIEW['CORRECTED'];
+  return { ...REQUEST_OUTCOME_VIEW['OBSERVED'], message: observedMessage(observedDocuments, observedPeople) };
+}
+
+/** "Hay 1 documento y 2 personas con observaciones…". */
+function observedMessage(documents: number, people: number): string {
+  return `Hay ${countText(documents, people)} con observaciones. Corrige lo observado y vuelve a enviar.`;
+}
+
+/** "1 documento y 2 personas" (omite lo que está en cero). */
+export function countText(documents: number, people: number): string {
+  return [
+    documents ? `${documents} ${documents === 1 ? 'documento' : 'documentos'}` : '',
+    people ? `${people} ${people === 1 ? 'persona' : 'personas'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' y ');
+}
+
+/** Lo que falta enviar al salir: solicitud completa o a medias, revisión terminada o a medias. */
+export type PendingSend = 'request' | 'incomplete' | 'review' | 'partialReview';
+
+/** Decide si se avisa al salir de la solicitud sin haber enviado. */
+export function pendingSend(state: {
+  /** Cargó, corrigió o revisó algo desde que abrió la solicitud. */
+  readonly changed: boolean;
+  /** Solicitante: puede enviar o reenviar. */
+  readonly canSend: boolean;
+  readonly ready: boolean;
+  /** Revisor: puede enviar su revisión. */
+  readonly canReview: boolean;
+  /** Aprobó u observó todo lo que le toca. */
+  readonly reviewed: boolean;
+  /** Su decisión ya se envió. */
+  readonly decided: boolean;
+}): PendingSend | null {
+  if (state.canSend) {
+    if (state.ready) return 'request';
+    return state.changed ? 'incomplete' : null;
+  }
+  if (!state.canReview) return null;
+  if (!state.reviewed) return state.changed ? 'partialReview' : null;
+  return state.changed || !state.decided ? 'review' : null;
 }
 
 /** La revisión terminó: ya no se aprueba, observa ni envía. */

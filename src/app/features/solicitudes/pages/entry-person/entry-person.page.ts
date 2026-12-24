@@ -128,6 +128,7 @@ export class EntryPersonPage {
 
   protected onSaved(): void {
     this.toast.success(this.uploading()?.valor ? 'Documento reemplazado.' : 'Documento cargado.');
+    this.ctx.pendingSend.markChanged();
     this.peopleState.resource.reload();
   }
 
@@ -189,6 +190,7 @@ export class EntryPersonPage {
           this.evaluating.set(null);
           this.observeOpen.set(false);
           this.toast.success(success);
+          this.ctx.pendingSend.markChanged();
           this.peopleState.resource.reload();
         },
         error: (error: ApiError) => {

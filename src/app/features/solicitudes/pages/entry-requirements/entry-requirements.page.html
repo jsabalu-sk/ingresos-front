@@ -71,8 +71,10 @@
               <span class="text-xs text-ink-muted">
                 {{ row.requirement.required ? 'Obligatorio' : 'Opcional' }} · Según configuración de
                 la empresa
-                @if (row.document?.archivo) {
-                  · {{ row.document?.archivo }}
+                @if (row.documents.length > 1) {
+                  · {{ row.documents.length }} documentos
+                } @else if (row.documents[0]?.archivo; as archivo) {
+                  · {{ archivo }}
                 }
               </span>
             </div>
@@ -80,67 +82,37 @@
               <app-badge class="min-w-28 justify-center" [color]="row.status.color">{{
                 row.status.label
               }}</app-badge>
+              @if (row.documents.length > 1) {
+                <button
+                  appButton
+                  type="button"
+                  size="action"
+                  (click)="viewing.set(row.requirement.name)"
+                >
+                  Ver documentos ({{ row.documents.length }})
+                </button>
+              } @else if (row.documents[0]; as document) {
+                <app-entry-document-actions
+                  [document]="document"
+                  [editable]="canEdit()"
+                  [reviewable]="reviewsDoc(row) && canReviewDoc(document)"
+                  [evaluating]="evaluating()"
+                  (replace)="openUpload(row.requirement, document)"
+                  (approve)="approve(document)"
+                  (observe)="openObserve(document, row.requirement.name)"
+                  (revert)="revert(document)"
+                />
+              }
               @if (canEdit()) {
                 <button
                   appButton
                   type="button"
                   size="action"
-                  [variant]="row.document && !isObserved(row.document.estado) ? 'plain' : 'primary'"
-                  (click)="openUpload(row)"
+                  [variant]="row.documents.length ? 'plain' : 'primary'"
+                  (click)="openUpload(row.requirement)"
                 >
-                  {{ row.document ? 'Reemplazar' : 'Cargar' }}
+                  {{ row.documents.length ? 'Agregar otro' : 'Cargar' }}
                 </button>
-              }
-              @if (row.document?.storageKey; as storageKey) {
-                <button
-                  appButton
-                  type="button"
-                  variant="plain"
-                  size="action"
-                  [loading]="files.opening() === storageKey"
-                  (click)="files.open(storageKey)"
-                >
-                  Ver archivo
-                </button>
-              }
-              @if (
-                row.document && reviewsDoc(row) && canReviewDoc(row.document) ? row.document : null;
-                as document
-              ) {
-                @if (isReviewed(document.estado)) {
-                  <button
-                    appButton
-                    type="button"
-                    variant="plain"
-                    size="action"
-                    [loading]="evaluating() === document.id"
-                    [disabled]="!!evaluating()"
-                    (click)="revert(document)"
-                  >
-                    Revertir
-                  </button>
-                } @else {
-                  <button
-                    appButton
-                    type="button"
-                    size="action"
-                    [loading]="evaluating() === document.id"
-                    [disabled]="!!evaluating()"
-                    (click)="approve(document)"
-                  >
-                    Aprobar
-                  </button>
-                  <button
-                    appButton
-                    type="button"
-                    variant="plain"
-                    size="action"
-                    [disabled]="!!evaluating()"
-                    (click)="openObserve(document, row.requirement.name)"
-                  >
-                    Observar
-                  </button>
-                }
               }
             </div>
           </li>
@@ -152,13 +124,46 @@
           <h3 class="text-[15px] font-semibold text-ink">Otros documentos</h3>
           <ul class="flex flex-col gap-3">
             @for (doc of otherDocuments(); track doc.id) {
-              <li><app-entry-document-item [document]="doc" /></li>
+              <li class="flex flex-wrap items-center gap-3">
+                <app-entry-document-item class="min-w-0 flex-1" [document]="doc" />
+                @if (canEdit() && isObserved(doc.estado)) {
+                  <button appButton type="button" size="action" (click)="replaceOther(doc)">
+                    Reemplazar
+                  </button>
+                }
+              </li>
             }
           </ul>
         </div>
       }
     }
   </section>
+
+  <app-requirement-documents-modal
+    [open]="documentsOpen()"
+    (openChange)="!$event && viewing.set(null)"
+    [subject]="viewingRow()?.requirement?.name ?? ''"
+    [documents]="viewingRow()?.documents ?? []"
+    [editable]="canEdit()"
+    [reviewableIds]="reviewableIds()"
+    [evaluating]="evaluating()"
+    (add)="openUpload(viewingRow()!.requirement)"
+    (replace)="openUpload(viewingRow()!.requirement, $event)"
+    (remove)="removing.set($event)"
+    (approve)="approve($event)"
+    (observe)="openObserve($event, viewingRow()!.requirement.name)"
+    (revert)="revert($event)"
+  />
+  <app-modal
+    size="sm"
+    [texts]="modals.removeEntryDocument"
+    [open]="!!removing()"
+    (openChange)="!$event && removing.set(null)"
+    [busy]="removeBusy()"
+    (primary)="confirmRemove()"
+  >
+    <p class="text-sm font-semibold break-words text-ink">{{ removing()?.archivo }}</p>
+  </app-modal>
 
   @if (tray.isApprover()) {
     <!-- Decisión final -->

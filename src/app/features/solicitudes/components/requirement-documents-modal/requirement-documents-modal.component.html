@@ -1,0 +1,31 @@
+<app-modal
+  size="lg"
+  [texts]="texts"
+  [(open)]="open"
+  [hidePrimary]="!editable()"
+  (primary)="add.emit()"
+>
+  <p class="text-sm font-semibold text-ink">{{ subject() }}</p>
+  <ul class="flex flex-col divide-y divide-divider">
+    @for (item of items(); track item.document.id) {
+      <li class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="min-w-0 text-sm break-words text-ink">{{ item.name }}</span>
+          <app-badge [color]="item.status.color">{{ item.status.label }}</app-badge>
+        </div>
+        <app-entry-document-actions
+          [document]="item.document"
+          [editable]="editable()"
+          [removable]="item.removable"
+          [reviewable]="reviewableIds().has(item.document.id)"
+          [evaluating]="evaluating()"
+          (replace)="replace.emit(item.document)"
+          (remove)="remove.emit(item.document)"
+          (approve)="approve.emit(item.document)"
+          (observe)="observe.emit(item.document)"
+          (revert)="revert.emit(item.document)"
+        />
+      </li>
+    }
+  </ul>
+</app-modal>

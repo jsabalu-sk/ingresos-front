@@ -29,7 +29,8 @@ export class EntrySubmitComponent {
   protected readonly blockedOpen = signal(false);
   protected readonly sending = signal(false);
 
-  protected start(): void {
+  /** Confirma el envío o avisa qué falta; también lo abre el aviso al salir. */
+  start(): void {
     if (this.ready()) this.confirmOpen.set(true);
     else this.blockedOpen.set(true);
   }

@@ -72,6 +72,25 @@ export function documentStatusView(estado: string): StatusView {
   return statusViewFrom(DOCUMENT_STATUS_VIEW, estado);
 }
 
+/** Estado de un requisito según sus documentos: con uno, el suyo; con varios, un resumen ("1 de 3 observado"). */
+export function documentsStatusView(estados: readonly string[]): StatusView {
+  const total = estados.length;
+  if (!total) return { label: 'Pendiente', color: 'slate' };
+  if (total === 1) return documentStatusView(estados[0]);
+  const observed = estados.filter(isObservedDocument).length;
+  if (observed) {
+    return {
+      label: `${observed} de ${total} ${observed === 1 ? 'observado' : 'observados'}`,
+      color: 'danger',
+    };
+  }
+  const approved = estados.filter((e) => e.toUpperCase() === 'APPROVED').length;
+  if (approved === total) return { label: `${total} aprobados`, color: 'success' };
+  return approved
+    ? { label: `${approved} de ${total} ${approved === 1 ? 'aprobado' : 'aprobados'}`, color: 'info' }
+    : { label: `${total} cargados`, color: 'success' };
+}
+
 /** Documento a registrar en la solicitud (POST /entry-documents). */
 export interface NewEntryDocument {
   readonly trayId: Id;

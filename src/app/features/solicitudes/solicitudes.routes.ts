@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { accessGuard, traysGuard } from '@core/auth/auth.guards';
 import { DATA_SOURCES } from '@core/config/data-sources';
 import { provideRepository } from '@core/data';
+import { leaveGuard } from '@shared/navigation/leave.guard';
 import { ApiEntryHistoryRepository } from './data/api-entry-history.repository';
 import { EntryHistoryRepository } from './data/entry-history.repository';
 import { MockEntryHistoryRepository } from './data/mock-entry-history.repository';
@@ -34,7 +35,7 @@ export const SOLICITUDES_ROUTES: Routes = [
             (m) => m.NewEntryRequestPage,
           ),
       },
-      // Antes de ':id' para que no la capture. Gestión revisa las ampliaciones de toda la empresa.
+      // Antes de ':id' para que no la capture. Administración revisa las ampliaciones de toda la empresa.
       {
         path: 'ampliaciones',
         title: 'Ampliaciones · ingresa',
@@ -72,6 +73,7 @@ export const SOLICITUDES_ROUTES: Routes = [
       {
         path: ':id',
         canActivate: [accessGuard('requests')],
+        canDeactivate: [leaveGuard],
         loadComponent: () =>
           import('./pages/entry-detail/entry-detail.page').then((m) => m.EntryDetailPage),
         children: [

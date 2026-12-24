@@ -1,0 +1,65 @@
+@let doc = document();
+@if (editable()) {
+  <button
+    appButton
+    type="button"
+    size="action"
+    [variant]="isObserved(doc.estado) ? 'primary' : 'plain'"
+    (click)="replace.emit()"
+  >
+    Reemplazar
+  </button>
+}
+@if (doc.storageKey; as storageKey) {
+  <button
+    appButton
+    type="button"
+    variant="plain"
+    size="action"
+    [loading]="files.opening() === storageKey"
+    (click)="files.open(storageKey)"
+  >
+    Ver archivo
+  </button>
+}
+@if (editable() && removable()) {
+  <button appButton type="button" variant="plain" size="action" (click)="remove.emit()">
+    Quitar
+  </button>
+}
+@if (reviewable()) {
+  @if (isReviewed(doc.estado)) {
+    <button
+      appButton
+      type="button"
+      variant="plain"
+      size="action"
+      [loading]="evaluating() === doc.id"
+      [disabled]="!!evaluating()"
+      (click)="revert.emit()"
+    >
+      Revertir
+    </button>
+  } @else {
+    <button
+      appButton
+      type="button"
+      size="action"
+      [loading]="evaluating() === doc.id"
+      [disabled]="!!evaluating()"
+      (click)="approve.emit()"
+    >
+      Aprobar
+    </button>
+    <button
+      appButton
+      type="button"
+      variant="plain"
+      size="action"
+      [disabled]="!!evaluating()"
+      (click)="observe.emit()"
+    >
+      Observar
+    </button>
+  }
+}

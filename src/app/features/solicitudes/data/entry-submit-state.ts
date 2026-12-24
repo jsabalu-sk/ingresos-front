@@ -32,3 +32,5 @@ export function entrySubmitState(
     decision: entryDecisionState(tray, review, progress, people),
   };
 }
+
+export type EntrySubmitState = ReturnType<typeof entrySubmitState>;

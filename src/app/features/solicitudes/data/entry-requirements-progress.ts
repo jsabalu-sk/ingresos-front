@@ -4,23 +4,26 @@ import {
   EntryDocument,
   EntryRequirement,
   StatusView,
-  documentStatusView,
+  documentsStatusView,
   isObservedDocument,
 } from '../models';
 import { EntryRequirementRepository } from './entry-requirement.repository';
 import { EntryTrayState } from './entry-tray-state';
 
-/** Requisito con el documento cargado para él (si lo hay) y cómo se muestra. */
+/** Requisito con los documentos cargados para él (puede tener varios) y cómo se muestra. */
 export interface RequirementRow {
   readonly requirement: EntryRequirement;
-  readonly document: EntryDocument | null;
+  readonly documents: readonly EntryDocument[];
   readonly status: StatusView;
-  /** Cuenta como cumplido: tiene documento y no está observado. */
+  /** Cuenta como cumplido: tiene documentos y ninguno está observado. */
   readonly done: boolean;
 }
 
-const isObserved = (doc: EntryDocument | null): boolean => isObservedDocument(doc?.estado);
-const isApproved = (doc: EntryDocument | null): boolean => doc?.estado.toUpperCase() === 'APPROVED';
+const isObserved = (doc: EntryDocument): boolean => isObservedDocument(doc.estado);
+
+/** Todos sus documentos están aprobados. */
+export const isApprovedRow = ({ documents }: RequirementRow): boolean =>
+  documents.length > 0 && documents.every((d) => d.estado.toUpperCase() === 'APPROVED');
 
 /** Requisitos de la solicitud cruzados con los documentos cargados y su avance (Requisitos, Personas). */
 export function entryRequirementsProgress(tray: EntryTrayState) {
@@ -35,19 +38,32 @@ export function entryRequirementsProgress(tray: EntryTrayState) {
   const rows = computed<readonly RequirementRow[]>(() => {
     const docs = tray.documents.value() ?? [];
     return (requirements.value() ?? []).map((requirement) => {
-      // Si hay varios para el mismo requisito, vale el último cargado.
-      const document = docs.filter((d) => d.tipo === requirement.name).at(-1) ?? null;
-      const status = document
-        ? documentStatusView(document.estado)
-        : { label: 'Pendiente', color: 'slate' as const };
-      return { requirement, document, status, done: !!document && !isObserved(document) };
+      const documents = docs.filter((d) => d.tipo === requirement.name);
+      const status = documentsStatusView(documents.map((d) => d.estado));
+      return {
+        requirement,
+        documents,
+        status,
+        done: documents.length > 0 && !documents.some(isObserved),
+      };
     });
   });
 
   const required = computed(() => rows().filter((r) => r.requirement.required));
   const completed = computed(() => required().filter((r) => r.done).length);
-  const observed = computed(() => rows().filter((r) => isObserved(r.document)).length);
-  const approved = computed(() => required().filter((r) => isApproved(r.document)).length);
+  const otherDocuments = computed(() => {
+    const configured = requirements.value();
+    if (!configured) return [];
+    const keys = new Set(configured.map((r) => r.name));
+    return (tray.documents.value() ?? []).filter((d) => !keys.has(d.tipo));
+  });
+  // También cuenta lo observado cuyo requisito ya no está configurado: igual se debe corregir.
+  const observed = computed(
+    () =>
+      rows().flatMap((r) => r.documents).filter(isObserved).length +
+      otherDocuments().filter(isObserved).length,
+  );
+  const approved = computed(() => required().filter(isApprovedRow).length);
 
   return {
     requirements,
@@ -58,10 +74,7 @@ export function entryRequirementsProgress(tray: EntryTrayState) {
     /** Obligatorios aprobados (vista de revisión). */
     approved,
     /** Documentos de la solicitud que no corresponden a ningún requisito configurado. */
-    otherDocuments: computed(() => {
-      const keys = new Set((requirements.value() ?? []).map((r) => r.name));
-      return (tray.documents.value() ?? []).filter((d) => !keys.has(d.tipo));
-    }),
+    otherDocuments,
     percent: computed(() => {
       const total = required().length;
       return total ? (completed() / total) * 100 : 100;

@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import { Observable, map, of, switchMap } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
-import { FileOpenerService, StoredFile } from '@core/files';
+import { StoredFile } from '@core/files';
 import { FormatService } from '@core/format/format.service';
 import { ApiError } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
@@ -19,19 +19,22 @@ import {
   BadgeComponent,
   ButtonComponent,
   EmptyStateComponent,
+  ModalComponent,
   ProgressBarComponent,
   SkeletonComponent,
 } from '@shared/ui';
 import { UploadDocumentModalComponent } from '@shared/files/upload-document-modal/upload-document-modal.component';
+import { EntryDocumentActionsComponent } from '../../components/entry-document-actions/entry-document-actions.component';
 import { EntryDocumentItemComponent } from '../../components/entry-document-item/entry-document-item.component';
 import {
   EntryOutcomeComponent,
   OutcomeObservation,
 } from '../../components/entry-outcome/entry-outcome.component';
+import { RequirementDocumentsModalComponent } from '../../components/requirement-documents-modal/requirement-documents-modal.component';
 import { ReviewCommentModalComponent } from '../../components/review-comment-modal/review-comment-modal.component';
 import { EntryTrayContext } from '../../data/entry-tray-context';
 import { EntryRequestRepository } from '../../data/entry-request.repository';
-import { RequirementRow } from '../../data/entry-requirements-progress';
+import { RequirementRow, isApprovedRow } from '../../data/entry-requirements-progress';
 import {
   DOCUMENT_EVALUATION,
   EntryDocument,
@@ -39,7 +42,6 @@ import {
   OutcomeView,
   entryStatusView,
   isObservedDocument,
-  isReviewedDocument,
   requestOutcome,
   reviewsDocument,
 } from '../../models';
@@ -57,8 +59,11 @@ import {
     ProgressBarComponent,
     SkeletonComponent,
     EmptyStateComponent,
+    ModalComponent,
+    EntryDocumentActionsComponent,
     EntryDocumentItemComponent,
     EntryOutcomeComponent,
+    RequirementDocumentsModalComponent,
     ReviewCommentModalComponent,
     UploadDocumentModalComponent,
   ],
@@ -70,7 +75,6 @@ export class EntryRequirementsPage {
   private readonly toast = inject(ToastService);
   private readonly format = inject(FormatService);
   private readonly requests = inject(EntryRequestRepository);
-  protected readonly files = inject(FileOpenerService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** El Proveedor no crea solicitudes (`HIDDEN_FOR.newRequest`). */
   private readonly auth = inject(AuthService);
@@ -83,7 +87,6 @@ export class EntryRequirementsPage {
 
   protected readonly modals = MODAL_TEXTS;
   protected readonly isObserved = isObservedDocument;
-  protected readonly isReviewed = isReviewedDocument;
   protected readonly tray = this.ctx.tray;
   protected readonly progress = this.ctx.progress;
   protected readonly review = this.ctx.review;
@@ -104,7 +107,8 @@ export class EntryRequirementsPage {
   protected readonly outcome = computed<OutcomeView | null>(() => {
     const result = requestOutcome(
       this.review.estado(),
-      this.progress.observed() + this.peopleState.observed() + this.requestObservations(),
+      this.progress.observed() + this.requestObservations(),
+      this.peopleState.observedPeople(),
     );
     // "Enviada" solo repetiría la etiqueta de estado de la cabecera: no se muestra.
     if (isInReviewStatus(this.review.estado()) && !this.tray.isApprover()) return null;
@@ -164,7 +168,7 @@ export class EntryRequirementsPage {
    * configurada en el requisito). GESTOR → Gestor; SMA → SMA; Salud ninguno.
    */
   protected reviewsDoc(row: RequirementRow): boolean {
-    return reviewsDocument(this.profile(), row.document?.categoria || row.requirement.category);
+    return reviewsDocument(this.profile(), row.documents[0]?.categoria || row.requirement.category);
   }
   /** El revisor espera a que el solicitante envíe la solicitud. */
   protected readonly waitingSubmit = computed(
@@ -184,7 +188,7 @@ export class EntryRequirementsPage {
   protected readonly observationsView = computed<readonly OutcomeObservation[]>(() => {
     const labels = new Map<string, string>();
     for (const row of this.progress.rows()) {
-      if (row.document) labels.set(row.document.id, row.requirement.name);
+      for (const document of row.documents) labels.set(document.id, row.requirement.name);
     }
     return this.review.observations().map((o) => ({
       label: o.documentId ? (labels.get(o.documentId) ?? 'Documento') : 'Solicitud',
@@ -204,7 +208,7 @@ export class EntryRequirementsPage {
     }
     // Solo los documentos obligatorios que revisa este perfil (Gestor → SCTR; SMA → el resto; Salud → ninguno).
     const mine = this.progress.required().filter((r) => this.reviewsDoc(r));
-    const approved = mine.filter((r) => r.document?.estado.toUpperCase() === 'APPROVED').length;
+    const approved = mine.filter(isApprovedRow).length;
     const status = entryStatusView(this.review.estado()).label;
     return mine.length
       ? `${status} · ${approved} de ${mine.length} ${mine.length === 1 ? 'documento a tu cargo aprobado' : 'documentos a tu cargo aprobados'}`
@@ -253,16 +257,65 @@ export class EntryRequirementsPage {
       );
   };
 
-  protected openUpload(row: RequirementRow): void {
-    this.uploadRequirement.set(row.requirement);
-    this.uploadReplacing.set(row.document);
+  /** Carga un documento más para el requisito o, con `replacing`, reemplaza uno. */
+  protected openUpload(requirement: EntryRequirement, replacing: EntryDocument | null = null): void {
+    this.uploadRequirement.set(requirement);
+    this.uploadReplacing.set(replacing);
     this.uploadOpen.set(true);
+  }
+
+  /** Corrige un documento observado cuyo requisito ya no está configurado. */
+  protected replaceOther(document: EntryDocument): void {
+    this.openUpload(
+      { name: document.tipo, category: document.categoria, required: false },
+      document,
+    );
   }
 
   protected onSaved(): void {
     const texts = this.uploadReplacing() ? this.modals.replaceDocument : this.modals.uploadDocument;
     this.toast.success(texts.success);
+    this.ctx.pendingSend.markChanged();
     this.tray.documents.reload();
+  }
+
+  // ----- Varios documentos en un requisito -----
+
+  /** Nombre del requisito cuyos documentos se ven en el modal. */
+  protected readonly viewing = signal<string | null>(null);
+  protected readonly viewingRow = computed(
+    () => this.rows().find((r) => r.requirement.name === this.viewing()) ?? null,
+  );
+  /** Se oculta mientras se carga, observa o quita uno de sus documentos y vuelve al terminar. */
+  protected readonly documentsOpen = computed(
+    () => !!this.viewingRow() && !this.uploadOpen() && !this.observeOpen() && !this.removing(),
+  );
+  protected readonly reviewableIds = computed<ReadonlySet<string>>(() => {
+    const row = this.viewingRow();
+    if (!row || !this.reviewsDoc(row)) return new Set();
+    return new Set(row.documents.filter((d) => this.canReviewDoc(d)).map((d) => d.id));
+  });
+  /** Documento por quitar, a la espera de confirmar. */
+  protected readonly removing = signal<EntryDocument | null>(null);
+  protected readonly removeBusy = signal(false);
+
+  protected confirmRemove(): void {
+    const document = this.removing();
+    if (!document || this.removeBusy()) return;
+    this.removeBusy.set(true);
+    this.requests.removeDocument(this.id(), document.id).subscribe({
+      next: () => {
+        this.removeBusy.set(false);
+        this.removing.set(null);
+        this.toast.success(this.modals.removeEntryDocument.success);
+        this.ctx.pendingSend.markChanged();
+        this.tray.documents.reload();
+      },
+      error: (error: ApiError) => {
+        this.removeBusy.set(false);
+        this.toast.error(error.message || this.modals.removeEntryDocument.error);
+      },
+    });
   }
 
   // ----- Revisión (revisor) -----
@@ -319,6 +372,7 @@ export class EntryRequirementsPage {
         this.evaluating.set(null);
         this.observeOpen.set(false);
         this.toast.success(success);
+        this.ctx.pendingSend.markChanged();
         this.tray.documents.reload();
         this.review.reload();
       },

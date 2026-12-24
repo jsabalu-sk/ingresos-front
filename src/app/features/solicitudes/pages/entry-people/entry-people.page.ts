@@ -131,6 +131,7 @@ export class EntryPeoplePage {
   protected onSaved(): void {
     const texts = this.editing() ? MODAL_TEXTS.editPerson : MODAL_TEXTS.addPerson;
     this.toast.success(texts.success);
+    this.ctx.pendingSend.markChanged();
     this.people.reload();
   }
 }

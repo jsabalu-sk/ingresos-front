@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { fromEvent, map, throttleTime } from 'rxjs';
 import { NotificationCenterService } from '@core/notifications';
+import { entryPendingSend } from './entry-pending-send';
 import { entryReviewState } from './entry-review-state';
 import { entrySubmitState } from './entry-submit-state';
 import { entryTrayState } from './entry-tray-state';
@@ -31,6 +32,8 @@ export class EntryTrayContext {
   readonly progress = this.submit.progress;
   readonly people = this.submit.people;
   readonly decision = this.submit.decision;
+  /** Lo que falta enviar, para avisar al salir. */
+  readonly pendingSend = entryPendingSend(this.tray, this.review, this.submit, () => this.id());
 
   constructor() {
     // Otra persona pudo reenviar o revisar: se recarga al volver a la ventana y al llegar un aviso.

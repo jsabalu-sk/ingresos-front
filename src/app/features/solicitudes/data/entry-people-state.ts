@@ -41,6 +41,8 @@ export function entryPeopleState(
     }),
     /** Requisitos de personas observados. */
     observed: computed(() => progress().reduce((sum, p) => sum + p.observed, 0)),
+    /** Personas con algún requisito observado. */
+    observedPeople: computed(() => progress().filter((p) => p.observed > 0).length),
     /** Todos los requisitos de personas aprobados. */
     allApproved: computed(() => progress().every((p) => p.approved === p.total)),
   };
