@@ -111,7 +111,7 @@ export class EntryPersonPage {
   protected readonly canEdit = computed(
     () => this.tray.canUpload() && !this.review.inReview() && !this.review.closed(),
   );
-  /** El aprobador evalúa con datos reales (lo respondido en entry-customers), no con el estado simulado. */
+  /** El aprobador evalúa con datos reales (lo respondido en entry-customers). */
   protected readonly canReview = computed(() => this.tray.isApprover() && !this.review.finished());
 
   // ----- Carga -----

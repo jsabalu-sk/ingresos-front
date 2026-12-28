@@ -24,7 +24,7 @@ export const ENTRY_STATUS_VIEW: StatusViewMap = {
   REJECTED: { label: 'Rechazada', color: 'danger' },
 };
 
-/** Enviada y esperando revisión: `SEND` (backend) o `IN_REVIEW` (nombre esperado / simulado). */
+/** Enviada y esperando revisión: `SEND` (backend) o `IN_REVIEW`. */
 export function isInReviewStatus(estado: string): boolean {
   return ['IN_REVIEW', 'SEND'].includes(estado.toUpperCase());
 }

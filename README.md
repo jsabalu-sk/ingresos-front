@@ -18,16 +18,48 @@ npm start              # http://localhost:4200
 
 En local, `/api` se redirige al backend indicado en `API_TARGET`. Si cambias `.env`, reinicia `npm start`.
 
-## Variables
+## APIs y variables
 
-| Variable            | Se usa al                               | Obligatoria   | Para qué                                                            |
-| ------------------- | --------------------------------------- | ------------- | ------------------------------------------------------------------- |
-| `GOOGLE_CLIENT_ID`  | Compilar                                | Sí            | Inicio de sesión con Google. Sin ella, la compilación se detiene    |
-| `REFRESH_IN_COOKIE` | Compilar                                | No (`false`)  | `true` si el backend guarda el refresh token en una cookie httpOnly |
-| `API_TARGET`        | Ejecutar en local y en Cloudflare Pages | Según el caso | URL del backend, sin `/api` al final                                |
+Los valores reales **no están en este repositorio**: se piden al responsable del proyecto y se guardan en `.env` (en local) o en
+las variables del servidor donde se compila.
 
-- Se leen de `.env` o de las variables del entorno donde se compila. `.env` no se sube al repositorio.
-- Lo que se usa al compilar queda dentro de los archivos: si cambia, hay que **volver a compilar**. No debe contener secretos.
+```bash
+API_TARGET=
+GOOGLE_CLIENT_ID=
+REFRESH_IN_COOKIE=
+```
+
+### `API_TARGET` · API del backend
+
+- **Para qué sirve**: es el servidor con todos los datos: sesión, usuarios, solicitudes, inducciones, garita, archivos y avisos.
+- **Qué debe ir**: la dirección del backend con `https://`, sin barra final y sin `/api`.
+- **Quién la da**: el equipo de backend.
+- **Dónde se usa**: en local y en Cloudflare Pages. En un servidor propio no se lee: la dirección va en la configuración de Nginx
+  (`proxy_pass`).
+
+### `GOOGLE_CLIENT_ID` · Inicio de sesión con Google
+
+- **Para qué sirve**: identifica a la aplicación ante Google para mostrar el botón de inicio con Google.
+- **Qué debe ir**: el **ID de cliente** OAuth de tipo aplicación web; termina en `.apps.googleusercontent.com`. Es un dato público.
+  **Nunca** poner aquí el secreto del cliente.
+- **Quién la da**: quien administra el proyecto en Google Cloud (APIs y servicios → Credenciales). Debe ser el mismo que usa el
+  backend.
+- **Dónde se usa**: al compilar. Es obligatoria: sin ella, la compilación se detiene.
+
+### `REFRESH_IN_COOKIE` · Renovación de la sesión
+
+- **Para qué sirve**: indica cómo entrega el backend el token que renueva la sesión.
+- **Qué debe ir**: `true` si lo guarda en una cookie httpOnly; `false`, o vacía, si lo envía en la respuesta.
+- **Quién la da**: el equipo de backend.
+- **Dónde se usa**: al compilar. Es opcional.
+
+### Servicios que no necesitan variable
+
+- **Avisos del navegador**: la clave pública la entrega el backend; no se configura en el front.
+- **Google Fonts**: carga la letra de la web; no necesita clave.
+
+> Las variables que se usan al compilar quedan dentro de los archivos publicados. Si cambian, hay que **volver a compilar**, y no
+> deben contener secretos.
 
 ## Comandos
 
@@ -99,7 +131,7 @@ El lector de códigos de Garita usa un archivo `.wasm`, que debe servirse con el
 ### En Cloudflare Pages
 
 - Comando: `npm run build`. Carpeta de salida: `dist/ingresos-multi-front/browser`.
-- Definir las variables de la tabla, incluida `API_TARGET`.
+- Definir las variables de [APIs y variables](#apis-y-variables), incluida `API_TARGET`.
 - `functions/` reenvía `/api` al backend. Solo la usa Cloudflare; en otro servidor se ignora.
 
 ### Al estrenar un dominio
