@@ -201,9 +201,6 @@ export class EntryRequirementsPage {
     }));
   });
 
-  protected readonly reviewHeading = computed(
-    () => `Revisar ${this.tray.detail.value()?.numero ?? ''}`,
-  );
   protected readonly description = computed(() => {
     if (!this.tray.isApprover()) {
       return this.tray.canUpload()

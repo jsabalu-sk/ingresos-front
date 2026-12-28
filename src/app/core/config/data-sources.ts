@@ -1,6 +1,0 @@
-/** Fuentes que aún pueden simularse (no tienen servicio en el backend). Lo integrado usa siempre la API. */
-export const DATA_SOURCES = {
-  ENTRY_HISTORY: 'entryHistory',
-} as const;
-
-export type DataSource = (typeof DATA_SOURCES)[keyof typeof DATA_SOURCES];

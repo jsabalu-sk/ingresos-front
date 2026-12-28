@@ -4,7 +4,6 @@ import { CustomerDto, toCustomerDto, toPerson } from '@core/people';
 import {
   CreatedEntryRequest,
   EntryDocument,
-  EntryHistoryEvent,
   EntryListQuery,
   EntryMotive,
   EntryOrder,
@@ -316,16 +315,5 @@ export function toEntryStage(dto: unknown): EntryStage {
     nombre: text(data['tray_profile']) ?? '',
     estado: text(data['request_status']) ?? '',
     responsable: text(data['usuario_nombre']) ?? null,
-  };
-}
-
-// Historial: aún no existe en el backend. Se aceptan los nombres más probables; ajustar cuando haya servicio.
-export function toEntryHistoryEvent(dto: unknown): EntryHistoryEvent {
-  const data = asJson(dto);
-  return {
-    accion: text(data['action'] ?? data['event'] ?? data['description']) ?? '',
-    usuario: text(data['usuario_nombre'] ?? data['user_name']) ?? null,
-    fecha: text(data['created_at'] ?? data['date']) ?? null,
-    comentario: text(data['comment'] ?? data['comments'] ?? data['detail']) ?? null,
   };
 }

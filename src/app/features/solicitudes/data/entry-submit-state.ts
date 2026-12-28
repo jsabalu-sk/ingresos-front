@@ -6,7 +6,7 @@ import { EntryReviewState } from './entry-review-state';
 import { EntryTrayState } from './entry-tray-state';
 
 /**
- * Acciones de la cabecera (Personas, Etapas, Historial): "Enviar a revisión" del solicitante y la decisión del revisor.
+ * Acciones de la cabecera (Personas, Etapas): "Enviar a revisión" del solicitante y la decisión del revisor.
  * Una observada se reenvía con el mismo botón.
  */
 export function entrySubmitState(

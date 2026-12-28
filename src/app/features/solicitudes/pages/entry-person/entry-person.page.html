@@ -47,7 +47,9 @@
               <span class="text-lg font-bold text-ink">{{ row.label }}</span>
               <span class="text-xs text-ink-muted">
                 Obligatorio
-                @if (!row.file) {
+                @if (row.induction) {
+                  · Se aprueba en Inducciones
+                } @else if (!row.file) {
                   · No requiere archivo
                 } @else if (row.requirement.archivo) {
                   · {{ row.requirement.archivo }}
@@ -71,7 +73,7 @@
                   Ir a Requisitos
                 </a>
               }
-              @if (canEdit() && row.file) {
+              @if (canEdit() && row.file && !row.induction) {
                 <button
                   appButton
                   type="button"

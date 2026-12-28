@@ -70,5 +70,3 @@ export function extensionDecisionState(done: () => void) {
     },
   };
 }
-
-export type ExtensionDecisionState = ReturnType<typeof extensionDecisionState>;

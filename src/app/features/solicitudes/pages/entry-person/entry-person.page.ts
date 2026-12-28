@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { personRequirementLabel } from '@core/entry-types';
+import { isInductionRequirement, personRequirementLabel } from '@core/entry-types';
 import { Observable } from 'rxjs';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
+import { TRAY_PROFILE } from '@core/config/profiles';
 import { FileOpenerService, StoredFile } from '@core/files';
 import { ApiError } from '@core/models';
 import { fullName } from '@core/people';
@@ -76,13 +77,17 @@ export class EntryPersonPage {
   });
   /**
    * Requisitos que se muestran: el revisor solo ve los que le toca revisar (Gestor → SEGURO, no el CAMO;
-   * Salud ocupacional → CAMO). El solicitante ve todos.
+   * Salud ocupacional → CAMO) y el Gestor también consulta la inducción. El solicitante ve todos.
    */
   private readonly visibleRequirements = computed(() => {
     const requisitos = this.person()?.requisitos ?? [];
     if (!this.tray.isApprover()) return requisitos;
     const profile = this.tray.detail.value()?.perfil ?? '';
-    return requisitos.filter((r) => reviewsPersonRequirement(profile, r.tipo));
+    return requisitos.filter(
+      (r) =>
+        reviewsPersonRequirement(profile, r.tipo) ||
+        (profile === TRAY_PROFILE.PROFILE_GESTOR && isInductionRequirement(r.tipo)),
+    );
   });
   protected readonly rows = computed(() =>
     this.visibleRequirements().map((requirement) => ({
@@ -93,6 +98,8 @@ export class EntryPersonPage {
       approved: requirement.estado.toUpperCase() === 'APPROVED',
       file: needsFile(requirement),
       insurance: isInsurance(requirement),
+      /** Solo se consulta: se aprueba en Inducciones. */
+      induction: isInductionRequirement(requirement.tipo),
       /** El revisor evalúa lo que ya se respondió, o lo que no pide archivo. */
       reviewable: !!requirement.valor || !needsFile(requirement),
       /** Este perfil revisa este tipo (p. ej. Salud ocupacional solo el CAMO; el SEGURO, el Gestor). */

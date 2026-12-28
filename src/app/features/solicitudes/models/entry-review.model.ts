@@ -2,6 +2,7 @@ import { TRAY_PROFILE, TrayProfile } from '@core/config/profiles';
 import { Id, IsoDateString } from '@core/models';
 import { StatusColor, StatusView, StatusViewMap, statusViewFrom } from '@core/entries';
 import { DOCUMENT_CATEGORY } from '@core/entry-types/entry-type.model';
+import { isInductionRequirement } from '@core/entry-types/person-requirements';
 
 /** Etapa del ciclo de aprobación (GET /entry-trays/cicle): un perfil, su responsable y su estado. */
 export interface EntryStage {
@@ -28,17 +29,7 @@ export function stageStatusView(estado: string): StatusView {
   return statusViewFrom(STAGE_STATUS_VIEW, estado);
 }
 
-/** Evento del historial de la solicitud: quién hizo qué, cuándo y su comentario. */
-export interface EntryHistoryEvent {
-  /** Acción en texto (ej. "Solicitud creada", "Documento cargado"). */
-  readonly accion: string;
-  readonly usuario: string | null;
-  readonly fecha: IsoDateString | null;
-  /** Detalle o comentario del evento, si existe. */
-  readonly comentario: string | null;
-}
-
-/** Solicitud sobre la que se envía o se decide (el backend usa la bandeja; lo simulado, la solicitud). */
+/** Solicitud sobre la que se envía o se decide (bandeja y solicitud). */
 export interface ReviewTarget {
   readonly trayId: Id;
   readonly requestId: Id;
@@ -71,7 +62,7 @@ export const DEFAULT_DOCUMENT_REVIEWER: TrayProfile = TRAY_PROFILE.PROFILE_SMA;
 
 /**
  * Requisitos de persona: cada tipo lo revisa un solo perfil (CAMO → Salud ocupacional; SEGURO y el resto → Gestor).
- * Provisional hasta que lo envíe el backend.
+ * La inducción no la revisa nadie aquí: se aprueba en Inducciones. Provisional hasta que lo envíe el backend.
  */
 export const PERSON_REQUIREMENT_REVIEWER: Readonly<Record<string, TrayProfile>> = {
   CAMO: TRAY_PROFILE.PROFILE_SALUD,
@@ -79,11 +70,15 @@ export const PERSON_REQUIREMENT_REVIEWER: Readonly<Record<string, TrayProfile>> 
 };
 export const DEFAULT_PERSON_REQUIREMENT_REVIEWER: TrayProfile = TRAY_PROFILE.PROFILE_GESTOR;
 
+/** Perfil que revisa ese tipo de requisito de persona; null si no se revisa en la solicitud (inducción). */
+function personRequirementReviewer(tipo: string): TrayProfile | null {
+  if (isInductionRequirement(tipo)) return null;
+  return PERSON_REQUIREMENT_REVIEWER[tipo.toUpperCase()] ?? DEFAULT_PERSON_REQUIREMENT_REVIEWER;
+}
+
 /** Si el perfil revisa (aprueba / observa) ese tipo de requisito de persona. */
 export function reviewsPersonRequirement(profile: string, tipo: string): boolean {
-  const reviewer =
-    PERSON_REQUIREMENT_REVIEWER[tipo.toUpperCase()] ?? DEFAULT_PERSON_REQUIREMENT_REVIEWER;
-  return reviewer === profile;
+  return personRequirementReviewer(tipo) === profile;
 }
 
 /**
@@ -96,9 +91,8 @@ export function personRequirementInCycle(
   stages: readonly string[] | undefined,
 ): boolean {
   if (!stages?.length) return true;
-  const reviewer =
-    PERSON_REQUIREMENT_REVIEWER[tipo.toUpperCase()] ?? DEFAULT_PERSON_REQUIREMENT_REVIEWER;
-  const stage = STAGE_BY_PROFILE[reviewer];
+  const reviewer = personRequirementReviewer(tipo);
+  const stage = reviewer && STAGE_BY_PROFILE[reviewer];
   return !stage || stages.some((name) => name.toLowerCase() === stage.toLowerCase());
 }
 
@@ -155,7 +149,7 @@ export const REQUEST_OUTCOME_VIEW: Readonly<Record<string, OutcomeView>> = {
   },
   REJECTED: {
     title: 'Rechazada',
-    message: 'La revisión finalizó sin aprobación. Consulta el historial.',
+    message: 'La revisión finalizó sin aprobación. Mira en Etapas quién la rechazó.',
     color: 'danger',
   },
   EXPIRED: {
@@ -175,7 +169,10 @@ export function requestOutcome(
   const key = estado.toUpperCase();
   if (key !== 'OBSERVED') return REQUEST_OUTCOME_VIEW[key] ?? null;
   if (!observedDocuments && !observedPeople) return REQUEST_OUTCOME_VIEW['CORRECTED'];
-  return { ...REQUEST_OUTCOME_VIEW['OBSERVED'], message: observedMessage(observedDocuments, observedPeople) };
+  return {
+    ...REQUEST_OUTCOME_VIEW['OBSERVED'],
+    message: observedMessage(observedDocuments, observedPeople),
+  };
 }
 
 /** "Hay 1 documento y 2 personas con observaciones…". */

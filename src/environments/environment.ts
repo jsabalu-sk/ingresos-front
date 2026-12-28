@@ -5,8 +5,7 @@ export const environment: AppConfig = {
   production: true,
   appName: 'ingresa',
   apiUrl: '/api',
-  useMock: false,
-  // Roles y permisos aún no definidos: todo visible.
+  // Los roles deciden qué ve y usa cada persona.
   enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
   googleClientId: publicEnv.googleClientId,

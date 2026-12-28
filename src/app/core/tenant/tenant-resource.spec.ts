@@ -10,7 +10,6 @@ const CONFIG: AppConfig = {
   production: false,
   appName: 'Test',
   apiUrl: '/api',
-  useMock: true,
   enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
   googleClientId: 'test-client-id',

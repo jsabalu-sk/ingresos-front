@@ -18,7 +18,6 @@ export class TenantService {
   );
   readonly currentId = computed<Id | null>(() => this.current()?.id ?? null);
   readonly hasTenant = computed(() => this.current() !== null);
-  readonly hasMultiple = computed(() => this._available().length > 1);
 
   readonly locale = computed(() => this.current()?.settings.locale ?? this.config.defaultLocale);
   readonly currency = computed(

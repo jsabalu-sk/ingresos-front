@@ -13,7 +13,7 @@ const REFRESH_INTERVAL_MS = 30_000;
 
 /**
  * Estado de la solicitud abierta (/solicitudes/:id y sus pestañas): lo crea la vista de detalle y lo comparten
- * Requisitos, Personas, Etapas e Historial, así cada dato se pide una sola vez.
+ * Requisitos, Personas y Etapas, así cada dato se pide una sola vez.
  */
 @Injectable()
 export class EntryTrayContext {

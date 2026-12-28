@@ -29,7 +29,7 @@ import { EntryTrayErrorComponent } from '../../components/entry-tray-error/entry
 import { EntryTrayContext } from '../../data/entry-tray-context';
 import { PendingSend, countText, entryStatusView } from '../../models';
 
-export type EntrySection = 'requisitos' | 'personas' | 'etapas' | 'ampliaciones' | 'historial';
+export type EntrySection = 'requisitos' | 'personas' | 'etapas' | 'ampliaciones';
 
 const LEAVE_TEXTS: Readonly<Record<PendingSend, ModalTexts>> = {
   request: MODAL_TEXTS.leaveUnsentRequest,
@@ -43,7 +43,6 @@ const TABS: readonly TabItem<EntrySection>[] = [
   { value: 'personas', label: 'Personas' },
   { value: 'etapas', label: 'Etapas' },
   { value: 'ampliaciones', label: 'Ampliaciones' },
-  { value: 'historial', label: 'Historial' },
 ];
 
 /**

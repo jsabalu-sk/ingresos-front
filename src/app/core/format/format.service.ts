@@ -5,14 +5,6 @@ import { TenantService } from '@core/tenant/tenant.service';
 export class FormatService {
   private readonly tenants = inject(TenantService);
 
-  private readonly currencyFmt = computed(
-    () =>
-      new Intl.NumberFormat(this.tenants.locale(), {
-        style: 'currency',
-        currency: this.tenants.currency(),
-      }),
-  );
-  private readonly numberFmt = computed(() => new Intl.NumberFormat(this.tenants.locale()));
   private readonly decimalFmt = computed(
     () =>
       new Intl.NumberFormat(this.tenants.locale(), {
@@ -24,11 +16,6 @@ export class FormatService {
     () => new Intl.DateTimeFormat(this.tenants.locale(), { dateStyle: 'medium', timeZone: 'UTC' }),
   );
 
-  /** Formatea un monto con la moneda de la empresa activa. */
-  currency(value: number | null | undefined): string {
-    return value == null ? '' : this.currencyFmt().format(value);
-  }
-
   /** Monto con el código de moneda indicado y dos decimales (ej. PEN 18,500.00). */
   amount(value: number | null | undefined, currencyCode: string): string {
     return value == null ? '' : `${currencyCode} ${this.decimalFmt().format(value)}`.trim();
@@ -38,11 +25,6 @@ export class FormatService {
   fileSize(bytes: number): string {
     if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
-  /** Formatea un número con el formato regional de la empresa activa. */
-  number(value: number | null | undefined): string {
-    return value == null ? '' : this.numberFmt().format(value);
   }
 
   private readonly dateTimeFmt = computed(

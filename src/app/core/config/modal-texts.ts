@@ -467,10 +467,4 @@ export const MODAL_TEXTS = {
     success: 'Bloqueo levantado.',
     error: 'No se pudo levantar el bloqueo. Inténtalo de nuevo.',
   },
-  /** Plantilla antigua `ingresos` (sin servicio). */
-  newIncome: {
-    title: 'Nuevo ingreso',
-    description: 'Formulario pendiente hasta tener el contrato del backend.',
-    secondary: 'Cerrar',
-  },
 } as const satisfies Record<string, ModalTexts>;

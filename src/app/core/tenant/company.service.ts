@@ -30,12 +30,6 @@ export class CompanyService {
     this.storage.set('selectedCompany', company);
   }
 
-  /** Olvida la empresa elegida. */
-  clearSelection(): void {
-    this._selected.set(null);
-    this.storage.remove('selectedCompany');
-  }
-
   private fetchCatalog(): Observable<readonly Company[]> {
     return defer(() => this.repository.list()).pipe(
       shareReplay({ bufferSize: 1, refCount: false }),

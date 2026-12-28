@@ -1,11 +1,3 @@
-export interface PageQuery {
-  readonly page: number;
-  readonly pageSize: number;
-  readonly search?: string;
-  readonly sortBy?: string;
-  readonly sortDir?: 'asc' | 'desc';
-}
-
 export interface PagedResult<T> {
   readonly items: readonly T[];
   readonly total: number;

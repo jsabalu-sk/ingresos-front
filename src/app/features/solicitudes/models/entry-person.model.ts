@@ -1,6 +1,7 @@
 import { Id } from '@core/models';
 import { Person } from '@core/people';
 import { StatusView } from '@core/entries';
+import { isInductionRequirement } from '@core/entry-types/person-requirements';
 import { documentStatusView, isObservedDocument } from './entry-document.model';
 import { reviewsPersonRequirement } from './entry-review.model';
 
@@ -72,10 +73,12 @@ export function personProgress(
   return { done, approved, observed, total, status };
 }
 
-/** Requisitos que el solicitante aún debe completar (archivo sin cargar) o subsanar (observados, también el SEGURO). */
+/** Requisitos que el solicitante aún debe completar (archivo sin cargar) o subsanar (observados, también el SEGURO). La inducción no depende de él. */
 export function pendingRequirements(person: EntryPerson): number {
   return person.requisitos.filter(
-    (r) => isObservedDocument(r.estado) || (needsFile(r) && !r.valor),
+    (r) =>
+      !isInductionRequirement(r.tipo) &&
+      (isObservedDocument(r.estado) || (needsFile(r) && !r.valor)),
   ).length;
 }
 

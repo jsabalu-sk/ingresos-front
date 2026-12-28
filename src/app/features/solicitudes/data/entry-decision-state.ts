@@ -25,7 +25,9 @@ export function entryDecisionState(
     // Documentos de este perfil (SCTR → Gestor; el resto → SMA); un opcional sin revisar no impide enviar.
     const documents = progress
       .rows()
-      .filter((r) => reviewsDocument(profile(), r.documents[0]?.categoria || r.requirement.category))
+      .filter((r) =>
+        reviewsDocument(profile(), r.documents[0]?.categoria || r.requirement.category),
+      )
       .flatMap((r): readonly Pick<EntryDocument, 'estado' | 'enviado'>[] => {
         if (!r.requirement.required) return r.documents.filter((d) => isReviewedDocument(d.estado));
         // Obligatorio sin documento: queda uno por revisar.
@@ -67,5 +69,3 @@ export function entryDecisionState(
     hasObserved: computed(() => summary().observed > 0),
   };
 }
-
-export type EntryDecisionState = ReturnType<typeof entryDecisionState>;

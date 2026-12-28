@@ -1,7 +1,6 @@
 import { TRAY_PROFILE } from '@core/config/profiles';
 import { describe, expect, it } from 'vitest';
 import {
-  toEntryHistoryEvent,
   toAddCustomerToEntryDto,
   toEntryPerson,
   toEntryStage,
@@ -261,20 +260,5 @@ describe('entry-mappers', () => {
     expect(
       toEntryStage({ tray_profile: 'SMA', request_status: 'PENDING', usuario_nombre: 'Usuario 1' }),
     ).toEqual({ nombre: 'SMA', estado: 'PENDING', responsable: 'Usuario 1' });
-  });
-
-  it('lee un evento del historial con datos opcionales', () => {
-    expect(
-      toEntryHistoryEvent({
-        action: 'Solicitud creada',
-        usuario_nombre: 'Usuario 1',
-        created_at: '2026-11-26T10:00:00Z',
-      }),
-    ).toEqual({
-      accion: 'Solicitud creada',
-      usuario: 'Usuario 1',
-      fecha: '2026-11-26T10:00:00Z',
-      comentario: null,
-    });
   });
 });

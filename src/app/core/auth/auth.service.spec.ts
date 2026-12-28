@@ -15,7 +15,6 @@ const CONFIG: AppConfig = {
   production: false,
   appName: 'Test',
   apiUrl: '/api',
-  useMock: true,
   enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
   googleClientId: 'test-client-id',
@@ -179,7 +178,12 @@ describe('AuthService', () => {
   });
 
   it('si otra pestaña ya renovó (guardado), usa esos tokens sin pedir otros', () => {
-    const renewed = { usuario: USER, token: 'de-otra', refreshToken: 'r5', expiresAt: Date.now() + 900_000 };
+    const renewed = {
+      usuario: USER,
+      token: 'de-otra',
+      refreshToken: 'r5',
+      expiresAt: Date.now() + 900_000,
+    };
     localStorage.setItem('im.session', JSON.stringify(renewed));
     service.refresh().subscribe();
     expect(repo.refreshCalls).toBe(0);
@@ -187,7 +191,10 @@ describe('AuthService', () => {
   });
 
   it('aplica los tokens renovados que avisa otra pestaña', () => {
-    tabs.receive({ type: 'renewed', session: { usuario: USER, token: 'aviso', expiresAt: Date.now() + 900_000 } });
+    tabs.receive({
+      type: 'renewed',
+      session: { usuario: USER, token: 'aviso', expiresAt: Date.now() + 900_000 },
+    });
     expect(service.token()).toBe('aviso');
   });
 

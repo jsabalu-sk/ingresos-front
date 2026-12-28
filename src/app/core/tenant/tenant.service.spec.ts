@@ -9,7 +9,6 @@ const CONFIG: AppConfig = {
   production: false,
   appName: 'Test',
   apiUrl: '/api',
-  useMock: true,
   enforceRoles: true,
   tenantHeader: 'X-Tenant-Id',
   googleClientId: 'test-client-id',
@@ -43,7 +42,6 @@ describe('TenantService', () => {
   it('no selecciona nada si hay varias empresas', () => {
     service.setAvailable([tenant('a'), tenant('b')]);
     expect(service.hasTenant()).toBe(false);
-    expect(service.hasMultiple()).toBe(true);
   });
 
   it('ignora una empresa que no está disponible', () => {

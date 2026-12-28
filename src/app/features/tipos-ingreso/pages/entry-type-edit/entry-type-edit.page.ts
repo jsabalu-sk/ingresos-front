@@ -24,7 +24,6 @@ import {
   COMPLETED_BY_OPTIONS,
   DOCUMENT_CATEGORY,
   ENTRY_SECTIONS,
-  EntrySection,
   EntryTypeCatalog,
   EntryTypeConfig,
   MOTIVE_OTHER,
@@ -172,10 +171,6 @@ export class EntryTypeEditPage {
 
   protected showsMotives(): boolean {
     return this.form.controls.sections.controls.motive.value !== 'hidden';
-  }
-
-  protected sectionControl(section: EntrySection): FormControl<SectionChoice> {
-    return this.form.controls.sections.controls[section];
   }
 
   protected addMotive(): void {

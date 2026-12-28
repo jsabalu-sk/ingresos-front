@@ -13,7 +13,7 @@ import { EntryTrayState } from './entry-tray-state';
 
 /**
  * Estado de revisión de la solicitud, siempre desde el backend: `request_status` de `entry-trays/info` y las
- * etapas de `entry-trays/cicle`. Lo comparten Requisitos, Personas, Etapas, Historial y Detalle.
+ * etapas de `entry-trays/cicle`. Lo comparten Requisitos, Personas, Etapas y Detalle.
  */
 export function entryReviewState(tray: EntryTrayState) {
   const requests = inject(EntryRequestRepository);
