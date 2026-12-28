@@ -8,7 +8,6 @@
     "start": "ng serve",
     "prebuild": "npm run public-env",
     "build": "ng build",
-    "postbuild": "node scripts/netlify-redirects.mjs",
     "prewatch": "npm run public-env",
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run public-env",
