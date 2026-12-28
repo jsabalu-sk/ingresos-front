@@ -13,9 +13,9 @@ import { APP_PATHS } from '@core/config/app-paths';
 import { DEFAULT_TRAY_PROFILE, isTrayProfile } from '@core/config/profiles';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
-  BreadcrumbComponent,
   ButtonComponent,
   EmptyStateComponent,
+  IconComponent,
   PageTitleComponent,
   PaginatorComponent,
   SelectComponent,
@@ -35,7 +35,7 @@ const PROFILE_PARAM = 'perfil';
   selector: 'app-entry-inbox-page',
   imports: [
     RouterLink,
-    BreadcrumbComponent,
+    IconComponent,
     PageTitleComponent,
     ButtonComponent,
     EmptyStateComponent,
@@ -58,7 +58,6 @@ export class EntryInboxPage {
   protected readonly paths = APP_PATHS;
   /** El Proveedor no crea solicitudes (`HIDDEN_FOR.newRequest`). */
   protected readonly canCreate = computed(() => this.auth.can('newRequest'));
-  protected readonly breadcrumb = [{ label: 'Solicitudes de ingreso' }];
   /** Solo las pestañas de las bandejas que dan los roles del usuario. */
   protected readonly profiles = this.activeProfile.options;
   protected readonly pageSizes = ENTRY_PAGE_SIZES;

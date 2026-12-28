@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { FieldLabelComponent } from '../field-label/field-label.component';
 
-/** Campo con etiqueta sobre el borde, pista y error. */
+/** Campo con etiqueta encima, pista y error. */
 @Component({
   selector: 'app-form-field',
   imports: [FieldLabelComponent],
@@ -14,7 +14,5 @@ export class FormFieldComponent {
   readonly for = input<string>();
   readonly hint = input<string>();
   readonly error = input<string | null>();
-  /** Etiqueta encima del campo, en vez de sobre su borde. */
-  readonly labelAbove = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
 }

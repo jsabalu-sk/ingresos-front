@@ -10,16 +10,22 @@ import { AuthService } from '@core/auth/auth.service';
 import { ROLE_LABELS } from '@core/config/roles';
 import { AppInstallService } from '@core/installation';
 import { TenantService } from '@core/tenant/tenant.service';
+import { IconComponent } from '@shared/ui';
 import { InstallAppModalComponent } from '../install-app-modal/install-app-modal.component';
 import { LinkGoogleModalComponent } from '../link-google-modal/link-google-modal.component';
 import { NotificationMenuComponent } from '../notification-menu/notification-menu.component';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [NotificationMenuComponent, InstallAppModalComponent, LinkGoogleModalComponent],
+  imports: [
+    IconComponent,
+    NotificationMenuComponent,
+    InstallAppModalComponent,
+    LinkGoogleModalComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'relative flex items-center gap-5',
+    class: 'relative flex items-center gap-4',
     '(document:click)': 'closeOnOutside($event)',
     '(document:keydown.escape)': 'open.set(false)',
   },

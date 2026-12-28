@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Person, fullName } from '@core/people';
-import { ButtonComponent, EmptyStateComponent, SkeletonComponent } from '@shared/ui';
+import { ButtonComponent, EmptyStateComponent, IconComponent, SkeletonComponent } from '@shared/ui';
 
 /** Personas con ingreso programado; "Verificar" las busca en garita. */
 @Component({
   selector: 'app-gate-planned-list',
-  imports: [ButtonComponent, EmptyStateComponent, SkeletonComponent],
+  imports: [ButtonComponent, EmptyStateComponent, IconComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './gate-planned-list.component.html',
 })

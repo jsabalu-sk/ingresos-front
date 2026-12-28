@@ -1,12 +1,17 @@
 @if (align() === 'start') {
-  <h2 class="text-[17px] font-semibold text-ink">{{ title() }}</h2>
+  <h2 class="text-lg font-bold text-ink">{{ title() }}</h2>
   @if (message()) {
     <p class="text-sm text-ink-muted">{{ message() }}</p>
   }
 } @else {
-  <p class="font-medium text-slate-700">{{ title() }}</p>
+  @if (icon(); as icon) {
+    <span class="icon-tile mb-2 size-14 rounded-[14px]">
+      <app-icon [name]="icon" [size]="28" tinted />
+    </span>
+  }
+  <p class="text-lg font-semibold text-ink">{{ title() }}</p>
   @if (message()) {
-    <p class="max-w-sm text-sm text-slate-500">{{ message() }}</p>
+    <p class="max-w-sm text-sm text-ink-muted">{{ message() }}</p>
   }
 }
 <!-- Un solo ng-content: Angular proyecta las acciones en uno solo aunque haya varios en ramas distintas. -->

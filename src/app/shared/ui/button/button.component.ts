@@ -8,26 +8,25 @@ import {
 import { SpinnerComponent } from '../spinner/spinner.component';
 
 export type ButtonVariant =
-  'primary' | 'accent' | 'plain' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  'primary' | 'plain' | 'ghost' | 'danger' | 'danger-plain' | 'danger-ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'action';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-contrast hover:bg-primary-hover',
-  accent:
-    'bg-linear-to-r from-accent-from to-accent-to text-white shadow-[0_5px_26px_rgb(16_57_78/0.05)] hover:brightness-95',
-  plain: 'bg-white text-black shadow-[0_1px_1px_0_rgba(88,87,87,0.31)] hover:bg-surface-soft',
-  secondary: 'bg-slate-800 text-white hover:bg-slate-700',
-  outline: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
-  ghost: 'text-slate-700 hover:bg-slate-100',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary:
+    'bg-linear-to-r from-primary to-accent text-primary-contrast shadow-[0_5px_26px_rgb(16_57_78/0.05)] hover:brightness-95',
+  plain: 'border border-field-border bg-white text-link hover:bg-surface-soft',
+  ghost: 'text-link hover:bg-surface-soft',
+  danger: 'bg-danger text-white hover:brightness-95',
+  'danger-plain': 'border border-field-border bg-white text-danger hover:bg-danger-soft',
+  'danger-ghost': 'text-danger hover:bg-danger-soft',
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-2 rounded-lg px-3 text-xs font-medium',
-  md: 'h-10 gap-2 rounded-lg px-4 text-sm font-medium',
+  sm: 'h-9 gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap',
+  md: 'h-11 gap-2 rounded-[11px] px-4 text-sm font-semibold',
   lg: 'h-13 gap-3 rounded-lg px-5 text-sm leading-[1.45] font-semibold',
   action:
-    'h-13 gap-2 rounded-[10px] px-[15px] text-[13px] leading-[1.45] font-semibold whitespace-nowrap',
+    'h-12 gap-2 rounded-[11px] px-4 text-[13px] leading-[1.45] font-semibold whitespace-nowrap',
 };
 
 @Component({

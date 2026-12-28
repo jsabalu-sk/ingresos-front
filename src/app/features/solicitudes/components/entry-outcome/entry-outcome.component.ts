@@ -21,7 +21,8 @@ export class EntryOutcomeComponent {
   protected readonly titleColor = {
     slate: 'text-ink',
     info: 'text-brand-deep',
-    success: 'text-green-700',
-    danger: 'text-red-700',
+    success: 'text-success',
+    warning: 'text-warning',
+    danger: 'text-danger',
   } as const;
 }

@@ -1,17 +1,19 @@
 <ul class="flex flex-col gap-4">
   @for (extension of extensions(); track extension.id || $index) {
     @let status = statusView(extension.estado);
-    <li class="flex flex-col gap-4 rounded-[10px] border border-divider p-5 leading-[1.45]">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
+    <li class="overflow-hidden rounded-[10px] border border-divider leading-[1.45]">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-divider px-5 py-3.5"
+      >
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           @if (requestPath() && extension.requestId) {
             <a
-              class="text-[15px] font-semibold text-link hover:underline"
+              class="text-[15px] font-bold text-ink hover:underline"
               [routerLink]="[requestPath(), extension.requestId]"
               >{{ extension.numero || 'Ver solicitud' }}</a
             >
           } @else if (extension.numero) {
-            <span class="text-[15px] font-semibold text-ink">{{ extension.numero }}</span>
+            <span class="text-[15px] font-bold text-ink">{{ extension.numero }}</span>
           }
           <app-badge [color]="status.color">{{ status.label }}</app-badge>
         </div>
@@ -23,71 +25,90 @@
         </span>
       </div>
 
-      <dl class="grid gap-3 text-[13px] sm:grid-cols-2">
-        <div>
-          <dt class="text-xs text-ink-muted">Nueva fecha fin</dt>
-          <dd class="font-semibold text-ink">{{ date(extension.finSolicitada) }}</dd>
-        </div>
-        @if (extension.finActual) {
+      <div class="flex flex-col gap-5 px-5 py-4">
+        <dl class="grid items-center gap-3 md:auto-cols-fr md:grid-flow-col">
+          @if (extension.finActual) {
+            <div
+              class="flex items-center gap-3 rounded-[10px] border border-divider bg-canvas px-4 py-3"
+            >
+              <app-icon class="text-ink-muted" name="calendar" tinted />
+              <div>
+                <dt class="text-xs text-ink-muted">Fecha fin anterior</dt>
+                <dd class="text-base font-semibold text-ink">{{ date(extension.finActual) }}</dd>
+              </div>
+            </div>
+          }
+          <div
+            class="flex items-center gap-3 rounded-[10px] border border-option-border bg-info-soft px-4 py-3"
+          >
+            <app-icon
+              class="text-link"
+              [name]="extension.finActual ? 'arrow-right' : 'calendar'"
+              tinted
+            />
+            <div>
+              <dt class="text-xs font-medium text-link">Nueva fecha fin</dt>
+              <dd class="text-base font-semibold text-ink">{{ date(extension.finSolicitada) }}</dd>
+            </div>
+          </div>
+        </dl>
+
+        <dl class="data-list">
           <div>
-            <dt class="text-xs text-ink-muted">Fecha fin anterior</dt>
-            <dd class="text-ink">{{ date(extension.finActual) }}</dd>
+            <dt>Motivo</dt>
+            <dd class="whitespace-pre-line">{{ extension.motivo || '—' }}</dd>
           </div>
-        }
-        <div class="sm:col-span-2">
-          <dt class="text-xs text-ink-muted">Motivo</dt>
-          <dd class="break-words whitespace-pre-line text-ink">{{ extension.motivo || '—' }}</dd>
-        </div>
-        @if (extension.archivos.length) {
-          <div class="sm:col-span-2">
-            <dt class="text-xs text-ink-muted">Documentos</dt>
-            <dd class="flex flex-wrap gap-x-4 gap-y-1">
-              @for (file of extension.archivos; track file.id || file.storageKey) {
-                @if (file.storageKey) {
-                  <button
-                    type="button"
-                    class="cursor-pointer font-semibold text-link underline disabled:cursor-wait"
-                    [disabled]="opener.opening() === file.storageKey"
-                    (click)="opener.open(file.storageKey)"
-                  >
-                    {{ opener.opening() === file.storageKey ? 'Abriendo…' : file.nombre }}
-                  </button>
-                } @else {
-                  <span class="text-ink">{{ file.nombre }}</span>
+          @if (extension.archivos.length) {
+            <div>
+              <dt>Documentos</dt>
+              <dd class="flex flex-wrap gap-x-4 gap-y-1">
+                @for (file of extension.archivos; track file.id || file.storageKey) {
+                  @if (file.storageKey) {
+                    <button
+                      type="button"
+                      class="cursor-pointer font-semibold text-link underline disabled:cursor-wait"
+                      [disabled]="opener.opening() === file.storageKey"
+                      (click)="opener.open(file.storageKey)"
+                    >
+                      {{ opener.opening() === file.storageKey ? 'Abriendo…' : file.nombre }}
+                    </button>
+                  } @else {
+                    <span class="text-ink">{{ file.nombre }}</span>
+                  }
                 }
-              }
-            </dd>
-          </div>
-        }
-        @if (!isPending(extension) && (extension.comentario || extension.revisor)) {
-          <div class="rounded-md bg-table-head px-3 py-2.5 sm:col-span-2">
-            <dt class="text-xs text-ink-muted">
-              Revisión
-              @if (extension.revisor) {
-                de {{ extension.revisor }}
-              }
-              @if (extension.revisadaEl) {
-                · {{ dateTime(extension.revisadaEl) }}
-              }
-            </dt>
-            <dd class="break-words whitespace-pre-line text-ink">
-              {{ extension.comentario || 'Sin comentario' }}
-            </dd>
-          </div>
-        }
-      </dl>
+              </dd>
+            </div>
+          }
+          @if (!isPending(extension) && (extension.comentario || extension.revisor)) {
+            <div class="rounded-lg bg-table-head px-4 py-3">
+              <dt>
+                Revisión
+                @if (extension.revisor) {
+                  de {{ extension.revisor }}
+                }
+                @if (extension.revisadaEl) {
+                  · {{ dateTime(extension.revisadaEl) }}
+                }
+              </dt>
+              <dd class="whitespace-pre-line">
+                {{ extension.comentario || 'Sin comentario' }}
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
 
       @if (canDecide() && isPending(extension) && extension.id) {
-        <div class="flex flex-wrap justify-end gap-3 border-t border-divider pt-4">
+        <div class="flex flex-wrap justify-end gap-3 border-t border-divider px-5 py-3.5">
           <button
             appButton
             type="button"
-            variant="plain"
+            variant="danger-plain"
             size="action"
             [disabled]="!!busyId()"
             (click)="decide.emit({ extension, decision: 'REJECTED' })"
           >
-            Rechazar
+            <app-icon name="close" [size]="16" tinted />Rechazar
           </button>
           <button
             appButton
@@ -96,7 +117,7 @@
             [disabled]="!!busyId()"
             (click)="decide.emit({ extension, decision: 'APPROVED' })"
           >
-            Aprobar
+            <app-icon name="check" [size]="18" tinted />Aprobar
           </button>
         </div>
       }

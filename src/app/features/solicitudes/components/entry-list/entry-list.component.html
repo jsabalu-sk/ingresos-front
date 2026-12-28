@@ -21,43 +21,43 @@
 </ul>
 
 <div class="hidden overflow-x-auto sm:block">
-  <table class="w-full min-w-[980px] border-separate border-spacing-0 text-left leading-[1.45]">
-    <thead class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">
+  <table class="data-table min-w-[980px]">
+    <thead>
       <tr>
-        <th class="rounded-l-md bg-table-head p-3 font-semibold">Nº solicitud</th>
-        <th class="bg-table-head p-3 font-semibold">Tipo</th>
-        <th class="bg-table-head p-3 font-semibold">Sede</th>
-        <th class="bg-table-head p-3 font-semibold">Proveedor</th>
-        <th class="bg-table-head p-3 font-semibold">Responsable</th>
-        <th class="bg-table-head p-3 font-semibold">Vigencia</th>
-        <th class="bg-table-head p-3 font-semibold">Estado</th>
-        <th class="rounded-r-md bg-table-head p-3 font-semibold">Acción</th>
+        <th>Nº solicitud</th>
+        <th>Tipo</th>
+        <th>Sede</th>
+        <th>Proveedor</th>
+        <th>Responsable</th>
+        <th>Vigencia</th>
+        <th>Estado</th>
+        <th>Acción</th>
       </tr>
     </thead>
-    <tbody class="text-[13px] text-ink">
+    <tbody>
       @for (tray of rows(); track tray.id) {
         <tr>
-          <td class="border-b border-divider px-3 py-4 font-semibold whitespace-nowrap">
+          <td class="cell-main whitespace-nowrap">
             {{ tray.numero }}
           </td>
-          <td class="border-b border-divider px-3 py-4">{{ tray.tipo || '—' }}</td>
-          <td class="border-b border-divider px-3 py-4">{{ tray.sede ?? '—' }}</td>
-          <td class="border-b border-divider px-3 py-4 max-w-48">
+          <td>{{ tray.tipo || '—' }}</td>
+          <td>{{ tray.sede ?? '—' }}</td>
+          <td class="max-w-48">
             {{ tray.proveedor ?? '—' }}
           </td>
-          <td class="border-b border-divider px-3 py-4">{{ tray.responsable ?? '—' }}</td>
-          <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
-            <span class="block">{{ date(tray.inicio) }}</span>
-            <span class="block text-ink-muted">{{ date(tray.fin) }}</span>
+          <td>{{ tray.responsable ?? '—' }}</td>
+          <td class="whitespace-nowrap">
+            <span class="cell-main block">{{ date(tray.inicio) }}</span>
+            <span class="block">{{ date(tray.fin) }}</span>
           </td>
-          <td class="border-b border-divider px-3 py-4">
+          <td>
             @let status = statusView(tray.estado);
             <app-badge [color]="status.color">{{ status.label }}</app-badge>
           </td>
-          <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
-            <a class="font-semibold text-primary" [routerLink]="[basePath(), tray.id]"
-              >Ver detalle</a
-            >
+          <td class="whitespace-nowrap">
+            <a appButton variant="plain" size="sm" [routerLink]="[basePath(), tray.id]">
+              Ver detalle<app-icon name="arrow-right" [size]="14" tinted />
+            </a>
           </td>
         </tr>
       }

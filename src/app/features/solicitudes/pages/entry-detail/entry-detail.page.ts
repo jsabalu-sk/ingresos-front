@@ -13,11 +13,11 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { filter, map } from 'rxjs';
 import { APP_PATHS } from '@core/config/app-paths';
 import { MODAL_TEXTS, ModalTexts } from '@core/config/modal-texts';
-import { TenantService } from '@core/tenant/tenant.service';
 import { ConfirmsLeave } from '@shared/navigation/leave.guard';
 import {
   BadgeComponent,
   ButtonComponent,
+  IconComponent,
   ModalComponent,
   SkeletonComponent,
   TabItem,
@@ -57,6 +57,7 @@ const TABS: readonly TabItem<EntrySection>[] = [
     RouterOutlet,
     ButtonComponent,
     BadgeComponent,
+    IconComponent,
     ModalComponent,
     TabsComponent,
     SkeletonComponent,
@@ -72,7 +73,6 @@ const TABS: readonly TabItem<EntrySection>[] = [
 export class EntryDetailPage implements ConfirmsLeave {
   private readonly router = inject(Router);
   protected readonly ctx = inject(EntryTrayContext);
-  protected readonly tenants = inject(TenantService);
 
   protected readonly paths = APP_PATHS;
   protected readonly modals = MODAL_TEXTS;
@@ -147,7 +147,8 @@ export class EntryDetailPage implements ConfirmsLeave {
   /** Se queda y, si ya está completa, abre la confirmación de envío. */
   protected stayAndSend(): void {
     this.answerLeave(false);
-    if (this.leaveKind() === 'request' || this.leaveKind() === 'review') this.submitButton()?.start();
+    if (this.leaveKind() === 'request' || this.leaveKind() === 'review')
+      this.submitButton()?.start();
   }
 
   protected go(section: EntrySection, replaceUrl = false): void {

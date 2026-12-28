@@ -2,9 +2,11 @@ import { AccessKey } from '@core/config/access';
 import { AppPath } from '@core/config/app-paths';
 import { FeatureKey } from '@core/config/features';
 import { Role } from '@core/config/roles';
+import { IconName } from '@shared/ui';
 
 export interface NavItem {
   readonly label: string;
+  readonly icon: IconName;
   readonly route: AppPath;
   /** Marca la opción activa solo con la ruta exacta. */
   readonly exact?: boolean;

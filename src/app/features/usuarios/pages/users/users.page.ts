@@ -10,7 +10,10 @@ import {
 } from '@shared/locations/location-assignments-modal/location-assignments-modal.component';
 import {
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
+  IconComponent,
+  InputGroupComponent,
   ModalComponent,
   PageTitleComponent,
   SkeletonComponent,
@@ -23,12 +26,24 @@ import { SystemUser } from '../../models/system-user.model';
 /** Aviso cuando el backend no envía el id del usuario (no se puede editar ni eliminar). */
 const NO_ID_HINT = 'El servicio aún no envía el id de este usuario.';
 
+/** Texto para comparar: sin tildes, mayúsculas ni espacios de los lados. */
+function plainText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 @Component({
   selector: 'app-users-page',
   imports: [
     PageTitleComponent,
     ButtonComponent,
+    CardComponent,
     EmptyStateComponent,
+    IconComponent,
+    InputGroupComponent,
     SkeletonComponent,
     ModalComponent,
     UserFormModalComponent,
@@ -49,7 +64,16 @@ export class UsersPage {
   protected readonly company = computed(() => this.tenants.current()?.nombre ?? '');
 
   protected readonly users = tenantResource({ stream: () => this.repository.list() });
-  protected readonly items = computed(() => this.users.value() ?? []);
+  protected readonly search = signal('');
+  /** Usuarios que coinciden con la búsqueda (el servicio los envía todos). */
+  protected readonly items = computed(() => {
+    const users = this.users.value() ?? [];
+    const text = plainText(this.search());
+    if (!text) return users;
+    return users.filter((user) =>
+      plainText(`${user.nombre} ${user.email} ${this.documents(user)}`).includes(text),
+    );
+  });
 
   protected readonly formOpen = signal(false);
   /** null: crear; un usuario: editarlo. */
@@ -80,7 +104,7 @@ export class UsersPage {
   }
 
   protected openLocations(user: SystemUser): void {
-    if (user.id) this.locationsOf.set({ id: user.id, nombre: user.nombre });
+    if (user.id) this.locationsOf.set({ id: user.id, nombre: user.nombre, detalle: user.email });
   }
 
   protected openCreate(): void {

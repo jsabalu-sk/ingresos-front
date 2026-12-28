@@ -36,15 +36,19 @@ import { tenantResource } from '@core/tenant/tenant-resource';
 import { controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
 import {
-  BreadcrumbComponent,
+  AlertComponent,
   ButtonComponent,
   EmptyStateComponent,
   FormFieldComponent,
+  IconComponent,
   ModalComponent,
   PageTitleComponent,
   SelectComponent,
   SkeletonComponent,
+  TabItem,
+  TabsComponent,
 } from '@shared/ui';
+import { SaveScopeNoteComponent } from '../../components/save-scope-note/save-scope-note.component';
 import {
   RequirementFormValue,
   SECTION_CHOICES,
@@ -62,13 +66,23 @@ type RequirementForm = FormGroup<{
   locked: FormControl<boolean>;
 }>;
 
+type EditTab = 'data' | 'documents';
+
+const TABS: readonly TabItem<EditTab>[] = [
+  { value: 'data', label: 'Datos y secciones' },
+  { value: 'documents', label: 'Documentos requeridos' },
+];
+
 /** P-13 · Editar un tipo de ingreso: secciones, quién completa, motivos y requisitos. */
 @Component({
   selector: 'app-entry-type-edit-page',
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    BreadcrumbComponent,
+    AlertComponent,
+    IconComponent,
+    SaveScopeNoteComponent,
+    TabsComponent,
     ButtonComponent,
     EmptyStateComponent,
     FormFieldComponent,
@@ -91,6 +105,8 @@ export class EntryTypeEditPage {
   readonly tipo = input.required<string>();
 
   protected readonly listPath = APP_PATHS.settingsRequestTypes;
+  protected readonly tabs = TABS;
+  protected readonly tab = signal<EditTab>('data');
   protected readonly sections = ENTRY_SECTIONS;
   protected readonly sectionChoices = SECTION_CHOICES;
   protected readonly completedByOptions = COMPLETED_BY_OPTIONS;
@@ -107,10 +123,6 @@ export class EntryTypeEditPage {
   protected readonly notFound = computed(
     () => this.typeResource.status() === 'resolved' && this.typeResource.value() === null,
   );
-  protected readonly breadcrumb = computed(() => [
-    { label: 'Solicitudes de ingreso', route: this.listPath },
-    { label: this.type()?.label ?? 'Tipo de ingreso' },
-  ]);
 
   protected readonly submitted = signal(false);
   protected readonly submission = new SubmitState();
@@ -228,6 +240,9 @@ export class EntryTypeEditPage {
       value.sections.motive !== 'hidden' && !value.motives.some((m) => m.trim() !== '');
     if (!type || this.form.invalid || duplicated.length || noMotives) {
       this.form.markAllAsTouched();
+      const { label, description, motives } = this.form.controls;
+      const inData = noMotives || label.invalid || description.invalid || motives.invalid;
+      this.tab.set(inData ? 'data' : 'documents');
       this.toast.error(noMotives ? 'Agrega al menos un motivo.' : 'Revisa los campos marcados.');
       return;
     }
@@ -275,7 +290,10 @@ export class EntryTypeEditPage {
     const locked = value.locked;
     return this.fb.group({
       id: this.fb.control<Id | null>(value.id),
-      name: [{ value: value.name, disabled: locked }, [Validators.required, Validators.maxLength(80)]],
+      name: [
+        { value: value.name, disabled: locked },
+        [Validators.required, Validators.maxLength(80)],
+      ],
       category: [{ value: value.category, disabled: locked }, Validators.required],
       required: [{ value: value.required, disabled: locked && value.id === null }],
       locked: [locked],

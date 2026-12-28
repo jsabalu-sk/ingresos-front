@@ -1,33 +1,46 @@
-@if (company()) {
-  <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">{{ company() }}</p>
-}
 <app-page-title
-  title="Usuarios"
-  [description]="'Administra los usuarios de ' + (company() || 'la empresa') + '.'"
-/>
-
-<div>
-  <button appButton type="button" size="action" (click)="openCreate()">Nuevo usuario</button>
-</div>
-
-<section
-  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
-  aria-label="Usuarios de la empresa"
-  [attr.aria-busy]="users.isLoading()"
+  title="Usuarios y permisos"
+  [description]="'Administra las cuentas de ' + (company() || 'la empresa') + '.'"
 >
+  <button appButton type="button" size="action" (click)="openCreate()">
+    <app-icon name="plus" tinted />Nuevo usuario
+  </button>
+</app-page-title>
+
+<app-card flat title="Usuarios registrados" [attr.aria-busy]="users.isLoading()">
+  @if (users.value()?.length) {
+    <app-input-group card-actions class="w-full sm:w-90" size="md" icon="search">
+      <input
+        type="search"
+        aria-label="Buscar usuario"
+        placeholder="Buscar por nombre, correo o documento"
+        autocomplete="off"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </app-input-group>
+  }
+
   @if (users.error()) {
     <app-empty-state align="start" tone="error" title="No pudimos cargar los usuarios">
       <button appButton type="button" size="action" (click)="users.reload()">Reintentar</button>
     </app-empty-state>
   } @else if (users.isLoading() && !users.value()) {
     <app-skeleton [rows]="3" />
-  } @else if (items().length === 0) {
-    <app-empty-state align="start" title="No hay usuarios para mostrar">
+  } @else if (!users.value()?.length) {
+    <app-empty-state icon="users" title="No hay usuarios para mostrar">
       <button appButton type="button" size="action" (click)="openCreate()">
         Crear primer usuario
       </button>
     </app-empty-state>
   } @else {
+    @if (items().length === 0) {
+      <app-empty-state
+        icon="search"
+        title="Sin resultados"
+        message="Ningún usuario coincide con la búsqueda."
+      />
+    }
     <!-- Móvil y tablet: una tarjeta por usuario (la tabla completa no entra) -->
     <ul class="grid gap-4 sm:grid-cols-2 xl:hidden">
       @for (user of items(); track user.id ?? user.email) {
@@ -87,7 +100,7 @@
             <button
               appButton
               type="button"
-              variant="plain"
+              variant="danger-plain"
               size="sm"
               [disabled]="!user.id"
               [attr.title]="user.id ? null : noIdHint"
@@ -101,35 +114,35 @@
     </ul>
 
     <div class="hidden overflow-x-auto xl:block">
-      <table class="w-full min-w-[880px] border-separate border-spacing-0 text-left">
-        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+      <table class="data-table min-w-[880px]">
+        <thead>
           <tr>
-            <th class="rounded-l-md bg-table-head p-3 font-semibold">Nombre</th>
-            <th class="bg-table-head p-3 font-semibold">Correo</th>
-            <th class="bg-table-head p-3 font-semibold">Documento</th>
-            <th class="bg-table-head p-3 font-semibold">Creado</th>
-            <th class="bg-table-head p-3 font-semibold">Última modificación</th>
-            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acciones</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Documento</th>
+            <th>Creado</th>
+            <th>Última modificación</th>
+            <th>Acciones</th>
           </tr>
         </thead>
-        <tbody class="text-[13px] text-ink">
+        <tbody>
           @for (user of items(); track user.id ?? user.email) {
             <tr>
-              <td class="border-b border-divider px-3 py-4 font-medium">{{ user.nombre }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ user.email }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ documents(user) }}</td>
-              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+              <td class="cell-main">{{ user.nombre }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ documents(user) }}</td>
+              <td class="whitespace-nowrap">
                 {{ dateTime(user.creadoEn) }}
               </td>
-              <td class="border-b border-divider px-3 py-4 whitespace-nowrap">
+              <td class="whitespace-nowrap">
                 {{ dateTime(user.actualizadoEn) }}
               </td>
-              <td class="border-b border-divider px-3 py-3">
-                <div class="flex flex-wrap gap-2">
+              <td>
+                <div class="-ml-3 flex items-center divide-x divide-divider">
                   <button
                     appButton
                     type="button"
-                    variant="plain"
+                    variant="ghost"
                     size="sm"
                     [disabled]="!user.id"
                     [attr.title]="user.id ? null : noIdHint"
@@ -140,7 +153,7 @@
                   <button
                     appButton
                     type="button"
-                    variant="plain"
+                    variant="ghost"
                     size="sm"
                     [disabled]="!user.id"
                     [attr.title]="user.id ? null : noIdHint"
@@ -151,7 +164,7 @@
                   <button
                     appButton
                     type="button"
-                    variant="plain"
+                    variant="ghost"
                     size="sm"
                     [disabled]="!user.id"
                     [attr.title]="user.id ? null : noIdHint"
@@ -162,13 +175,14 @@
                   <button
                     appButton
                     type="button"
-                    variant="plain"
+                    variant="danger-ghost"
                     size="sm"
                     [disabled]="!user.id"
-                    [attr.title]="user.id ? null : noIdHint"
+                    [attr.title]="user.id ? 'Eliminar' : noIdHint"
+                    [attr.aria-label]="'Eliminar a ' + user.nombre"
                     (click)="deleting.set(user)"
                   >
-                    Eliminar
+                    <app-icon name="trash" tinted />
                   </button>
                 </div>
               </td>
@@ -178,7 +192,7 @@
       </table>
     </div>
   }
-</section>
+</app-card>
 
 <app-user-form-modal [(open)]="formOpen" [user]="editing()" (saved)="onSaved()" />
 
@@ -189,7 +203,7 @@
 />
 
 <app-location-assignments-modal
-  description="Sedes que el usuario atiende."
+  description="Sedes que el usuario atiende"
   [source]="locationSource"
   [(owner)]="locationsOf"
 />
@@ -197,6 +211,7 @@
 <app-modal
   size="sm"
   [texts]="deleteTexts()"
+  primaryVariant="danger"
   [open]="!!deleting()"
   (openChange)="!$event && !removing() && deleting.set(null)"
   [busy]="removing()"

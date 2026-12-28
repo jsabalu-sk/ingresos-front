@@ -8,7 +8,6 @@
     />
 
     <app-form-field
-      labelAbove
       label="Empresa"
       for="tenant-term"
       hint="Escribe al menos 3 caracteres."
@@ -36,14 +35,7 @@
       </p>
     }
 
-    <button
-      appButton
-      variant="accent"
-      type="submit"
-      size="lg"
-      block
-      [loading]="catalog.isLoading()"
-    >
+    <button appButton type="submit" size="lg" block [loading]="catalog.isLoading()">
       <span class="flex-1 text-center">Buscar empresa</span>
       <app-icon name="arrow-right-inverse" />
     </button>

@@ -15,7 +15,7 @@ export const environment: AppConfig = {
   tenantHeader: 'X-Tenant-Id',
   googleClientId: publicEnv.googleClientId,
   refreshInCookie: publicEnv.refreshInCookie,
-  defaultTheme: { primaryColor: '#143b70' },
+  defaultTheme: { primaryColor: '#1e5f8e' },
   defaultLocale: 'es-PE',
   defaultCurrency: 'PEN',
 };

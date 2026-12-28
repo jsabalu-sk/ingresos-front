@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { IconComponent, IconName } from '../icon/icon.component';
 
 /** Mensaje de vacío, sin resultados o error, con acciones opcionales (ng-content). */
 @Component({
   selector: 'app-empty-state',
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': 'hostClass()', '[attr.role]': "tone() === 'error' ? 'alert' : null" },
   templateUrl: './empty-state.component.html',
@@ -10,6 +12,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class EmptyStateComponent {
   readonly title = input('Sin resultados');
   readonly message = input<string>();
+  /** Icono sobre el título (solo centrado). */
+  readonly icon = input<IconName>();
   /** center: centrado (tablas); start: alineado a la izquierda dentro de un panel (diseño de las pantallas). */
   readonly align = input<'center' | 'start'>('center');
   /** error: se anuncia a lectores de pantalla. */

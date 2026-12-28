@@ -20,6 +20,7 @@ import {
   ButtonComponent,
   EmptyStateComponent,
   FormFieldComponent,
+  IconComponent,
   ModalComponent,
   SelectComponent,
   SelectOption,
@@ -30,6 +31,14 @@ import {
 export interface LocationOwner {
   readonly id: Id;
   readonly nombre: string;
+  /** Dato que lo identifica junto al nombre (documento, correo). */
+  readonly detalle?: string;
+}
+
+/** Sede del catálogo, con su nombre y sociedad por separado. */
+interface PlaceOption extends SelectOption {
+  readonly nombre: string;
+  readonly sociedad: string;
 }
 
 /**
@@ -40,6 +49,7 @@ export interface LocationOwner {
   selector: 'app-location-assignments-modal',
   imports: [
     ModalComponent,
+    IconComponent,
     FormFieldComponent,
     SelectComponent,
     ButtonComponent,
@@ -56,8 +66,8 @@ export class LocationAssignmentsModalComponent {
   /** Dueño abierto; null con el modal cerrado. */
   readonly owner = model<LocationOwner | null>(null);
   readonly source = input.required<LocationAssignmentSource>();
-  /** Frase bajo el título (qué significan las sedes para este dueño). */
-  readonly description = input<string>(MODAL_TEXTS.locationAssignments.description);
+  /** Título de la lista (qué significan las sedes para este dueño). */
+  readonly description = input('Sedes asignadas');
   /** Se emite al asignar o quitar, para refrescar la lista. */
   readonly changed = output<void>();
 
@@ -65,8 +75,7 @@ export class LocationAssignmentsModalComponent {
     const owner = this.owner();
     return {
       ...MODAL_TEXTS.locationAssignments,
-      description: this.description(),
-      title: owner?.nombre ? `Sedes de ${owner.nombre}` : MODAL_TEXTS.locationAssignments.title,
+      description: [owner?.nombre, owner?.detalle].filter(Boolean).join(' · '),
     };
   });
 
@@ -74,14 +83,14 @@ export class LocationAssignmentsModalComponent {
   protected readonly loadError = signal(false);
   protected readonly assigned = signal<readonly LocationAssignment[]>([]);
   /** Todas las sedes como "Sociedad · Sede". */
-  private readonly catalog = signal<readonly SelectOption[]>([]);
+  private readonly catalog = signal<readonly PlaceOption[]>([]);
   protected readonly options = computed(() => {
     const owned = new Set(this.assigned().map((s) => String(s.locationId)));
     return this.catalog().filter((o) => !owned.has(o.value));
   });
-  /** Nombre de cada sede por id, por si la asignación no trae el nombre. */
-  private readonly names = computed(
-    () => new Map(this.catalog().map((o) => [o.value, o.label] as const)),
+  /** Cada sede por id, para mostrar su nombre y sociedad. */
+  private readonly places = computed(
+    () => new Map(this.catalog().map((o) => [o.value, o] as const)),
   );
 
   protected readonly selected = signal('');
@@ -95,8 +104,13 @@ export class LocationAssignmentsModalComponent {
     });
   }
 
-  protected label(sede: LocationAssignment): string {
-    return this.names().get(String(sede.locationId)) ?? (sede.nombre || 'Sede sin nombre');
+  protected placeOf(sede: LocationAssignment): { nombre: string; sociedad: string } {
+    return (
+      this.places().get(String(sede.locationId)) ?? {
+        nombre: sede.nombre || 'Sede sin nombre',
+        sociedad: '',
+      }
+    );
   }
 
   protected load(): void {
@@ -115,8 +129,9 @@ export class LocationAssignmentsModalComponent {
         const orgs = new Map(organizations.map((o) => [String(o.id), o.nombre] as const));
         this.catalog.set(
           locations.map((l) => {
-            const org = orgs.get(String(l.organizationId));
-            return { value: String(l.id), label: org ? `${org} · ${l.nombre}` : l.nombre };
+            const sociedad = orgs.get(String(l.organizationId)) ?? '';
+            const label = sociedad ? `${sociedad} · ${l.nombre}` : l.nombre;
+            return { value: String(l.id), label, nombre: l.nombre, sociedad };
           }),
         );
         this.assigned.set(assigned);

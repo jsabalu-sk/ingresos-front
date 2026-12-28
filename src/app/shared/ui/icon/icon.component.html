@@ -1,1 +1,11 @@
-<img [src]="src()" [width]="size()" [height]="size()" alt="" />
+@if (tinted()) {
+  <span
+    class="bg-current"
+    [style.width.px]="pixels()"
+    [style.height.px]="pixels()"
+    [style.-webkit-mask]="mask()"
+    [style.mask]="mask()"
+  ></span>
+} @else {
+  <img [src]="src()" [width]="pixels()" [height]="pixels()" alt="" />
+}

@@ -1,5 +1,5 @@
 @if (tray.detail.value(); as request) {
-  <p class="text-sm text-ink-muted">{{ description() }}</p>
+  <app-alert>{{ description() }}</app-alert>
 
   <!-- Resultado (12 · Enviada · 13 · Aprobada / Observada / Corregida / Rechazada / Vencida) -->
   @if (outcome(); as result) {
@@ -55,18 +55,26 @@
       />
     } @else {
       <div class="flex flex-col gap-3">
-        <h2 class="text-[19px] font-semibold text-ink">
-          {{ tray.isApprover() ? 'Requisitos de la solicitud' : progressTitle() }}
-        </h2>
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-ink">
+            {{ tray.isApprover() ? 'Requisitos de la solicitud' : progressTitle() }}
+          </h2>
+          @if (!tray.isApprover()) {
+            <span class="text-[13px] font-bold text-success">{{ progress.percent() }}%</span>
+          }
+        </div>
         @if (!tray.isApprover()) {
           <app-progress-bar label="Avance de requisitos" [value]="progress.percent()" />
         }
       </div>
 
-      <ul class="flex flex-col gap-4">
+      <ul class="flex flex-col">
         @for (row of rows(); track row.requirement.name) {
-          <li class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div class="flex min-w-0 flex-col sm:w-[42%]">
+          <li
+            class="flex flex-col gap-3 rounded-lg px-3 py-3 even:bg-surface-soft/50 lg:flex-row lg:items-center"
+          >
+            <span class="icon-tile hidden lg:flex"><app-icon name="file-text" tinted /></span>
+            <div class="flex min-w-0 flex-1 flex-col break-words">
               <span class="text-sm font-semibold text-ink">{{ row.requirement.name }}</span>
               <span class="text-xs text-ink-muted">
                 {{ row.requirement.required ? 'Obligatorio' : 'Opcional' }} · Según configuración de
@@ -86,7 +94,7 @@
                 <button
                   appButton
                   type="button"
-                  size="action"
+                  size="sm"
                   (click)="viewing.set(row.requirement.name)"
                 >
                   Ver documentos ({{ row.documents.length }})
@@ -107,7 +115,7 @@
                 <button
                   appButton
                   type="button"
-                  size="action"
+                  size="sm"
                   [variant]="row.documents.length ? 'plain' : 'primary'"
                   (click)="openUpload(row.requirement)"
                 >

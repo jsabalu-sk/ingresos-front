@@ -4,7 +4,6 @@ import { AuthService } from '@core/auth/auth.service';
 import { APP_PATHS } from '@core/config/app-paths';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
-  BreadcrumbComponent,
   ButtonComponent,
   EmptyStateComponent,
   PageTitleComponent,
@@ -37,7 +36,6 @@ const TABS: readonly TabItem<StatusTab>[] = EXTENSION_STATUS_FILTERS.map((f) => 
 @Component({
   selector: 'app-extension-review-page',
   imports: [
-    BreadcrumbComponent,
     PageTitleComponent,
     ButtonComponent,
     EmptyStateComponent,
@@ -55,7 +53,6 @@ export class ExtensionReviewPage {
   private readonly repository = inject(EntryExtensionRepository);
   private readonly auth = inject(AuthService);
 
-  protected readonly breadcrumb = [{ label: 'Solicitudes' }];
   protected readonly tabs = TABS;
   protected readonly pageSizes = ENTRY_PAGE_SIZES;
   /** Enlace a la solicitud: la vista de Administración, que abre por `entry_request_id`. */

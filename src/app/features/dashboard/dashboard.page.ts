@@ -12,6 +12,7 @@ import {
   BadgeComponent,
   ButtonComponent,
   EmptyStateComponent,
+  IconComponent,
   SelectComponent,
   SkeletonComponent,
 } from '@shared/ui';
@@ -29,6 +30,7 @@ const LATEST_COUNT = 5;
     BadgeComponent,
     ButtonComponent,
     EmptyStateComponent,
+    IconComponent,
     SelectComponent,
     SkeletonComponent,
   ],

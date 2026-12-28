@@ -1,28 +1,26 @@
 @let item = result();
-<dl class="grid gap-3 text-sm sm:grid-cols-2">
+<dl class="data-list mb-5 sm:grid-cols-2">
   <div>
-    <dt class="text-xs text-ink-muted">Trabajador</dt>
-    <dd class="font-medium text-ink">{{ item.persona.nombre || '—' }}</dd>
+    <dt>Trabajador</dt>
+    <dd>{{ item.persona.nombre || '—' }}</dd>
   </div>
   <div>
-    <dt class="text-xs text-ink-muted">Documento</dt>
-    <dd class="font-medium text-ink">
-      {{ item.persona.tipoDocumento }} {{ item.persona.numeroDocumento }}
-    </dd>
+    <dt>Documento</dt>
+    <dd>{{ item.persona.tipoDocumento }} {{ item.persona.numeroDocumento }}</dd>
   </div>
 </dl>
 
 <div
   class="flex flex-col gap-3 rounded-lg border p-4"
-  [class.border-emerald-300]="item.autorizado"
-  [class.bg-emerald-50]="item.autorizado"
-  [class.border-red-300]="!item.autorizado"
-  [class.bg-red-50]="!item.autorizado"
+  [class.border-success/30]="item.autorizado"
+  [class.bg-success-soft]="item.autorizado"
+  [class.border-danger/30]="!item.autorizado"
+  [class.bg-danger-soft]="!item.autorizado"
 >
   <p
     class="text-[15px] font-semibold"
-    [class.text-emerald-800]="item.autorizado"
-    [class.text-red-800]="!item.autorizado"
+    [class.text-success]="item.autorizado"
+    [class.text-danger]="!item.autorizado"
   >
     {{ item.autorizado ? 'Acceso autorizado' : 'Acceso no autorizado' }}
   </p>
@@ -33,7 +31,7 @@
     @if (marking()) {
       <span class="text-sm text-ink-muted" role="status">Registrando marca…</span>
     } @else if (error()) {
-      <p class="text-sm text-red-700" role="alert">{{ error() }}</p>
+      <p class="text-sm text-danger" role="alert">{{ error() }}</p>
       <button appButton type="button" variant="plain" size="sm" (click)="retry.emit()">
         Reintentar marca
       </button>

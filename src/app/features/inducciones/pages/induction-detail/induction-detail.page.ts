@@ -21,7 +21,10 @@ import { DATE_RANGE_MESSAGE, controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
 import { dateRangeValidator } from '@shared/forms/validators';
 import {
+  AlertComponent,
+  BadgeComponent,
   ButtonComponent,
+  CardComponent,
   FormFieldComponent,
   IconComponent,
   ModalComponent,
@@ -39,9 +42,18 @@ import {
 } from '../../models/induction.model';
 
 const ACCEPTED_FILES = 'application/pdf,image/*';
-const RESULTS: readonly { value: InductionResult; label: string }[] = [
-  { value: INDUCTION_STATUS.APROBADO, label: 'Aprobado' },
-  { value: INDUCTION_STATUS.DESAPROBADO, label: 'Desaprobado' },
+const RESULTS: readonly { value: InductionResult; label: string; checkedClass: string }[] = [
+  {
+    value: INDUCTION_STATUS.APROBADO,
+    label: 'Aprobado',
+    checkedClass:
+      'has-checked:border-success/50 has-checked:bg-success-soft has-checked:text-success',
+  },
+  {
+    value: INDUCTION_STATUS.DESAPROBADO,
+    label: 'Desaprobado',
+    checkedClass: 'has-checked:border-danger/50 has-checked:bg-danger-soft has-checked:text-danger',
+  },
 ];
 
 @Component({
@@ -50,7 +62,10 @@ const RESULTS: readonly { value: InductionResult; label: string }[] = [
     ReactiveFormsModule,
     RouterLink,
     PageTitleComponent,
+    AlertComponent,
+    BadgeComponent,
     ButtonComponent,
+    CardComponent,
     FormFieldComponent,
     IconComponent,
     ModalComponent,
@@ -157,16 +172,14 @@ export class InductionDetailPage {
 
   /** Asocia a la inducción el archivo que subió el modal. */
   protected readonly registerEvidence = (file: StoredFile): Observable<void> =>
-    this.repository
-      .addEvidence(this.id(), file.id)
-      .pipe(
-        tap(() =>
-          this.uploaded.set({
-            nombre: file.nombre || 'Evidencia',
-            storageKey: file.storageKey || null,
-          }),
-        ),
-      );
+    this.repository.addEvidence(this.id(), file.id).pipe(
+      tap(() =>
+        this.uploaded.set({
+          nombre: file.nombre || 'Evidencia',
+          storageKey: file.storageKey || null,
+        }),
+      ),
+    );
 
   /** Avisa y vuelve a pedir el detalle tras cargar la evidencia. */
   protected onEvidenceSaved(): void {

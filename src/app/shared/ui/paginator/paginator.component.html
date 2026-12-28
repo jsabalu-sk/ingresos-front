@@ -12,12 +12,12 @@
   } @else {
     <span>Página {{ page() }} de {{ totalPages() }}</span>
   }
-  <button appButton variant="outline" size="sm" [disabled]="page() <= 1" (click)="go(page() - 1)">
+  <button appButton variant="plain" size="sm" [disabled]="page() <= 1" (click)="go(page() - 1)">
     Anterior
   </button>
   <button
     appButton
-    variant="outline"
+    variant="plain"
     size="sm"
     [disabled]="page() >= totalPages()"
     (click)="go(page() + 1)"

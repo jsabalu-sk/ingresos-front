@@ -1,5 +1,5 @@
 <app-modal
-  size="sm"
+  size="md"
   [texts]="texts()"
   [open]="!!owner()"
   [busy]="submission.saving()"
@@ -16,26 +16,35 @@
         <button appButton type="button" size="action" (click)="load()">Reintentar</button>
       </app-empty-state>
     } @else {
-      <section class="flex flex-col gap-2" aria-label="Sedes asignadas">
-        <p class="text-xs text-ink-muted">Sedes asignadas</p>
-        <ul class="flex flex-col divide-y divide-divider">
+      <section class="flex flex-col gap-2" [attr.aria-label]="description()">
+        <p class="text-[13px] font-semibold text-ink">{{ description() }}</p>
+        <ul class="flex flex-col gap-2">
           @for (sede of assigned(); track sede.id || sede.locationId) {
-            <li class="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-              <span class="min-w-0 flex-1 text-[13px] text-ink">{{ label(sede) }}</span>
+            @let place = placeOf(sede);
+            <li
+              class="flex items-center gap-3 rounded-[10px] border border-divider bg-surface-soft/50 px-3.5 py-2.5"
+            >
+              <span class="icon-tile size-9"><app-icon name="building" [size]="18" tinted /></span>
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="text-[13px] font-semibold text-ink">{{ place.nombre }}</span>
+                @if (place.sociedad) {
+                  <span class="text-xs text-ink-muted">{{ place.sociedad }}</span>
+                }
+              </span>
               <button
                 appButton
                 type="button"
-                variant="plain"
+                variant="danger-plain"
                 size="sm"
                 [disabled]="!sede.id || !!removing()"
-                [attr.aria-label]="'Quitar ' + label(sede)"
+                [attr.aria-label]="'Quitar ' + place.nombre"
                 (click)="remove(sede)"
               >
                 {{ removing() === sede.id ? 'Quitando…' : 'Quitar' }}
               </button>
             </li>
           } @empty {
-            <li class="text-[13px] text-ink">Sin sedes asignadas.</li>
+            <li class="text-[13px] text-ink-muted">Sin sedes asignadas.</li>
           }
         </ul>
       </section>

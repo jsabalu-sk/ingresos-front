@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FieldLabelComponent } from '../field-label/field-label.component';
-import { IconComponent } from '../icon/icon.component';
+import { IconComponent, IconName } from '../icon/icon.component';
 
 export interface SelectOption {
   readonly value: string;
@@ -31,14 +31,14 @@ let nextId = 0;
 
 /**
  * Select del portal. Funciona con formularios reactivos (`formControlName`) o con `[(value)]`.
- * Con `label`, el texto va sobre el borde superior izquierdo; sin él, solo el select (la etiqueta la pone
+ * Con `label`, el texto va encima; sin él, solo el select (la etiqueta la pone
  * `app-form-field` con `for` = `inputId`, o `ariaLabel`).
  */
 @Component({
   selector: 'app-select',
   imports: [FieldLabelComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'group relative block' },
+  host: { class: 'block' },
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true },
   ],
@@ -47,7 +47,7 @@ let nextId = 0;
 export class SelectComponent implements ControlValueAccessor {
   readonly options = input.required<readonly SelectOption[]>();
   readonly value = model('');
-  /** Texto sobre el borde. Si no se pasa, no se muestra. */
+  /** Texto encima del select. Si no se pasa, no se muestra. */
   readonly label = input<string>();
   /** Nombre para lectores de pantalla cuando no hay etiqueta. */
   readonly ariaLabel = input<string>();
@@ -55,9 +55,11 @@ export class SelectComponent implements ControlValueAccessor {
   readonly inputId = input<string>();
   /** Opción vacía y deshabilitada que se ve mientras no hay valor (ej. "Seleccionar"). */
   readonly placeholder = input<string>();
+  /** Icono a la izquierda del valor. */
+  readonly icon = input<IconName>();
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** `sm`: 32 px y texto pequeño (paginador). */
+  /** `sm`: 36 px y texto pequeño (paginador). */
   readonly size = input<'md' | 'sm'>('md');
 
   private readonly autoId = `app-select-${nextId++}`;
@@ -67,8 +69,8 @@ export class SelectComponent implements ControlValueAccessor {
   /** `field-control` (borde, foco, error) + sin flecha nativa y espacio para la propia. */
   protected readonly classes = computed(() =>
     this.size() === 'sm'
-      ? 'field-control cursor-pointer appearance-none h-8! pl-2! pr-8 text-xs!'
-      : 'field-control cursor-pointer appearance-none pr-10',
+      ? 'field-control cursor-pointer appearance-none h-9! pl-2.5! pr-8 text-xs!'
+      : `field-control cursor-pointer appearance-none pr-10 ${this.icon() ? 'pl-10!' : ''}`,
   );
   protected readonly arrowClasses = computed(
     () =>

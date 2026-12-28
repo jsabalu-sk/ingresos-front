@@ -1,20 +1,7 @@
-@if (labelAbove() && label()) {
-  <label [attr.for]="for()" class="text-sm leading-[1.5] font-semibold text-ink">
-    {{ label() }}
-    @if (required()) {
-      <span class="text-red-500">*</span>
-    }
-  </label>
+@if (label()) {
+  <app-field-label [for]="for()" [required]="required()">{{ label() }}</app-field-label>
 }
-<!-- Si no, la etiqueta va sobre el borde superior izquierdo del campo proyectado (input, app-select, textarea…). -->
-<div class="group relative">
-  @if (!labelAbove() && label()) {
-    <app-field-label [for]="for()" [required]="required()" [invalid]="!!error()">
-      {{ label() }}
-    </app-field-label>
-  }
-  <ng-content />
-</div>
+<ng-content />
 @if (error()) {
   <p class="form-error" role="alert">{{ error() }}</p>
 } @else if (hint()) {

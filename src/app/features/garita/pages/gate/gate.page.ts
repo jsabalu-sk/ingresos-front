@@ -13,6 +13,7 @@ import { documentNumber, revalidateOn } from '@shared/forms/validators';
 import {
   BadgeComponent,
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
   FormFieldComponent,
   IconComponent,
@@ -40,8 +41,15 @@ import {
 const EMPLOYEE_MARK_ERROR = 'No se pudo registrar la marca. Inténtalo de nuevo.';
 
 const MODES: readonly TabItem<GateMode>[] = [
-  { value: 'visitor', label: 'Visitante' },
-  { value: 'employee', label: 'Trabajador' },
+  { value: 'visitor', label: 'Visitante', icon: 'users' },
+  { value: 'employee', label: 'Trabajador', icon: 'user-check' },
+];
+
+type RecordTab = 'planned' | 'marks';
+
+const RECORD_TABS: readonly TabItem<RecordTab>[] = [
+  { value: 'planned', label: 'Ingresos programados' },
+  { value: 'marks', label: 'Marcas registradas' },
 ];
 
 /** Estado de la última búsqueda. */
@@ -59,6 +67,7 @@ type SearchState =
     PageTitleComponent,
     FormFieldComponent,
     ButtonComponent,
+    CardComponent,
     BadgeComponent,
     EmptyStateComponent,
     IconComponent,
@@ -89,6 +98,10 @@ export class GatePage {
   });
 
   protected readonly modes = MODES;
+  protected readonly recordTabs = RECORD_TABS;
+  protected readonly recordTab = signal<RecordTab>('planned');
+  /** Registros desplegados bajo la verificación. */
+  protected readonly recordsOpen = signal(false);
   protected readonly mode = signal<GateMode>('visitor');
   private readonly whenMode = (mode: GateMode) => () => (this.mode() === mode ? true : undefined);
 
@@ -210,9 +223,7 @@ export class GatePage {
     });
     this.search();
     // Solo <main> hace scroll: se lleva la vista al resultado.
-    document
-      .getElementById('gate-result-title')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('gate-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /** Limpia el formulario y el resultado para la siguiente persona. */

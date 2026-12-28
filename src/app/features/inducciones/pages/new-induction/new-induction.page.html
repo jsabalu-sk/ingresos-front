@@ -2,40 +2,35 @@
   title="Registra nueva inducción"
   description="Completa los datos de la persona y selecciona el tipo de inducción."
 >
-  <a appButton variant="plain" size="action" [routerLink]="paths.inductions">← Volver</a>
+  <a appButton variant="plain" size="action" [routerLink]="paths.inductions">
+    <app-icon name="arrow-left" tinted />Volver
+  </a>
 </app-page-title>
 
-<form
-  class="panel flex flex-col gap-6 p-5 sm:p-7"
-  [formGroup]="form"
-  (ngSubmit)="submit()"
-  novalidate
->
-  <div class="flex flex-col gap-1 leading-[1.45]">
-    <h2 class="text-lg font-semibold text-ink">Datos de la persona</h2>
-    <p class="text-xs text-ink-muted">Todos los campos son obligatorios.</p>
-  </div>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <app-card title="Datos de la persona" subtitle="Todos los campos son obligatorios.">
+    <app-person-fields
+      idPrefix="induccion"
+      [group]="form.controls.persona"
+      [submitted]="submitted()"
+    >
+      <app-form-field label="Tipo de inducción" for="tipo">
+        <app-select inputId="tipo" [options]="inductionTypes" formControlName="tipo" />
+      </app-form-field>
+    </app-person-fields>
 
-  <app-person-fields
-    idPrefix="induccion"
-    [group]="form.controls.persona"
-    [submitted]="submitted()"
-  >
-    <app-form-field label="Tipo de inducción" for="tipo">
-      <app-select
-        inputId="tipo"
-        [options]="inductionTypes"
-        formControlName="tipo"
-      />
-    </app-form-field>
-  </app-person-fields>
+    @if (submission.errorText()) {
+      <p class="form-error mt-5" role="alert">{{ submission.errorText() }}</p>
+    }
 
-  @if (submission.errorText()) {
-    <p class="form-error" role="alert">{{ submission.errorText() }}</p>
-  }
-
-  <div class="flex justify-end gap-3 pt-2">
-    <a appButton variant="plain" size="action" [routerLink]="paths.inductions">Cancelar</a>
-    <button appButton type="submit" size="action" [loading]="submission.saving()">Crear inducción</button>
-  </div>
+    <div card-footer class="contents">
+      <a appButton variant="plain" size="action" [routerLink]="paths.inductions">Cancelar</a>
+      <button appButton type="submit" size="action" [loading]="submission.saving()">
+        @if (!submission.saving()) {
+          <app-icon name="plus" tinted />
+        }
+        Crear inducción
+      </button>
+    </div>
+  </app-card>
 </form>

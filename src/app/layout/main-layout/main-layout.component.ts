@@ -4,16 +4,17 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { TenantService } from '@core/tenant/tenant.service';
 import { APP_PATHS } from '@core/config/app-paths';
+import { IconComponent } from '@shared/ui';
 import { UserMenuComponent } from '../components/user-menu/user-menu.component';
 import { NavigationService } from '../navigation/navigation.service';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserMenuComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, UserMenuComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // overflow-hidden: la página nunca hace scroll; solo <main> (y el menú) tienen scroll propio.
   host: {
-    class: 'safe-area flex h-dvh flex-col overflow-hidden',
+    class: 'safe-area flex h-dvh overflow-hidden',
     '(document:keydown.escape)': 'sidebarOpen.set(false)',
   },
   templateUrl: './main-layout.component.html',

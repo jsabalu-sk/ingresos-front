@@ -1,15 +1,16 @@
-<p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">Plataforma</p>
-<app-page-title title="Empresas" description="Administra las empresas que usan la plataforma." />
+<app-page-title title="Empresas" description="Administra las empresas que usan la plataforma.">
+  <button appButton type="button" size="action" (click)="formOpen.set(true)">
+    <app-icon name="plus" tinted />Nueva empresa
+  </button>
+</app-page-title>
 
-<div>
-  <button appButton type="button" size="action" (click)="formOpen.set(true)">Nueva empresa</button>
-</div>
+<app-card flat title="Empresas registradas" [attr.aria-busy]="catalog.isLoading()">
+  @if (items().length; as count) {
+    <span card-actions class="text-xs font-semibold text-ink-muted">{{
+      count === 1 ? '1 empresa' : count + ' empresas'
+    }}</span>
+  }
 
-<section
-  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
-  aria-label="Empresas de la plataforma"
-  [attr.aria-busy]="catalog.isLoading()"
->
   @if (catalog.error()) {
     <app-empty-state align="start" tone="error" title="No pudimos cargar las empresas">
       <button appButton type="button" size="action" (click)="catalog.reload()">Reintentar</button>
@@ -17,7 +18,7 @@
   } @else if (catalog.isLoading() && !catalog.value()) {
     <app-skeleton [rows]="3" />
   } @else if (items().length === 0) {
-    <app-empty-state align="start" title="No hay empresas registradas">
+    <app-empty-state icon="building" title="No hay empresas registradas">
       <button appButton type="button" size="action" (click)="formOpen.set(true)">
         Crear primera empresa
       </button>
@@ -35,26 +36,33 @@
     </ul>
 
     <div class="hidden overflow-x-auto sm:block">
-      <table class="w-full min-w-160 border-separate border-spacing-0 text-left">
-        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+      <table class="data-table min-w-160">
+        <thead>
           <tr>
-            <th class="w-20 rounded-l-md bg-table-head p-3 font-semibold">Id</th>
-            <th class="bg-table-head p-3 font-semibold">Nombre</th>
-            <th class="rounded-r-md bg-table-head p-3 font-semibold">Descripción</th>
+            <th class="w-20">ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
           </tr>
         </thead>
-        <tbody class="text-[13px] text-ink">
+        <tbody>
           @for (company of items(); track company.id) {
             <tr>
-              <td class="border-b border-divider px-3 py-4 text-ink-muted">{{ company.id }}</td>
-              <td class="border-b border-divider px-3 py-4 font-medium">{{ company.nombre }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ company.descripcion || '—' }}</td>
+              <td>{{ company.id }}</td>
+              <td class="cell-main">
+                <span class="flex items-center gap-3">
+                  <span class="icon-tile size-9"
+                    ><app-icon name="building" [size]="18" tinted
+                  /></span>
+                  {{ company.nombre }}
+                </span>
+              </td>
+              <td>{{ company.descripcion || '—' }}</td>
             </tr>
           }
         </tbody>
       </table>
     </div>
   }
-</section>
+</app-card>
 
 <app-company-form-modal [(open)]="formOpen" (saved)="onSaved()" />

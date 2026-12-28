@@ -22,12 +22,7 @@
     </div>
 
     <div class="flex flex-col gap-4.5">
-      <app-form-field
-        labelAbove
-        label="Correo electrónico"
-        for="email"
-        [error]="fieldError('email')"
-      >
+      <app-form-field label="Correo electrónico" for="email" [error]="fieldError('email')">
         <app-input-group icon="mail" [invalid]="!!fieldError('email')">
           <input
             id="email"
@@ -40,7 +35,7 @@
         </app-input-group>
       </app-form-field>
 
-      <app-form-field labelAbove label="Contraseña" for="password" [error]="fieldError('password')">
+      <app-form-field label="Contraseña" for="password" [error]="fieldError('password')">
         <app-input-group icon="lock" [invalid]="!!fieldError('password')">
           <input
             id="password"
@@ -67,14 +62,7 @@
       <p class="form-error" role="alert">{{ submission.errorText() }}</p>
     }
 
-    <button
-      appButton
-      variant="accent"
-      type="submit"
-      size="lg"
-      block
-      [loading]="submission.saving()"
-    >
+    <button appButton type="submit" size="lg" block [loading]="submission.saving()">
       <span class="flex-1 text-center">Iniciar sesión</span>
       <app-icon name="arrow-right-inverse" />
     </button>

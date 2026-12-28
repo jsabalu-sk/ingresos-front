@@ -2,14 +2,15 @@
   title="Inducciones"
   description="Consulta los datos de cada persona y continúa su evaluación desde el detalle."
 >
-  <a appButton size="action" [routerLink]="paths.inductionNew">Nueva inducción</a>
+  <a appButton size="action" [routerLink]="paths.inductionNew">
+    <app-icon name="plus" tinted />Nueva inducción
+  </a>
 </app-page-title>
 
-<section class="panel flex flex-col gap-5 p-5 sm:p-7">
-  <div class="flex items-start gap-4 leading-[1.45]">
-    <h2 class="flex-1 text-[17px] font-semibold text-ink">Inducciones registradas</h2>
-    <span class="text-xs whitespace-nowrap text-ink-muted">{{ totalLabel() }}</span>
-  </div>
+<app-card title="Inducciones registradas">
+  <span card-actions class="text-xs font-semibold whitespace-nowrap text-ink-muted">{{
+    totalLabel()
+  }}</span>
 
   @if (inductions.isLoading()) {
     <div class="flex justify-center py-8"><app-spinner /></div>
@@ -22,41 +23,33 @@
     </p>
   } @else {
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[860px] border-separate border-spacing-0 text-left leading-[1.45]">
-        <thead class="text-[11px] font-semibold text-ink-muted">
+      <table class="data-table min-w-[860px]">
+        <thead>
           <tr>
-            <th class="rounded-l-md bg-table-head p-3 font-semibold">Documento</th>
-            <th class="bg-table-head p-3 font-semibold">Nombre</th>
-            <th class="bg-table-head p-3 font-semibold">Apellido paterno</th>
-            <th class="bg-table-head p-3 font-semibold">Apellido materno</th>
-            <th class="bg-table-head p-3 font-semibold">Tipo de inducción</th>
-            <th class="bg-table-head p-3 font-semibold">Estado del ciclo</th>
-            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acción</th>
+            <th>Documento</th>
+            <th>Nombre</th>
+            <th>Apellido paterno</th>
+            <th>Apellido materno</th>
+            <th>Tipo de inducción</th>
+            <th>Estado del ciclo</th>
+            <th>Acción</th>
           </tr>
         </thead>
-        <tbody class="text-[13px] text-ink">
+        <tbody>
           @for (item of items(); track item.id) {
             <tr>
-              <td class="px-3 py-5.5">
-                <span class="block text-[11px] font-medium text-ink-muted">{{
-                  item.persona.tipoDocumento
-                }}</span>
-                <span class="block font-medium">{{ item.persona.numeroDocumento }}</span>
+              <td>
+                <span class="block text-[11px]">{{ item.persona.tipoDocumento }}</span>
+                <span class="cell-main block">{{ item.persona.numeroDocumento }}</span>
               </td>
-              <td class="px-3 py-5.5 font-medium">{{ item.persona.nombre }}</td>
-              <td class="px-3 py-5.5">{{ item.persona.apellidoPaterno }}</td>
-              <td class="px-3 py-5.5">{{ item.persona.apellidoMaterno }}</td>
-              <td class="px-3 py-5.5">{{ typeLabel(item.tipo) }}</td>
-              <td class="px-3 py-5.5"><app-induction-status [status]="item.estado" /></td>
-              <td class="px-3 py-5.5">
-                <a
-                  appButton
-                  variant="plain"
-                  size="action"
-                  class="h-11! w-25"
-                  [routerLink]="[paths.inductions, item.id]"
-                >
-                  Ver detalle
+              <td class="cell-main">{{ item.persona.nombre }}</td>
+              <td>{{ item.persona.apellidoPaterno }}</td>
+              <td>{{ item.persona.apellidoMaterno }}</td>
+              <td>{{ typeLabel(item.tipo) }}</td>
+              <td><app-induction-status [status]="item.estado" /></td>
+              <td>
+                <a appButton variant="plain" size="sm" [routerLink]="[paths.inductions, item.id]">
+                  Ver detalle<app-icon name="arrow-right" [size]="14" tinted />
                 </a>
               </td>
             </tr>
@@ -72,11 +65,18 @@
     </div>
   }
 
-  <div class="flex flex-col gap-1.5 border-t border-divider pt-4 text-xs leading-[1.45]">
+  <div class="mt-5 flex flex-col gap-2 text-xs leading-[1.45]">
     <p class="font-semibold text-ink">Estado del ciclo</p>
-    <p class="text-ink-muted">
-      Pendiente: sin iniciar &nbsp;·&nbsp; En progreso: evaluación iniciada &nbsp;·&nbsp;
-      Completado: evaluación terminada
-    </p>
+    <ul class="flex flex-wrap gap-x-6 gap-y-1.5">
+      @for (item of legend; track item.label) {
+        <li class="flex items-center gap-1.5 text-ink-muted">
+          <span class="size-2 rounded-full" [class]="item.dot" aria-hidden="true"></span>
+          <span
+            ><strong class="font-semibold text-ink">{{ item.label }}:</strong>
+            {{ item.detail }}</span
+          >
+        </li>
+      }
+    </ul>
   </div>
-</section>
+</app-card>

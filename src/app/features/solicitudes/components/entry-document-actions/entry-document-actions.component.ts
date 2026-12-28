@@ -7,13 +7,13 @@ import {
   output,
 } from '@angular/core';
 import { FileOpenerService } from '@core/files';
-import { ButtonComponent } from '@shared/ui';
+import { ButtonComponent, IconComponent } from '@shared/ui';
 import { EntryDocument, isObservedDocument, isReviewedDocument } from '../../models';
 
 /** Acciones de un documento cargado: ver, reemplazar y quitar (solicitante) o aprobar, observar y revertir (revisor). */
 @Component({
   selector: 'app-entry-document-actions',
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-wrap items-center gap-3' },
   templateUrl: './entry-document-actions.component.html',

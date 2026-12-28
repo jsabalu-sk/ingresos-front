@@ -1,5 +1,6 @@
 @if (tray.detail.value(); as request) {
   <app-entry-extensions-panel
+    class="panel p-5 sm:p-7"
     [requestId]="request.requestId"
     [requestStatus]="ctx.review.estado()"
     [currentEnd]="request.fin"

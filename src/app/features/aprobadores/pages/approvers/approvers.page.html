@@ -1,32 +1,26 @@
-@if (company()) {
-  <p class="text-[11px] font-semibold tracking-[0.4px] text-ink-muted uppercase">{{ company() }}</p>
-}
 <app-page-title
   title="Aprobadores"
-  description="Asocia usuarios a las sedes donde aprueban, según su perfil: Gestor, Seguridad o Salud ocupacional."
-/>
-
-<div>
-  <button appButton type="button" size="action" (click)="assignOpen.set(true)">
-    Asociar usuario
-  </button>
-</div>
-
-<section
-  class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-6"
-  aria-label="Usuarios asociados a sedes"
-  [attr.aria-busy]="assignments.isLoading()"
+  description="Asocia usuarios a las sedes donde aprueban según su perfil."
 >
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <h2 class="text-[17px] font-semibold text-ink">Usuarios asociados</h2>
-    <app-select
-      class="min-w-48"
-      label="Perfil"
-      [options]="profiles"
-      [value]="query().profile"
-      (valueChange)="filterProfile($event)"
-    />
-  </div>
+  <button appButton type="button" size="action" (click)="assignOpen.set(true)">
+    <app-icon name="plus" tinted />Asociar usuario
+  </button>
+</app-page-title>
+
+<app-card flat title="Usuarios asociados" [attr.aria-busy]="assignments.isLoading()">
+  @if (assignments.value()) {
+    <span card-actions class="text-xs font-semibold text-ink-muted">{{
+      total() === 1 ? '1 asociación' : total() + ' asociaciones'
+    }}</span>
+  }
+  <app-tabs
+    class="mb-4"
+    variant="underline"
+    label="Perfil"
+    [items]="profiles"
+    [value]="query().profile"
+    (valueChange)="filterProfile($event)"
+  />
 
   @if (assignments.error()) {
     <app-empty-state align="start" tone="error" title="No pudimos cargar los aprobadores">
@@ -38,7 +32,7 @@
     <app-skeleton [rows]="3" />
   } @else if (rows().length === 0) {
     <app-empty-state
-      align="start"
+      icon="user-check"
       title="No hay usuarios asociados"
       message="No hay usuarios con este perfil. Prueba con otro perfil o asocia uno."
     >
@@ -75,7 +69,7 @@
             <button
               appButton
               type="button"
-              variant="plain"
+              variant="danger-plain"
               size="sm"
               [disabled]="!row.id"
               [attr.title]="row.id ? null : noIdHint"
@@ -89,36 +83,39 @@
     </ul>
 
     <div class="hidden overflow-x-auto xl:block">
-      <table class="w-full min-w-[760px] border-separate border-spacing-0 text-left">
-        <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+      <table class="data-table min-w-[760px]">
+        <thead>
           <tr>
-            <th class="rounded-l-md bg-table-head p-3 font-semibold">Usuario</th>
-            <th class="bg-table-head p-3 font-semibold">Correo</th>
-            <th class="bg-table-head p-3 font-semibold">Sede</th>
-            <th class="bg-table-head p-3 font-semibold">Sociedad</th>
-            <th class="bg-table-head p-3 font-semibold">Perfil</th>
-            <th class="rounded-r-md bg-table-head p-3 text-right font-semibold">Acciones</th>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Sede</th>
+            <th>Sociedad</th>
+            <th>Perfil</th>
+            <th>Acción</th>
           </tr>
         </thead>
-        <tbody class="text-[13px] text-ink">
+        <tbody>
           @for (row of rows(); track row.key) {
             <tr>
-              <td class="border-b border-divider px-3 py-4 font-medium">{{ row.usuario }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ row.email || '—' }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ row.sede }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ row.sociedad }}</td>
-              <td class="border-b border-divider px-3 py-4">{{ row.perfil }}</td>
-              <td class="border-b border-divider px-3 py-4 text-right">
+              <td class="cell-main">{{ row.usuario }}</td>
+              <td>{{ row.email || '—' }}</td>
+              <td>{{ row.sede }}</td>
+              <td>{{ row.sociedad }}</td>
+              <td>
+                <app-badge color="primary">{{ row.perfil }}</app-badge>
+              </td>
+              <td>
                 <button
                   appButton
                   type="button"
-                  variant="plain"
+                  variant="danger-ghost"
                   size="sm"
+                  [attr.aria-label]="'Eliminar a ' + row.usuario + ' de ' + row.sede"
                   [disabled]="!row.id"
-                  [attr.title]="row.id ? null : noIdHint"
+                  [attr.title]="row.id ? 'Eliminar' : noIdHint"
                   (click)="deleting.set(row)"
                 >
-                  Eliminar
+                  <app-icon name="trash" tinted />
                 </button>
               </td>
             </tr>
@@ -128,6 +125,7 @@
     </div>
 
     <app-paginator
+      class="px-0! pb-0!"
       [page]="query().page"
       [pageSize]="query().pageSize"
       [total]="total()"
@@ -137,7 +135,7 @@
       (pageSizeChange)="changePageSize($event)"
     />
   }
-</section>
+</app-card>
 
 <app-assign-approver-modal
   [(open)]="assignOpen"
@@ -152,6 +150,7 @@
   [texts]="deleteTexts()"
   [open]="!!deleting()"
   (openChange)="!$event && !removing() && deleting.set(null)"
+  primaryVariant="danger"
   [busy]="removing()"
   (primary)="remove()"
 />

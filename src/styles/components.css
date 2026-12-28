@@ -1,6 +1,6 @@
 /*
  * Solo clases que se usan en muchas plantillas. El estilo propio de un componente va en su .html con Tailwind
- * (p. ej. la etiqueta sobre el borde está en app-field-label y la flecha del select en app-select).
+ * (p. ej. la etiqueta está en app-field-label y la flecha del select en app-select).
  */
 @layer components {
   .form-error {
@@ -13,27 +13,13 @@
       env(safe-area-inset-left);
   }
 
-  /* Pantallas de acceso: paleta y letra propias; los componentes compartidos las toman de estas variables. */
+  /* Pantallas de acceso: siempre con el color de la plataforma, aunque la última empresa tenga el suyo. */
   .access {
     --brand-primary: #1e5f8e;
     --brand-primary-hover: #184d73;
     --brand-primary-soft: #e4f2fa;
-    --color-ink: #15384f;
-    --color-ink-muted: #536f85;
-    --color-eyebrow: #1b6398;
-    --color-link: #1b6398;
-    --color-placeholder: #6b8295;
-    --color-field-border: #c6daea;
-    --color-divider: #d9e7f1;
+    --brand-accent: #0093e4;
     --color-canvas: #f5f9fc;
-    --color-surface-soft: #edf6fb;
-    --color-option: #f0f8fd;
-    --color-option-border: #9fcff0;
-    --color-option-icon: #dceef9;
-    --color-confirm: #e4f2fa;
-    --color-step-idle: #e8eff4;
-    --color-step-idle-ink: #536f85;
-    font-family: 'Montserrat', var(--default-font-family), sans-serif;
     @apply bg-canvas text-ink;
   }
 
@@ -47,15 +33,54 @@
     @apply rounded-[14px] border border-divider bg-white;
   }
 
-  /* Campo del portal: 48 px, borde field-border, radio 8 px. Inputs, textarea y el <select> de app-select. */
+  /* Cuadro celeste con un icono (vacíos, archivos). */
+  .icon-tile {
+    @apply flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-confirm text-link;
+  }
+
+  /* Ficha de datos: etiqueta pequeña y valor debajo. Va en el <dl>, con un <div> por dato. */
+  .data-list {
+    @apply grid gap-x-6 gap-y-4 leading-[1.45];
+
+    dt {
+      @apply text-xs text-ink-muted;
+    }
+
+    dd {
+      @apply text-sm font-semibold break-words text-ink;
+    }
+  }
+
+  /* Tabla del portal. `cell-main`: dato principal de la fila. */
+  .data-table {
+    @apply w-full border-separate border-spacing-0 text-left text-[13px] leading-[1.45] text-ink-muted;
+
+    th {
+      @apply bg-table-head px-3 py-3 text-xs font-semibold text-ink first:rounded-l-lg last:rounded-r-lg;
+    }
+
+    td {
+      @apply border-b border-divider px-3 py-3.5;
+    }
+
+    tbody tr:nth-child(even) td {
+      @apply bg-[#f8fbfd];
+    }
+
+    .cell-main {
+      @apply font-semibold text-ink;
+    }
+  }
+
+  /* Campo del portal: 48 px, borde field-border, radio 9 px. Inputs, textarea y el <select> de app-select. */
   .field-control {
-    @apply h-12 w-full rounded-lg border border-field-border bg-white px-3.5 text-sm leading-[1.45] text-ink
+    @apply h-12 w-full rounded-[9px] border border-field-border bg-white px-3.5 text-sm leading-[1.45] text-ink
       outline-none placeholder:text-placeholder
       focus:border-primary focus:ring-2 focus:ring-primary/20
       disabled:cursor-not-allowed disabled:bg-field-disabled;
   }
 
-  /* Varias líneas: alto según `rows` y aire arriba, para que el texto no quede bajo la etiqueta del borde. */
+  /* Varias líneas: alto según `rows`. */
   textarea.field-control {
     @apply h-auto resize-y py-3;
   }

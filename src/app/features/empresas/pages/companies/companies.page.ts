@@ -5,7 +5,9 @@ import { ToastService } from '@core/services/toast.service';
 import { CompanyService } from '@core/tenant/company.service';
 import {
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
+  IconComponent,
   PageTitleComponent,
   SkeletonComponent,
 } from '@shared/ui';
@@ -17,7 +19,9 @@ import { CompanyFormModalComponent } from '../../components/company-form-modal/c
   imports: [
     PageTitleComponent,
     ButtonComponent,
+    CardComponent,
     EmptyStateComponent,
+    IconComponent,
     SkeletonComponent,
     CompanyFormModalComponent,
   ],

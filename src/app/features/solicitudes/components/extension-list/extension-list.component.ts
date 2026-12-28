@@ -9,7 +9,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { FileOpenerService } from '@core/files';
 import { FormatService } from '@core/format/format.service';
-import { BadgeComponent, ButtonComponent } from '@shared/ui';
+import { BadgeComponent, ButtonComponent, IconComponent } from '@shared/ui';
 import {
   EntryExtension,
   ExtensionDecision,
@@ -20,7 +20,7 @@ import {
 /** Lista de ampliaciones: fechas, motivo, documentos, revisión y, si se puede, Aprobar / Rechazar. */
 @Component({
   selector: 'app-extension-list',
-  imports: [RouterLink, BadgeComponent, ButtonComponent],
+  imports: [RouterLink, BadgeComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './extension-list.component.html',
 })

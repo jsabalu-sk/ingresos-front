@@ -3,11 +3,12 @@ import { forkJoin } from 'rxjs';
 import { MODAL_TEXTS } from '@core/config/modal-texts';
 import { Location, LocationRepository, Organization } from '@core/locations';
 import { ToastService } from '@core/services/toast.service';
-import { TenantService } from '@core/tenant/tenant.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
+  IconComponent,
   PageTitleComponent,
   SkeletonComponent,
 } from '@shared/ui';
@@ -27,7 +28,9 @@ interface OrganizationGroup {
   imports: [
     PageTitleComponent,
     ButtonComponent,
+    CardComponent,
     EmptyStateComponent,
+    IconComponent,
     SkeletonComponent,
     LocationFormModalComponent,
   ],
@@ -38,10 +41,6 @@ interface OrganizationGroup {
 export class OrganizationsPage {
   private readonly repository = inject(LocationRepository);
   private readonly toast = inject(ToastService);
-
-  private readonly tenants = inject(TenantService);
-
-  protected readonly company = computed(() => this.tenants.current()?.nombre ?? '');
 
   protected readonly catalog = tenantResource({
     stream: () =>
@@ -60,12 +59,21 @@ export class OrganizationsPage {
     }));
   });
 
+  protected readonly totalLabel = computed(
+    () =>
+      `${this.countLabel(this.organizations().length, 'sociedad', 'sociedades')} · ${this.countLabel(this.catalog.value()?.locations.length ?? 0, 'sede')}`,
+  );
+
   /** Sociedades contraídas (por defecto todas desplegadas). */
   protected readonly collapsed = signal<ReadonlySet<string>>(new Set());
 
   protected readonly modalOpen = signal(false);
   protected readonly modalKind = signal<LocationFormKind>('organization');
   protected readonly modalOrganizationId = signal<string | null>(null);
+
+  protected countLabel(count: number, one: string, many = `${one}s`): string {
+    return `${count} ${count === 1 ? one : many}`;
+  }
 
   protected toggle(id: string): void {
     this.collapsed.update((ids) => {

@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { APP_PATHS } from '@core/config/app-paths';
 import { trayProfileLabel } from '@core/config/profiles';
 import { ENTRY_SECTIONS, EntryTypeCatalog, EntryTypeConfig } from '@core/entry-types';
-import { TenantService } from '@core/tenant/tenant.service';
 import {
   BadgeComponent,
   ButtonComponent,
@@ -11,6 +10,7 @@ import {
   PageTitleComponent,
   SkeletonComponent,
 } from '@shared/ui';
+import { SaveScopeNoteComponent } from '../../components/save-scope-note/save-scope-note.component';
 
 /** P-13 · Tipos de ingreso de la empresa (lista). */
 @Component({
@@ -22,17 +22,16 @@ import {
     EmptyStateComponent,
     PageTitleComponent,
     SkeletonComponent,
+    SaveScopeNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-5' },
   templateUrl: './entry-types.page.html',
 })
 export class EntryTypesPage {
-  private readonly tenants = inject(TenantService);
   /** Solo datos locales: documentos y motivos se ven (y piden al backend) al editar cada tipo. */
   protected readonly catalog = inject(EntryTypeCatalog);
 
-  protected readonly company = computed(() => this.tenants.current()?.nombre ?? '');
   protected readonly sections = ENTRY_SECTIONS;
   protected readonly profileLabel = trayProfileLabel;
 

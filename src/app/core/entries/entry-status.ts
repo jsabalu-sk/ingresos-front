@@ -1,4 +1,4 @@
-export type StatusColor = 'slate' | 'info' | 'success' | 'danger';
+export type StatusColor = 'slate' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface StatusView {
   readonly label: string;

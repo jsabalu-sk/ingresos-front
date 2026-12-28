@@ -12,7 +12,7 @@ export type ExtensionStatus = (typeof EXTENSION_STATUS)[keyof typeof EXTENSION_S
 export type ExtensionDecision = Exclude<ExtensionStatus, 'PENDING'>;
 
 export const EXTENSION_STATUS_VIEW: StatusViewMap = {
-  PENDING: { label: 'Pendiente', color: 'info' },
+  PENDING: { label: 'Pendiente', color: 'warning' },
   APPROVED: { label: 'Aprobada', color: 'success' },
   REJECTED: { label: 'Rechazada', color: 'danger' },
 };

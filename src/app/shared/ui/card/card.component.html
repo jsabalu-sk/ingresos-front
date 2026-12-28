@@ -1,14 +1,22 @@
 @if (title()) {
-  <header class="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
-    <div>
-      <h2>{{ title() }}</h2>
+  <header
+    class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 leading-[1.45] sm:px-7"
+    [class]="flat() ? 'pt-5 sm:pt-6' : 'border-b border-divider py-4'"
+  >
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <h2 class="text-lg font-bold text-ink">{{ title() }}</h2>
       @if (subtitle()) {
-        <p class="text-sm text-slate-500">{{ subtitle() }}</p>
+        <p class="text-xs text-ink-muted">{{ subtitle() }}</p>
       }
     </div>
-    <div class="flex items-center gap-2"><ng-content select="[card-actions]" /></div>
+    <div class="flex items-center gap-3 empty:hidden"><ng-content select="[card-actions]" /></div>
   </header>
 }
-<div [class.p-5]="padded()">
+<div class="px-5 sm:px-7" [class]="flat() ? 'py-4 sm:pb-6' : 'py-5 sm:py-6'">
   <ng-content />
 </div>
+<footer
+  class="flex flex-wrap justify-end gap-3 border-t border-divider px-5 py-4 empty:hidden sm:px-7"
+>
+  <ng-content select="[card-footer]" />
+</footer>

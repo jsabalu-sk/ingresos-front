@@ -29,7 +29,7 @@
               @if (error.documento) {
                 <span class="text-ink">{{ error.documento }}</span> ·
               }
-              <span class="text-red-700">{{ error.mensaje }}</span>
+              <span class="text-danger">{{ error.mensaje }}</span>
             </li>
           }
         </ul>
@@ -91,7 +91,7 @@
                 @if (row.persona.numeroDocumento) {
                   · <span class="text-ink">{{ row.persona.numeroDocumento }}</span>
                 }
-                · <span class="text-red-700">{{ row.error }}</span>
+                · <span class="text-danger">{{ row.error }}</span>
               </li>
             }
           </ul>

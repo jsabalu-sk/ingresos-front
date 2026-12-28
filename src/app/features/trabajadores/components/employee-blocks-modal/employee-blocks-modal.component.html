@@ -1,6 +1,7 @@
 <app-modal
   size="md"
   primaryForm="employee-block-form"
+  primaryVariant="danger"
   [texts]="texts()"
   [open]="!!employee()"
   [busy]="submission.saving()"
@@ -15,8 +16,14 @@
         <button appButton type="button" size="action" (click)="load()">Reintentar</button>
       </app-empty-state>
     } @else {
+      <p
+        class="flex items-center gap-2.5 rounded-lg border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-[13px] text-danger"
+      >
+        <app-icon name="alert-circle" [size]="16" tinted />
+        Durante un bloqueo vigente, el trabajador no podrá ingresar.
+      </p>
       <section class="flex flex-col gap-2" aria-label="Historial de bloqueos">
-        <p class="text-xs text-ink-muted">Historial</p>
+        <p class="text-[13px] font-semibold text-ink">Historial de bloqueos</p>
         <ul class="flex flex-col divide-y divide-divider">
           @for (row of rows(); track row.block.id || $index) {
             <li class="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
@@ -72,7 +79,11 @@
               }
             </li>
           } @empty {
-            <li class="text-[13px] text-ink">No tiene bloqueos registrados.</li>
+            <li
+              class="flex items-center gap-2.5 rounded-lg border border-divider bg-canvas px-3.5 py-2.5 text-[13px] text-ink-muted"
+            >
+              <app-icon name="clock" [size]="16" tinted />No tiene bloqueos registrados.
+            </li>
           }
         </ul>
       </section>
@@ -84,7 +95,7 @@
         [formGroup]="form"
         (ngSubmit)="save()"
       >
-        <h3 class="text-[15px] font-semibold text-ink">Nuevo bloqueo</h3>
+        <h3 class="text-base font-bold text-ink">Nuevo bloqueo</h3>
         <div class="grid gap-4 sm:grid-cols-2">
           <app-form-field label="Desde" for="blockStart" required [error]="fieldError('inicio')">
             <input
@@ -110,10 +121,10 @@
           <textarea
             id="blockReason"
             rows="3"
-            class="field-control h-auto rounded-[7px] px-3 py-2.5 text-[13px]"
+            class="field-control"
             [class.is-invalid]="fieldError('motivo')"
             formControlName="motivo"
-            placeholder="Ej.: incumplimiento de normas de seguridad"
+            placeholder="Ej. incumplimiento de normas de seguridad"
           ></textarea>
         </app-form-field>
 

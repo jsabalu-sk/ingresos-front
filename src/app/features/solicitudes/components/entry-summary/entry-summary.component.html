@@ -2,48 +2,42 @@
 @let data = request();
 @let hasParties = !!(data.proveedor || data.pedido || data.motivo);
 <div class="grid gap-6" [class.lg:grid-cols-2]="hasParties">
-  <section
-    class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:px-6"
-    aria-labelledby="general-title"
-  >
-    <h2 id="general-title" class="text-[15px] font-semibold text-ink">Datos generales</h2>
-    <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+  <app-card title="Datos generales">
+    <dl class="data-list sm:grid-cols-2">
       <div>
-        <dt class="text-xs text-ink-muted">Sociedad</dt>
-        <dd class="text-ink">{{ data.sociedad ?? '—' }}</dd>
+        <dt>Sociedad</dt>
+        <dd>{{ data.sociedad ?? '—' }}</dd>
       </div>
       <div>
-        <dt class="text-xs text-ink-muted">Sede</dt>
-        <dd class="text-ink">{{ data.sede ?? '—' }}</dd>
+        <dt>Sede</dt>
+        <dd>{{ data.sede ?? '—' }}</dd>
       </div>
       <div>
-        <dt class="text-xs text-ink-muted">Vigencia</dt>
-        <dd class="text-ink">{{ date(data.inicio) }} – {{ date(data.fin) }}</dd>
+        <dt>Vigencia</dt>
+        <dd>{{ date(data.inicio) }} – {{ date(data.fin) }}</dd>
       </div>
       <div>
-        <dt class="text-xs text-ink-muted">Responsable</dt>
-        <dd class="text-ink">{{ data.responsable ?? '—' }}</dd>
+        <dt>Responsable</dt>
+        <dd>{{ data.responsable ?? '—' }}</dd>
       </div>
     </dl>
-  </section>
+  </app-card>
 
   @if (hasParties) {
-    <section
-      class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:px-6"
-      aria-labelledby="parties-title"
+    <app-card
+      [title]="
+        data.pedido ? 'Proveedor y pedido' : data.proveedor ? 'Proveedor y motivo' : 'Motivo'
+      "
     >
-      <h2 id="parties-title" class="text-[15px] font-semibold text-ink">
-        {{ data.pedido ? 'Proveedor y pedido' : data.proveedor ? 'Proveedor y motivo' : 'Motivo' }}
-      </h2>
-      <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      <dl class="data-list sm:grid-cols-2">
         @if (data.proveedor; as provider) {
           <div>
-            <dt class="text-xs text-ink-muted">Proveedor</dt>
-            <dd class="text-ink">{{ provider.nombre || '—' }}</dd>
+            <dt>Proveedor</dt>
+            <dd>{{ provider.nombre || '—' }}</dd>
           </div>
           <div>
-            <dt class="text-xs text-ink-muted">Documento</dt>
-            <dd class="text-ink">
+            <dt>Documento</dt>
+            <dd>
               {{
                 provider.numeroDocumento
                   ? provider.tipoDocumento + ' ' + provider.numeroDocumento
@@ -56,34 +50,32 @@
           <!-- Contrato y monto arriba; el pedido (con su descripción) abajo, a todo el ancho -->
           @if (order.contrato) {
             <div>
-              <dt class="text-xs text-ink-muted">Contrato</dt>
-              <dd class="text-ink">{{ order.contrato }}</dd>
+              <dt>Contrato</dt>
+              <dd>{{ order.contrato }}</dd>
             </div>
           }
           <div>
-            <dt class="text-xs text-ink-muted">Monto</dt>
-            <dd class="text-ink">{{ format.amount(order.monto, order.moneda) }}</dd>
+            <dt>Monto</dt>
+            <dd>{{ format.amount(order.monto, order.moneda) }}</dd>
           </div>
           <div class="sm:col-span-2">
-            <dt class="text-xs text-ink-muted">Pedido</dt>
-            <dd class="break-words text-ink">
-              {{ order.numero || '—' }} · {{ order.descripcion || '—' }}
-            </dd>
+            <dt>Pedido</dt>
+            <dd>{{ order.numero || '—' }} · {{ order.descripcion || '—' }}</dd>
           </div>
         }
         @if (data.motivo; as motive) {
           <div>
-            <dt class="text-xs text-ink-muted">Motivo</dt>
-            <dd class="text-ink">{{ motive.descripcion || '—' }}</dd>
+            <dt>Motivo</dt>
+            <dd>{{ motive.descripcion || '—' }}</dd>
           </div>
           @if (motive.detalle) {
             <div>
-              <dt class="text-xs text-ink-muted">Detalle del motivo</dt>
-              <dd class="text-ink">{{ motive.detalle }}</dd>
+              <dt>Detalle del motivo</dt>
+              <dd>{{ motive.detalle }}</dd>
             </div>
           }
         }
       </dl>
-    </section>
+    </app-card>
   }
 </div>

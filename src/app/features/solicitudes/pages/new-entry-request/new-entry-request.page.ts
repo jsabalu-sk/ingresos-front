@@ -23,7 +23,7 @@ import { tenantResource } from '@core/tenant/tenant-resource';
 import { DATE_RANGE_MESSAGE, controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
 import {
-  BreadcrumbComponent,
+  AlertComponent,
   ButtonComponent,
   FormFieldComponent,
   IconComponent,
@@ -54,7 +54,7 @@ import {
   selector: 'app-new-entry-request-page',
   imports: [
     ReactiveFormsModule,
-    BreadcrumbComponent,
+    AlertComponent,
     PageTitleComponent,
     FormFieldComponent,
     ButtonComponent,
@@ -76,14 +76,14 @@ export class NewEntryRequestPage {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
 
-  protected readonly breadcrumb = [
-    { label: 'Solicitudes', route: APP_PATHS.requestInbox },
-    { label: 'Nueva solicitud' },
-  ];
   private readonly entryTypeCatalog = inject(EntryTypeCatalog);
   protected readonly entryTypes = this.entryTypeCatalog.types;
   protected readonly documentTypes = PROVIDER_DOCUMENT_TYPES;
-  protected readonly currencies = toSelectOptions(CURRENCIES, (c) => c, (c) => c);
+  protected readonly currencies = toSelectOptions(
+    CURRENCIES,
+    (c) => c,
+    (c) => c,
+  );
 
   protected readonly submission = new SubmitState();
   protected readonly modals = MODAL_TEXTS;
@@ -116,7 +116,13 @@ export class NewEntryRequestPage {
     stream: (tipo) => this.entryTypeCatalog.motives(tipo),
   });
   protected readonly motives = computed(() => this.motivesResource.value() ?? []);
-  protected readonly motiveOptions = computed(() => toSelectOptions(this.motives(), (m) => m, (m) => m));
+  protected readonly motiveOptions = computed(() =>
+    toSelectOptions(
+      this.motives(),
+      (m) => m,
+      (m) => m,
+    ),
+  );
   private readonly motivo = toSignal(this.form.controls.motive.controls.descripcion.valueChanges, {
     initialValue: '',
   });
@@ -147,13 +153,25 @@ export class NewEntryRequestPage {
     ),
   );
   protected readonly organizationOptions = computed(() =>
-    toSelectOptions(this.organizations(), (o) => o.id, (o) => o.nombre),
+    toSelectOptions(
+      this.organizations(),
+      (o) => o.id,
+      (o) => o.nombre,
+    ),
   );
   protected readonly locationOptions = computed(() =>
-    toSelectOptions(this.locations(), (l) => l.id, (l) => l.nombre),
+    toSelectOptions(
+      this.locations(),
+      (l) => l.id,
+      (l) => l.nombre,
+    ),
   );
   protected readonly responsibleOptions = computed(() =>
-    toSelectOptions(this.responsibles(), (r) => r.id, (r) => `${r.nombre} · ${r.email}`),
+    toSelectOptions(
+      this.responsibles(),
+      (r) => r.id,
+      (r) => `${r.nombre} · ${r.email}`,
+    ),
   );
 
   constructor() {
@@ -200,9 +218,7 @@ export class NewEntryRequestPage {
       !control?.errors &&
       this.form.controls.ubicacion.hasError('dateRange')
     ) {
-      return this.submitted() || control?.touched
-        ? DATE_RANGE_MESSAGE
-        : null;
+      return this.submitted() || control?.touched ? DATE_RANGE_MESSAGE : null;
     }
     return controlError(control, this.submitted());
   }

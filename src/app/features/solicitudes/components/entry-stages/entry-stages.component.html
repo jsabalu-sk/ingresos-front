@@ -5,7 +5,7 @@
       [class]="row.status.color === 'info' ? 'border-brand-deep' : 'border-divider'"
     >
       <span class="text-xs text-ink-muted">Etapa {{ row.index + 1 }}</span>
-      <span class="text-[17px] font-semibold text-ink">{{ row.stage.nombre || '—' }}</span>
+      <span class="text-lg font-bold text-ink">{{ row.stage.nombre || '—' }}</span>
       <span class="text-[13px] text-ink-muted">{{
         row.stage.responsable ?? 'Responsable configurado'
       }}</span>

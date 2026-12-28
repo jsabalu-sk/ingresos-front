@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { APP_PATHS } from '@core/config/app-paths';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
-  BreadcrumbComponent,
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
   PageTitleComponent,
   PaginatorComponent,
@@ -17,7 +17,7 @@ import { ENTRY_PAGE_SIZES, entryListParams } from '../../data/entry-list-params'
 @Component({
   selector: 'app-entry-admin-list-page',
   imports: [
-    BreadcrumbComponent,
+    CardComponent,
     PageTitleComponent,
     ButtonComponent,
     EmptyStateComponent,
@@ -32,7 +32,6 @@ import { ENTRY_PAGE_SIZES, entryListParams } from '../../data/entry-list-params'
 export class EntryAdminListPage {
   private readonly repository = inject(EntryAdminRepository);
 
-  protected readonly breadcrumb = [{ label: 'Administración' }];
   protected readonly detailPath = APP_PATHS.requestAdmin;
   protected readonly pageSizes = ENTRY_PAGE_SIZES;
 

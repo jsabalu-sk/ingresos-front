@@ -25,14 +25,28 @@ import { controlError } from '@shared/forms/form-errors';
 import { SubmitState } from '@shared/forms/submit-state';
 import { documentNumber, minTrimmedLength, revalidateOn } from '@shared/forms/validators';
 import { Observable, of, switchMap } from 'rxjs';
-import { FormFieldComponent, ModalComponent, SelectComponent, toSelectOptions } from '@shared/ui';
+import {
+  FormFieldComponent,
+  IconComponent,
+  InputGroupComponent,
+  ModalComponent,
+  SelectComponent,
+  toSelectOptions,
+} from '@shared/ui';
 import { UsersRepository } from '../../data/users.repository';
 import { SystemUser, UserDocument } from '../../models/system-user.model';
 
 /** Modal "Nuevo usuario" (con contraseña) o "Editar usuario" (sin contraseña). */
 @Component({
   selector: 'app-user-form-modal',
-  imports: [ReactiveFormsModule, ModalComponent, FormFieldComponent, SelectComponent],
+  imports: [
+    ReactiveFormsModule,
+    ModalComponent,
+    FormFieldComponent,
+    SelectComponent,
+    IconComponent,
+    InputGroupComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-form-modal.component.html',
 })
@@ -43,6 +57,7 @@ export class UserFormModalComponent {
   private readonly companies = inject(CompanyService);
 
   readonly open = model(false);
+  protected readonly showPassword = signal(false);
   /** Usuario a editar; null para crear uno nuevo. */
   readonly user = input<SystemUser | null>(null);
   readonly saved = output<void>();
@@ -54,7 +69,11 @@ export class UserFormModalComponent {
   /** Empresas de `systems/companies`; null mientras cargan. */
   protected readonly companyOptions = toSignal(this.companies.list(), { initialValue: null });
   protected readonly companySelectOptions = computed(() =>
-    toSelectOptions(this.companyOptions() ?? [], (c) => c.id, (c) => c.nombre),
+    toSelectOptions(
+      this.companyOptions() ?? [],
+      (c) => c.id,
+      (c) => c.nombre,
+    ),
   );
 
   protected readonly form = this.fb.group({

@@ -1,7 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+} from '@angular/core';
 
 export const ICON_SIZES = {
   search: 20,
+  'arrow-left': 20,
   'arrow-right': 20,
   'arrow-right-inverse': 20,
   lock: 20,
@@ -21,6 +28,24 @@ export const ICON_SIZES = {
   'shield-check': 20,
   help: 18,
   close: 20,
+  info: 20,
+  home: 20,
+  clipboard: 20,
+  checklist: 20,
+  users: 20,
+  'user-check': 20,
+  inbox: 20,
+  calendar: 20,
+  key: 20,
+  folder: 20,
+  'file-text': 20,
+  settings: 20,
+  'id-card': 20,
+  'check-circle': 20,
+  'alert-circle': 20,
+  plus: 20,
+  check: 20,
+  trash: 20,
 } as const;
 
 export type IconName = keyof typeof ICON_SIZES;
@@ -33,7 +58,13 @@ export type IconName = keyof typeof ICON_SIZES;
 })
 export class IconComponent {
   readonly name = input.required<IconName>();
+  /** Pinta el icono con el color del texto en vez del propio del archivo. */
+  readonly tinted = input(false, { transform: booleanAttribute });
 
-  protected readonly size = computed(() => ICON_SIZES[this.name()]);
+  /** Tamaño en px; sin él, el propio del icono. */
+  readonly size = input<number>();
+
+  protected readonly pixels = computed(() => this.size() ?? ICON_SIZES[this.name()]);
   protected readonly src = computed(() => `icons/${this.name()}.svg`);
+  protected readonly mask = computed(() => `url("${this.src()}") center / contain no-repeat`);
 }

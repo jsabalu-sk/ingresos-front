@@ -235,7 +235,7 @@ export const MODAL_TEXTS = {
   newOrganization: {
     title: 'Nueva sociedad',
     primary: 'Crear sociedad',
-    secondary: 'Cerrar',
+    secondary: 'Cancelar',
     busy: 'Guardando…',
     success: 'Sociedad creada correctamente.',
     error: 'No se pudo crear la sociedad. Inténtalo de nuevo.',
@@ -244,7 +244,7 @@ export const MODAL_TEXTS = {
   newLocation: {
     title: 'Nueva sede',
     primary: 'Crear sede',
-    secondary: 'Cerrar',
+    secondary: 'Cancelar',
     busy: 'Guardando…',
     success: 'Sede creada correctamente.',
     error: 'No se pudo crear la sede. Inténtalo de nuevo.',
@@ -253,7 +253,7 @@ export const MODAL_TEXTS = {
   newCompany: {
     title: 'Nueva empresa',
     primary: 'Crear empresa',
-    secondary: 'Cerrar',
+    secondary: 'Cancelar',
     busy: 'Guardando…',
     success: 'Empresa creada correctamente.',
     error: 'No se pudo crear la empresa. Inténtalo de nuevo.',
@@ -261,8 +261,9 @@ export const MODAL_TEXTS = {
   /** P-07 · nuevo usuario. */
   newUser: {
     title: 'Nuevo usuario',
+    description: 'Registra una cuenta en la empresa seleccionada.',
     primary: 'Crear usuario',
-    secondary: 'Cerrar',
+    secondary: 'Cancelar',
     busy: 'Guardando…',
     success: 'Usuario creado correctamente.',
     error: 'No se pudo crear el usuario. Inténtalo de nuevo.',
@@ -270,7 +271,7 @@ export const MODAL_TEXTS = {
   /** P-14 · asociar un usuario a una sede con un perfil aprobador. */
   assignApprover: {
     title: 'Asociar usuario',
-    description: 'Elige el usuario, la sede donde aprobará y su perfil.',
+    description: 'Elige al usuario, su perfil y la sede donde aprobará.',
     primary: 'Asociar',
     secondary: 'Cancelar',
     busy: 'Asociando…',
@@ -319,7 +320,7 @@ export const MODAL_TEXTS = {
   editUser: {
     title: 'Editar usuario',
     primary: 'Guardar cambios',
-    secondary: 'Cerrar',
+    secondary: 'Cancelar',
     busy: 'Guardando…',
     success: 'Usuario actualizado correctamente.',
     error: 'No se pudo actualizar el usuario. Inténtalo de nuevo.',
@@ -409,8 +410,7 @@ export const MODAL_TEXTS = {
   },
   /** P-20 y P-07 · sedes de un trabajador o usuario (el título lleva el nombre; la frase la da la pantalla). */
   locationAssignments: {
-    title: 'Sedes',
-    description: 'Sedes en las que puede ingresar.',
+    title: 'Sedes asignadas',
     primary: 'Asignar sede',
     secondary: 'Cerrar',
     busy: 'Asignando…',
@@ -420,7 +420,6 @@ export const MODAL_TEXTS = {
   /** P-20 · bloqueos de un trabajador (el título lleva el nombre). */
   employeeBlocks: {
     title: 'Bloqueos del trabajador',
-    description: 'Mientras un bloqueo esté vigente, no podrá ingresar.',
     primary: 'Bloquear',
     secondary: 'Cerrar',
     busy: 'Bloqueando…',
@@ -430,7 +429,8 @@ export const MODAL_TEXTS = {
   /** P-21 · el solicitante pide una nueva fecha fin. */
   requestExtension: {
     title: 'Solicitar ampliación',
-    description: 'Pide una nueva fecha fin para la solicitud. Administración la aprobará o rechazará.',
+    description:
+      'Pide una nueva fecha fin para la solicitud. Administración la aprobará o rechazará.',
     primary: 'Enviar pedido',
     secondary: 'Cancelar',
     busy: 'Enviando…',

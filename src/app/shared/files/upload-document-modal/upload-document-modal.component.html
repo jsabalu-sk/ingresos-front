@@ -27,7 +27,7 @@
           <span class="text-xs text-ink-muted">{{ fileLabel() }}</span>
         }
         @case ('error') {
-          <span class="text-[15px] font-semibold text-red-700" role="alert">{{
+          <span class="text-[15px] font-semibold text-danger" role="alert">{{
             texts().error
           }}</span>
           <span class="text-xs text-ink-muted"
@@ -38,13 +38,11 @@
           <span class="text-[15px] font-semibold text-ink"
             >Arrastra un archivo o haz clic para seleccionar</span
           >
-          <span class="text-xs text-ink-muted"
-            >{{ acceptLabel() }}, hasta {{ maxSize }}.</span
-          >
+          <span class="text-xs text-ink-muted">{{ acceptLabel() }}, hasta {{ maxSize }}.</span>
         }
         @default {
           <span class="text-[15px] font-semibold text-ink">{{ fileLabel() }}</span>
-          <span class="text-xs text-green-700"
+          <span class="text-xs text-success"
             >Archivo cargado correctamente. Haz clic para elegir otro.</span
           >
         }

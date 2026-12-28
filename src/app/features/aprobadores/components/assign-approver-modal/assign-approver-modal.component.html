@@ -1,5 +1,5 @@
 <app-modal
-  size="sm"
+  size="md"
   primaryForm="assign-approver-form"
   [texts]="texts"
   [open]="open()"
@@ -13,52 +13,54 @@
     [formGroup]="form"
     (submit)="$event.preventDefault(); save()"
   >
-    <app-form-field label="Usuario" for="apUsuario" required [error]="fieldError('usuarioId')">
-      <app-select
-        inputId="apUsuario"
-        placeholder="Seleccionar usuario"
-        [options]="userOptions()"
-        [invalid]="!!fieldError('usuarioId')"
-        formControlName="usuarioId"
-      />
-    </app-form-field>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <app-form-field label="Usuario" for="apUsuario" required [error]="fieldError('usuarioId')">
+        <app-select
+          inputId="apUsuario"
+          placeholder="Seleccionar usuario"
+          [options]="userOptions()"
+          [invalid]="!!fieldError('usuarioId')"
+          formControlName="usuarioId"
+        />
+      </app-form-field>
 
-    <app-form-field
-      label="Sociedad"
-      for="apSociedad"
-      required
-      [error]="fieldError('organizationId')"
-    >
-      <app-select
-        inputId="apSociedad"
-        placeholder="Seleccionar sociedad"
-        [options]="organizationOptions()"
-        [invalid]="!!fieldError('organizationId')"
-        formControlName="organizationId"
-      />
-    </app-form-field>
+      <app-form-field label="Perfil" for="apPerfil" required [error]="fieldError('profile')">
+        <app-select
+          inputId="apPerfil"
+          placeholder="Seleccionar perfil"
+          [options]="profiles"
+          [invalid]="!!fieldError('profile')"
+          formControlName="profile"
+        />
+      </app-form-field>
 
-    <app-form-field label="Sede" for="apSede" required [error]="fieldError('locationId')">
-      <app-select
-        inputId="apSede"
-        [placeholder]="
-          organizationLocations().length ? 'Seleccionar sede' : 'Primero elige una sociedad'
-        "
-        [options]="locationOptions()"
-        [invalid]="!!fieldError('locationId')"
-        formControlName="locationId"
-      />
-    </app-form-field>
+      <app-form-field
+        label="Sociedad"
+        for="apSociedad"
+        required
+        [error]="fieldError('organizationId')"
+      >
+        <app-select
+          inputId="apSociedad"
+          placeholder="Seleccionar sociedad"
+          [options]="organizationOptions()"
+          [invalid]="!!fieldError('organizationId')"
+          formControlName="organizationId"
+        />
+      </app-form-field>
 
-    <app-form-field label="Perfil" for="apPerfil" required [error]="fieldError('profile')">
-      <app-select
-        inputId="apPerfil"
-        placeholder="Seleccionar perfil"
-        [options]="profiles"
-        [invalid]="!!fieldError('profile')"
-        formControlName="profile"
-      />
-    </app-form-field>
+      <app-form-field label="Sede" for="apSede" required [error]="fieldError('locationId')">
+        <app-select
+          inputId="apSede"
+          [placeholder]="
+            organizationLocations().length ? 'Seleccionar sede' : 'Primero elige una sociedad'
+          "
+          [options]="locationOptions()"
+          [invalid]="!!fieldError('locationId')"
+          formControlName="locationId"
+        />
+      </app-form-field>
+    </div>
 
     @if (submission.errorText()) {
       <p class="form-error" role="alert">{{ submission.errorText() }}</p>

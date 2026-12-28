@@ -1,11 +1,19 @@
 :root {
-  --brand-primary: #143b70;
+  --brand-primary: #1e5f8e;
   --brand-primary-hover: color-mix(in oklab, var(--brand-primary) 85%, black);
   --brand-primary-soft: color-mix(in oklab, var(--brand-primary) 12%, white);
   --brand-primary-contrast: #ffffff;
+  /* Final del degradado de los botones: el color de la empresa, más claro. */
+  --brand-accent: color-mix(in oklab, var(--brand-primary) 80%, white);
 
-  --sidebar-width: 17rem;
-  --topbar-height: 5rem;
+  --sidebar-width: 16.5rem;
+  --topbar-height: 4.25rem;
+}
+
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --brand-accent: oklch(from var(--brand-primary) calc(l + 0.17) calc(c + 0.06) h);
+  }
 }
 
 @theme inline {
@@ -13,37 +21,44 @@
   --color-primary-hover: var(--brand-primary-hover);
   --color-primary-soft: var(--brand-primary-soft);
   --color-primary-contrast: var(--brand-primary-contrast);
+  --color-accent: var(--brand-accent);
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @theme {
-  --color-brand-deep: #102d55;
-  --color-brand-deep-soft: #1c3c67;
-  --color-banner-accent: #b8d2f4;
-  --color-banner-soft: #d0ddf0;
+  --color-brand-deep: #15384f;
 
-  --color-link: #234f89;
-  --color-ink: #172b49;
-  --color-ink-muted: #63718a;
-  --color-eyebrow: #46658d;
-  --color-placeholder: #728097;
+  --color-link: #1b6398;
+  --color-ink: #15384f;
+  --color-ink-muted: #536f85;
+  --color-eyebrow: #1b6398;
+  --color-placeholder: #6b8295;
 
-  --color-step-idle: #eef2f7;
-  --color-step-idle-ink: #6b7890;
+  --color-step-idle: #e8eff4;
+  --color-step-idle-ink: #536f85;
 
-  --color-field-border: #cbd4e0;
-  --color-divider: #e4e9f0;
-  --color-surface-soft: #f1f5fa;
+  --color-field-border: #c6daea;
+  --color-divider: #d9e7f1;
+  --color-surface-soft: #edf6fb;
 
-  --color-option: #f6f9fd;
-  --color-option-border: #b8cbe3;
-  --color-option-icon: #e7eff9;
-  --color-confirm: #ebf2fb;
+  --color-option: #f0f8fd;
+  --color-option-border: #9fcff0;
+  --color-option-icon: #dceef9;
+  --color-confirm: #e4f2fa;
 
-  --color-canvas: #f6f9fd;
-  --color-field-disabled: #f8fafd;
-  --color-table-head: #f1f5fa;
+  --color-canvas: #f3f7fa;
+  --color-field-disabled: #f3f7fa;
+  --color-table-head: #edf6fb;
+
+  --color-info: #1b6398;
+  --color-info-soft: #e4f2fd;
+  --color-success: #16784d;
+  --color-success-soft: #e0f4e9;
+  --color-warning: #865706;
+  --color-warning-soft: #fcf3dd;
+  --color-danger: #bc3838;
+  --color-danger-soft: #fde8e8;
 
   --color-access-from: #071d2c;
   --color-access-via: #12384d;
@@ -52,6 +67,9 @@
   --color-access-eyebrow: #b9dfef;
   --color-access-text: #dbeaf1;
 
-  --color-accent-from: #1d6289;
-  --color-accent-to: #0093e4;
+  --color-sidebar-from: #071e2d;
+  --color-sidebar-via: #10364a;
+  --color-sidebar-to: #174965;
+  --color-sidebar-text: #deedf5;
+  --color-sidebar-label: #a8ccdf;
 }

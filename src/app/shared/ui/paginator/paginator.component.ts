@@ -7,7 +7,7 @@ import { SelectComponent, toSelectOptions } from '../select/select.component';
   imports: [ButtonComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'flex flex-wrap items-center justify-between gap-4 px-4 py-3 text-sm text-slate-600',
+    class: 'flex flex-wrap items-center justify-between gap-4 px-4 py-3 text-[13px] text-ink-muted',
   },
   templateUrl: './paginator.component.html',
 })
@@ -23,7 +23,11 @@ export class PaginatorComponent {
   readonly pageSizeChange = output<number>();
 
   protected readonly sizeOptions = computed(() =>
-    toSelectOptions(this.pageSizeOptions(), (size) => size, (size) => `${size} por página`),
+    toSelectOptions(
+      this.pageSizeOptions(),
+      (size) => size,
+      (size) => `${size} por página`,
+    ),
   );
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.total() / this.pageSize())),

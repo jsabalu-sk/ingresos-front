@@ -11,16 +11,18 @@ import {
 import { LocationRepository } from '@core/locations';
 import { Id } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
-import { TenantService } from '@core/tenant/tenant.service';
 import { tenantResource } from '@core/tenant/tenant-resource';
 import {
+  BadgeComponent,
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
+  IconComponent,
   ModalComponent,
   PageTitleComponent,
   PaginatorComponent,
-  SelectComponent,
   SkeletonComponent,
+  TabsComponent,
 } from '@shared/ui';
 import { AssignApproverModalComponent } from '../../components/assign-approver-modal/assign-approver-modal.component';
 import { ApproversRepository } from '../../data/approvers.repository';
@@ -55,7 +57,10 @@ interface ApproverRow {
     PaginatorComponent,
     AssignApproverModalComponent,
     ModalComponent,
-    SelectComponent,
+    BadgeComponent,
+    CardComponent,
+    IconComponent,
+    TabsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-5' },
@@ -66,12 +71,10 @@ export class ApproversPage {
   private readonly approverUsers = inject(ApproverUserRepository);
   private readonly locationsRepo = inject(LocationRepository);
   private readonly toast = inject(ToastService);
-  private readonly tenants = inject(TenantService);
 
   protected readonly profiles = APPROVER_PROFILES;
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   protected readonly noIdHint = NO_ID_HINT;
-  protected readonly company = computed(() => this.tenants.current()?.nombre ?? '');
 
   protected readonly query = signal<ApproverQuery>({
     profile: DEFAULT_PROFILE,

@@ -5,48 +5,42 @@
 } @else if (loading() && !marks()) {
   <app-skeleton [rows]="3" />
 } @else if (!marks()?.length) {
-  <app-empty-state align="start" title="Sin marcas registradas" [message]="emptyMessage()" />
+  <app-empty-state icon="clipboard" title="Sin marcas registradas" [message]="emptyMessage()" />
 } @else {
   <div class="overflow-x-auto">
-    <table class="w-full min-w-180 border-separate border-spacing-0 text-left">
-      <thead class="text-[11px] font-semibold text-ink-muted uppercase">
+    <table class="data-table min-w-180">
+      <thead>
         <tr>
-          <th class="rounded-l-md bg-table-head p-3 font-semibold">Fecha y hora</th>
-          <th class="bg-table-head p-3 font-semibold">Persona</th>
-          <th class="bg-table-head p-3 font-semibold">Documento</th>
+          <th>Fecha y hora</th>
+          <th>Persona</th>
+          <th>Documento</th>
           @if (showEntry()) {
-            <th class="bg-table-head p-3 font-semibold">Solicitud</th>
+            <th>Solicitud</th>
           }
-          <th class="bg-table-head p-3 font-semibold" [class.rounded-r-md]="!showAccess()">
-            Tipo de marca
-          </th>
+          <th>Tipo de marca</th>
           @if (showAccess()) {
-            <th class="rounded-r-md bg-table-head p-3 font-semibold">Acceso</th>
+            <th>Acceso</th>
           }
         </tr>
       </thead>
-      <tbody class="text-[13px] text-ink">
+      <tbody>
         @for (mark of marks(); track mark.id || $index) {
           <tr>
-            <td class="border-b border-divider px-3 py-3">
+            <td>
               {{ mark.fecha ? format.dateTime(mark.fecha) : '—' }}
             </td>
-            <td class="border-b border-divider px-3 py-3">
+            <td>
               @if (fullName(mark.persona); as name) {
-                <span class="font-medium">{{ name }}</span>
+                <span class="cell-main">{{ name }}</span>
               } @else {
                 <span class="text-ink-muted">{{ missingName() }}</span>
               }
             </td>
-            <td class="border-b border-divider px-3 py-3">
-              {{ mark.persona.tipoDocumento }} {{ mark.persona.numeroDocumento }}
-            </td>
+            <td>{{ mark.persona.tipoDocumento }} {{ mark.persona.numeroDocumento }}</td>
             @if (showEntry()) {
-              <td class="border-b border-divider px-3 py-3">
-                {{ mark.numero || '—' }} · {{ mark.tipo || '—' }}
-              </td>
+              <td>{{ mark.numero || '—' }} · {{ mark.tipo || '—' }}</td>
             }
-            <td class="border-b border-divider px-3 py-3">
+            <td>
               @if (mark.tipoMarca) {
                 <app-badge [color]="mark.tipoMarca === 'INGRESO' ? 'success' : 'gray'">
                   {{ markTypeLabel[mark.tipoMarca] }}
@@ -59,7 +53,7 @@
               }
             </td>
             @if (showAccess()) {
-              <td class="border-b border-divider px-3 py-3">
+              <td>
                 @switch (mark.autorizado) {
                   @case (true) {
                     <app-badge color="success">Autorizado</app-badge>

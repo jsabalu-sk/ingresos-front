@@ -1,70 +1,116 @@
-<app-breadcrumb [items]="breadcrumb" />
-
 @if (entry.value(); as data) {
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div class="flex flex-col gap-2 leading-[1.45]">
-      <h1 class="text-[28px] font-semibold text-brand-deep">{{ data.request.numero || '—' }}</h1>
-      <div class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+      <h1 class="text-[28px] leading-[1.3] font-bold break-words text-ink sm:text-[34px]">
+        {{ data.request.numero || '—' }}
+      </h1>
+      <div class="flex flex-wrap items-center gap-3 text-sm font-semibold text-ink-muted">
         <span>{{ data.request.tipo || '—' }}</span>
-        <span aria-hidden="true">·</span>
         @let status = statusView(data.request.estado);
         <app-badge [color]="status.color">{{ status.label }}</app-badge>
       </div>
     </div>
     <a appButton variant="plain" size="action" [routerLink]="paths.requestAdmin">
-      Volver a la lista
+      <app-icon name="arrow-left" tinted />Volver a la lista
     </a>
   </div>
 
-  <app-entry-summary [request]="data.request" />
+  <dl class="panel grid gap-y-4 px-5 py-5 leading-[1.45] sm:grid-cols-2 sm:px-7 xl:grid-cols-4">
+    @for (item of highlights(); track item.label) {
+      <div
+        class="flex min-w-0 items-center gap-3 xl:not-first:border-l xl:not-first:border-divider xl:not-first:pl-5"
+      >
+        <span class="icon-tile"><app-icon [name]="item.icon" tinted /></span>
+        <div class="min-w-0">
+          <dt class="text-xs text-ink-muted">{{ item.label }}</dt>
+          <dd class="text-sm font-semibold break-words text-ink">{{ item.value }}</dd>
+        </div>
+      </div>
+    }
+  </dl>
 
-  <!-- Ampliaciones a la izquierda y Aprobadores (con Cambiar) a la derecha; en pantallas chicas, en ese orden hacia abajo. -->
-  <div class="grid items-start gap-6 xl:grid-cols-2">
-    <app-entry-extensions-panel
-      [requestId]="data.request.requestId"
-      [requestStatus]="data.request.estado"
-      [currentEnd]="data.request.fin"
-      (changed)="entry.reload()"
+  <section class="panel leading-[1.45]" [attr.aria-busy]="entry.isLoading()">
+    <app-tabs
+      class="px-2 sm:px-5"
+      variant="underline"
+      label="Secciones de la solicitud"
+      [items]="tabs"
+      [(value)]="tab"
     />
-
-    <section
-      class="panel flex flex-col gap-4 p-5 leading-[1.45] sm:p-7"
-      aria-labelledby="approvers-title"
-      [attr.aria-busy]="entry.isLoading()"
-    >
-      <h2 id="approvers-title" class="text-[17px] font-semibold text-ink">Aprobadores</h2>
-      <ul class="flex flex-col divide-y divide-divider">
-        @for (row of approvers(); track row.approver.id) {
-          <li class="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
-            <div class="flex min-w-0 flex-1 basis-60 flex-col">
-              <span class="text-xs text-ink-muted">{{ row.perfil || '—' }}</span>
-              <span class="text-[15px] font-semibold text-ink">{{
-                row.approver.nombre || 'Sin asignar'
-              }}</span>
-              @if (row.approver.email) {
-                <span class="truncate text-[13px] text-ink-muted">{{ row.approver.email }}</span>
-              }
+    <div class="px-5 py-5 sm:px-7 sm:py-6">
+      @switch (tab()) {
+        @case ('approvers') {
+          <h2 class="text-lg font-bold text-ink">Aprobadores asignados</h2>
+          <p class="mb-4 text-xs text-ink-muted">
+            Consulta las asignaciones y cambia los aprobadores pendientes.
+          </p>
+          @if (approvers().length) {
+            <div class="overflow-x-auto">
+              <table class="data-table min-w-160">
+                <thead>
+                  <tr>
+                    <th>Rol</th>
+                    <th>Usuario asignado</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of approvers(); track row.approver.id) {
+                    <tr>
+                      <td class="cell-main">{{ row.perfil || '—' }}</td>
+                      <td>
+                        <span class="block">{{ row.approver.nombre || 'Sin asignar' }}</span>
+                        @if (row.approver.email) {
+                          <span class="block text-xs">{{ row.approver.email }}</span>
+                        }
+                      </td>
+                      <td>
+                        <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
+                      </td>
+                      <td>
+                        @if (row.canChange) {
+                          <button
+                            appButton
+                            type="button"
+                            variant="plain"
+                            size="sm"
+                            [attr.aria-label]="'Cambiar aprobador de ' + row.perfil"
+                            (click)="changing.set(row.approver)"
+                          >
+                            Cambiar
+                          </button>
+                        } @else {
+                          —
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
             </div>
-            <app-badge [color]="row.status.color">{{ row.status.label }}</app-badge>
-            @if (row.canChange) {
-              <button
-                appButton
-                type="button"
-                variant="plain"
-                size="sm"
-                [attr.aria-label]="'Cambiar aprobador de ' + row.perfil"
-                (click)="changing.set(row.approver)"
-              >
-                Cambiar
-              </button>
-            }
-          </li>
-        } @empty {
-          <li class="text-sm text-ink-muted">Esta solicitud no tiene aprobadores asignados.</li>
+          } @else {
+            <app-empty-state
+              icon="user-check"
+              title="Sin aprobadores"
+              message="Esta solicitud no tiene aprobadores asignados."
+            />
+          }
         }
-      </ul>
-    </section>
-  </div>
+        @case ('data') {
+          <app-entry-summary [request]="data.request" />
+        }
+        @case ('extensions') {
+          <app-entry-extensions-panel
+            [requestId]="data.request.requestId"
+            [requestStatus]="data.request.estado"
+            [currentEnd]="data.request.fin"
+            (changed)="entry.reload()"
+          />
+        }
+      }
+    </div>
+  </section>
 
   <app-change-approver-modal
     [requestId]="data.request.requestId"

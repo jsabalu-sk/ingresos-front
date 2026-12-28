@@ -8,7 +8,9 @@ import { personFormGroup } from '@shared/forms/person-fields/person-form';
 import { SubmitState } from '@shared/forms/submit-state';
 import {
   ButtonComponent,
+  CardComponent,
   FormFieldComponent,
+  IconComponent,
   PageTitleComponent,
   SelectComponent,
   toSelectOptions,
@@ -26,7 +28,9 @@ import {
     ReactiveFormsModule,
     RouterLink,
     PageTitleComponent,
+    CardComponent,
     FormFieldComponent,
+    IconComponent,
     PersonFieldsComponent,
     ButtonComponent,
     SelectComponent,

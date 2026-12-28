@@ -1,14 +1,13 @@
-<div class="flex flex-col gap-2">
-  <app-breadcrumb [items]="breadcrumb" />
-  <app-page-title
-    title="Bandeja de solicitudes"
-    description="Consulta y gestiona los ingresos según tu perfil."
-  >
-    @if (canCreate()) {
-      <a appButton size="action" [routerLink]="paths.requestNew">Nueva solicitud</a>
-    }
-  </app-page-title>
-</div>
+<app-page-title
+  title="Bandeja de solicitudes"
+  description="Consulta y gestiona los ingresos según tu perfil."
+>
+  @if (canCreate()) {
+    <a appButton size="action" [routerLink]="paths.requestNew">
+      <app-icon name="plus" tinted />Nueva solicitud
+    </a>
+  }
+</app-page-title>
 
 <!-- Perfil de bandeja (solo los del usuario según /auth/me): selector en móvil, pestañas desde sm -->
 <div class="panel p-5 sm:hidden">
@@ -78,7 +77,7 @@
     <app-entry-list [rows]="rows()" />
 
     <app-paginator
-      class="px-0! pb-0!"
+      class="px-0! pt-0! pb-0!"
       itemLabel="solicitudes"
       [page]="query().page"
       [pageSize]="query().limit"

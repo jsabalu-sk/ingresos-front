@@ -2,19 +2,14 @@
   <button
     type="button"
     role="tab"
-    class="h-10 rounded-lg border px-4 text-left text-sm font-medium transition-colors"
-    [class.min-w-32]="wide()"
-    [class]="
-      value() === item.value
-        ? 'border-brand-deep bg-brand-deep text-white'
-        : item.disabled
-          ? 'cursor-not-allowed border-divider bg-white text-ink-muted opacity-60'
-          : 'border-divider bg-white text-ink hover:bg-surface-soft'
-    "
+    [class]="itemClass(item)"
     [attr.aria-selected]="value() === item.value"
     [disabled]="item.disabled"
     (click)="select(item)"
   >
+    @if (item.icon; as icon) {
+      <app-icon [name]="icon" [size]="18" tinted />
+    }
     {{ item.label }}
   </button>
 }

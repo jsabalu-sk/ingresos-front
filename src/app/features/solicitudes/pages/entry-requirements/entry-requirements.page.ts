@@ -16,9 +16,11 @@ import { FormatService } from '@core/format/format.service';
 import { ApiError } from '@core/models';
 import { ToastService } from '@core/services/toast.service';
 import {
+  AlertComponent,
   BadgeComponent,
   ButtonComponent,
   EmptyStateComponent,
+  IconComponent,
   ModalComponent,
   ProgressBarComponent,
   SkeletonComponent,
@@ -54,6 +56,8 @@ import {
   selector: 'app-entry-requirements-page',
   imports: [
     RouterLink,
+    AlertComponent,
+    IconComponent,
     ButtonComponent,
     BadgeComponent,
     ProgressBarComponent,
@@ -258,7 +262,10 @@ export class EntryRequirementsPage {
   };
 
   /** Carga un documento más para el requisito o, con `replacing`, reemplaza uno. */
-  protected openUpload(requirement: EntryRequirement, replacing: EntryDocument | null = null): void {
+  protected openUpload(
+    requirement: EntryRequirement,
+    replacing: EntryDocument | null = null,
+  ): void {
     this.uploadRequirement.set(requirement);
     this.uploadReplacing.set(replacing);
     this.uploadOpen.set(true);

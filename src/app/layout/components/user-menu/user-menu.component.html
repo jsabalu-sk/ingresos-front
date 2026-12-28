@@ -1,19 +1,24 @@
-<div class="hidden max-w-48 flex-col gap-0.5 text-right leading-[1.4] sm:flex">
-  <span class="truncate text-sm font-semibold text-ink">{{ user()?.nombre }}</span>
-  <span class="truncate text-xs text-ink-muted">{{ roleLabel() }}</span>
-</div>
-
 <app-notification-menu (opened)="open.set(false)" />
+
+<span class="h-8 w-px bg-divider" aria-hidden="true"></span>
 
 <button
   type="button"
-  class="flex size-10 shrink-0 items-center justify-center rounded-full bg-option-icon text-sm font-semibold text-link"
+  class="flex items-center gap-2.5 rounded-lg p-1 text-left leading-[1.4] hover:bg-surface-soft"
   aria-haspopup="menu"
   [attr.aria-expanded]="open()"
   aria-label="Menú de usuario"
   (click)="toggle()"
 >
-  {{ initials() }}
+  <span
+    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-option-icon text-sm font-bold text-ink"
+    >{{ initials() }}</span
+  >
+  <span class="hidden max-w-48 min-w-20 flex-col sm:flex">
+    <span class="truncate text-sm font-semibold text-ink">{{ user()?.nombre }}</span>
+    <span class="truncate text-xs text-ink-muted">{{ roleLabel() }}</span>
+  </span>
+  <app-icon name="chevron-down" />
 </button>
 
 @if (open()) {

@@ -23,6 +23,7 @@ import {
   ButtonComponent,
   EmptyStateComponent,
   FormFieldComponent,
+  IconComponent,
   ModalComponent,
   SkeletonComponent,
 } from '@shared/ui';
@@ -36,6 +37,7 @@ import { BLOCK_STATUS_VIEW } from '../block-status-view';
   imports: [
     ReactiveFormsModule,
     ModalComponent,
+    IconComponent,
     FormFieldComponent,
     BadgeComponent,
     ButtonComponent,
@@ -61,9 +63,9 @@ export class EmployeeBlocksModalComponent {
     const employee = this.employee();
     return {
       ...MODAL_TEXTS.employeeBlocks,
-      title: employee
-        ? `Bloqueos de ${fullName(employee.persona)}`
-        : MODAL_TEXTS.employeeBlocks.title,
+      description: employee
+        ? `${fullName(employee.persona)} · ${employee.persona.tipoDocumento} ${employee.persona.numeroDocumento}`
+        : undefined,
     };
   });
 

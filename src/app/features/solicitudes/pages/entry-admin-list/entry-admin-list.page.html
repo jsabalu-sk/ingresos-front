@@ -1,16 +1,15 @@
-<div class="flex flex-col gap-2">
-  <app-breadcrumb [items]="breadcrumb" />
-  <app-page-title
-    title="Todas las solicitudes"
-    description="Consulta todas las solicitudes de la empresa y cambia a sus aprobadores."
-  />
-</div>
+<app-page-title
+  title="Todas las solicitudes"
+  description="Consulta todas las solicitudes de la empresa y administra sus aprobadores."
+/>
 
-<section
-  class="panel flex flex-col gap-4 p-5 sm:p-7"
-  aria-label="Solicitudes"
-  [attr.aria-busy]="entries.isLoading()"
->
+<app-card flat title="Solicitudes" [attr.aria-busy]="entries.isLoading()">
+  @if (entries.value()) {
+    <span card-actions class="text-xs font-semibold text-ink-muted">{{
+      total() === 1 ? '1 solicitud' : total() + ' solicitudes'
+    }}</span>
+  }
+
   @if (entries.error()) {
     <app-empty-state
       align="start"
@@ -42,4 +41,4 @@
       (pageSizeChange)="list.changePageSize($event)"
     />
   }
-</section>
+</app-card>

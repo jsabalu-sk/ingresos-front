@@ -6,31 +6,39 @@
   <app-skeleton [rows]="3" />
 } @else if (!people()?.length) {
   <app-empty-state
-    align="start"
+    icon="calendar"
     title="Sin ingresos programados"
     message="No hay personas programadas para ingresar."
   />
 } @else {
-  <ul class="flex flex-col" aria-label="Ingresos programados">
-    @for (person of people(); track person.tipoDocumento + person.numeroDocumento) {
-      <li class="flex items-center gap-3 border-b border-divider py-3 last:border-b-0">
-        <div class="flex min-w-0 flex-1 flex-col text-[13px] leading-[1.45]">
-          <span class="font-medium text-ink">{{ fullName(person) || '—' }}</span>
-          <span class="text-ink-muted"
-            >{{ person.tipoDocumento }} {{ person.numeroDocumento }}</span
-          >
-        </div>
-        <button
-          appButton
-          type="button"
-          variant="plain"
-          size="sm"
-          class="shrink-0"
-          (click)="verify.emit(person)"
-        >
-          Verificar
-        </button>
-      </li>
-    }
-  </ul>
+  <div class="overflow-x-auto">
+    <table class="data-table" aria-label="Ingresos programados">
+      <thead>
+        <tr>
+          <th>Persona</th>
+          <th>Documento de identidad</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (person of people(); track person.tipoDocumento + person.numeroDocumento) {
+          <tr>
+            <td class="cell-main">{{ fullName(person) || '—' }}</td>
+            <td>{{ person.tipoDocumento }} {{ person.numeroDocumento }}</td>
+            <td>
+              <button
+                appButton
+                type="button"
+                variant="plain"
+                size="sm"
+                (click)="verify.emit(person)"
+              >
+                Verificar<app-icon name="arrow-right" [size]="14" tinted />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }

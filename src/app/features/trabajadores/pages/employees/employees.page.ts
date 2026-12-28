@@ -11,7 +11,9 @@ import {
 import {
   BadgeComponent,
   ButtonComponent,
+  CardComponent,
   EmptyStateComponent,
+  IconComponent,
   PageTitleComponent,
   PaginatorComponent,
   SkeletonComponent,
@@ -35,7 +37,9 @@ const NO_ID_HINT = 'El servicio aún no envía el id de este trabajador.';
     PageTitleComponent,
     BadgeComponent,
     ButtonComponent,
+    CardComponent,
     EmptyStateComponent,
+    IconComponent,
     SkeletonComponent,
     PaginatorComponent,
     EmployeeFormModalComponent,
@@ -97,7 +101,12 @@ export class EmployeesPage {
   }
 
   protected openLocations(employee: Employee): void {
-    this.locationsOf.set({ id: employee.id, nombre: fullName(employee.persona) });
+    const { tipoDocumento, numeroDocumento } = employee.persona;
+    this.locationsOf.set({
+      id: employee.id,
+      nombre: fullName(employee.persona),
+      detalle: `${tipoDocumento} ${numeroDocumento}`,
+    });
   }
 
   protected changePageSize(limit: number): void {

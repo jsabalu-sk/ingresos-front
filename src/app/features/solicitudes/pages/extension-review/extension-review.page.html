@@ -1,10 +1,7 @@
-<div class="flex flex-col gap-2">
-  <app-breadcrumb [items]="breadcrumb" />
-  <app-page-title
-    title="Ampliaciones"
-    description="Pedidos para extender la fecha fin de una solicitud. Revísalos y apruébalos o recházalos."
-  />
-</div>
+<app-page-title
+  title="Ampliaciones"
+  description="Pedidos para extender la fecha fin de una solicitud. Revísalos y apruébalos o recházalos."
+/>
 
 <section
   class="panel flex flex-col gap-5 p-5 sm:p-7"
@@ -39,7 +36,7 @@
   } @else if (extensions.isLoading() && !extensions.value()) {
     <app-skeleton [rows]="4" text="Cargando ampliaciones…" />
   } @else if (items().length === 0) {
-    <app-empty-state align="start" title="Sin ampliaciones" [message]="emptyMessage()" />
+    <app-empty-state icon="calendar" title="Sin ampliaciones" [message]="emptyMessage()" />
   } @else {
     <app-extension-list
       canDecide

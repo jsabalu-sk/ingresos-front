@@ -44,7 +44,7 @@
         @for (row of rows(); track row.requirement.id) {
           <li class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div class="flex min-w-0 flex-col gap-1 sm:w-[42%]">
-              <span class="text-[17px] font-semibold text-ink">{{ row.label }}</span>
+              <span class="text-lg font-bold text-ink">{{ row.label }}</span>
               <span class="text-xs text-ink-muted">
                 Obligatorio
                 @if (!row.file) {
@@ -54,7 +54,7 @@
                 }
               </span>
               @if (row.observed && row.requirement.comentario) {
-                <span class="text-xs text-red-700">{{ row.requirement.comentario }}</span>
+                <span class="text-xs text-danger">{{ row.requirement.comentario }}</span>
               }
             </div>
             <div class="flex flex-wrap items-center gap-3">
